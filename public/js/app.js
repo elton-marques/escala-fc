@@ -60,6 +60,8 @@ const estado = {
     mensagem: null,
     tipoMensagem: "sucesso",
   },
+  eventoInstalacaoPWA: null,
+  swAguardando: null,
 };
 
 const elConteudo = document.getElementById("conteudo-principal");
@@ -67,10 +69,14 @@ const elSubtituloGrupo = document.getElementById("subtitulo-grupo");
 const elBannerAlerta = document.getElementById("banner-alerta");
 const elBannerPrimeiraAbertura = document.getElementById("banner-primeira-abertura");
 const elBtnFecharAviso = document.getElementById("btn-fechar-aviso");
+const elBannerAtualizacao = document.getElementById("banner-atualizacao");
+const elBtnAtualizarApp = document.getElementById("btn-atualizar-app");
 const elDialogoDetalhes = document.getElementById("modal-detalhes-dia");
 const botoesNav = Array.from(document.querySelectorAll(".nav-item[data-aba]"));
 
 let timerMeiaNoite = null;
+let atualizacaoSolicitada = false;
+let recarregouPorAtualizacao = false;
 
 function mostrarAlerta(mensagem, tipo = "aviso") {
   elBannerAlerta.textContent = mensagem;
@@ -518,6 +524,8 @@ function renderizarAbaAtiva() {
         }
         renderizarAbaAtiva();
       },
+      podeInstalarPWA: Boolean(estado.eventoInstalacaoPWA),
+      onInstalarPWA: acionarInstalacaoPWA,
     });
   }
 }
@@ -616,9 +624,101 @@ async function carregarDadosIniciais() {
   solicitarPersistenciaArmazenamento();
 }
 
+async function acionarInstalacaoPWA() {
+  const evento = estado.eventoInstalacaoPWA;
+  if (!evento) return;
+  try {
+    evento.prompt();
+    await evento.userChoice;
+  } catch {
+    // Usuário cancelou ou navegador bloqueou o prompt
+  } finally {
+    estado.eventoInstalacaoPWA = null;
+    if (estado.abaAtiva === "config") {
+      renderizarAbaAtiva();
+    }
+  }
+}
+
+function configurarInstalacaoPWA() {
+  window.addEventListener("beforeinstallprompt", (evento) => {
+    evento.preventDefault();
+    estado.eventoInstalacaoPWA = evento;
+    if (estado.abaAtiva === "config") {
+      renderizarAbaAtiva();
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    estado.eventoInstalacaoPWA = null;
+    if (estado.abaAtiva === "config") {
+      estado.telaConfig = {
+        ...estado.telaConfig,
+        mensagem: "Aplicativo instalado com sucesso.",
+        tipoMensagem: "sucesso",
+      };
+      renderizarAbaAtiva();
+    }
+  });
+}
+
+function exibirBannerAtualizacao(worker) {
+  estado.swAguardando = worker;
+  if (elBannerAtualizacao) {
+    elBannerAtualizacao.hidden = false;
+  }
+}
+
+function registrarServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    return;
+  }
+
+  if (elBtnAtualizarApp) {
+    elBtnAtualizarApp.addEventListener("click", () => {
+      if (!estado.swAguardando) return;
+      atualizacaoSolicitada = true;
+      elBtnAtualizarApp.disabled = true;
+      elBtnAtualizarApp.textContent = "Atualizando...";
+      estado.swAguardando.postMessage({ tipo: "ATIVAR_ATUALIZACAO" });
+    });
+  }
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (atualizacaoSolicitada && !recarregouPorAtualizacao) {
+      recarregouPorAtualizacao = true;
+      window.location.reload();
+    }
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registro = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+
+      if (registro.waiting) {
+        exibirBannerAtualizacao(registro.waiting);
+      }
+
+      registro.addEventListener("updatefound", () => {
+        const novoWorker = registro.installing;
+        if (!novoWorker) return;
+        novoWorker.addEventListener("statechange", () => {
+          if (novoWorker.state === "installed" && navigator.serviceWorker.controller) {
+            exibirBannerAtualizacao(novoWorker);
+          }
+        });
+      });
+    } catch {
+      // Falha ao registrar Service Worker não deve impedir o uso online
+    }
+  });
+}
+
 async function iniciar() {
   configurarAvisoPrimeiraAbertura();
   configurarDialogoBackdrop(elDialogoDetalhes);
+  configurarInstalacaoPWA();
+  registrarServiceWorker();
 
   for (const botao of botoesNav) {
     botao.addEventListener("click", () => {
