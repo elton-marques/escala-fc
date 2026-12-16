@@ -937,3 +937,319 @@ textarea {
   padding: 28px 16px;
   color: var(--texto-secundario);
 }
+
+/* Tela Início */
+.inicio-card-hoje {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inicio-hoje-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inicio-rotulo-topo {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--verde-texto);
+}
+
+.inicio-data-hoje {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  color: var(--texto-secundario);
+  text-transform: capitalize;
+}
+
+.inicio-pill-grupo {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--borda-forte);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+
+.inicio-status-destaque {
+  padding: 14px;
+  border-radius: var(--raio-md);
+  border: 1px solid var(--trabalho-borda);
+  background: var(--trabalho-fundo);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inicio-status-destaque.situacao-folga {
+  background: var(--verde-fundo);
+  border-color: var(--verde-borda);
+}
+
+.inicio-status-destaque.situacao-domingo-trabalhado {
+  background: var(--domingo-fundo);
+  border-color: var(--domingo-borda);
+}
+
+.inicio-status-destaque.situacao-ferias {
+  background: var(--ferias-fundo);
+  border-color: var(--ferias-borda);
+}
+
+.inicio-status-destaque.situacao-afastamento {
+  background: var(--afastamento-fundo);
+  border-color: var(--afastamento-borda);
+}
+
+.inicio-status-destaque.situacao-sem_escala {
+  background: #121720;
+  border-color: #212833;
+}
+
+.inicio-status-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inicio-status-titulo {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.inicio-status-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.inicio-horario {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.inicio-nota {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--texto-secundario);
+}
+
+.inicio-faixa-feriado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--raio-sm);
+  background: var(--feriado-fundo);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  font-size: 0.88rem;
+}
+
+.inicio-faixa-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--feriado);
+  color: #082f49;
+}
+
+.inicio-grade-kpis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .inicio-grade-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.inicio-card-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi-destaque {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--verde-texto);
+}
+
+.kpi-subtitulo {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texto);
+  text-transform: capitalize;
+}
+
+.kpi-par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.kpi-item {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kpi-numero {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.kpi-verde {
+  color: var(--verde-texto);
+}
+
+.kpi-amarelo {
+  color: var(--domingo-texto);
+}
+
+.kpi-rotulo {
+  font-size: 0.78rem;
+  color: var(--texto-secundario);
+}
+
+.inicio-secao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.inicio-secao-topo .titulo-secao {
+  margin: 0;
+}
+
+.lista-proximos-dias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.proximo-dia-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border-radius: var(--raio-md);
+  border: 1px solid var(--trabalho-borda);
+  background: var(--trabalho-fundo);
+  color: var(--texto);
+  display: grid;
+  grid-template-columns: 82px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: filter 0.12s ease;
+}
+
+.proximo-dia-btn:hover {
+  filter: brightness(1.08);
+}
+
+.proximo-dia-btn.situacao-folga {
+  background: var(--verde-fundo);
+  border-color: var(--verde-borda);
+}
+
+.proximo-dia-btn.situacao-domingo-trabalhado {
+  background: var(--domingo-fundo);
+  border-color: var(--domingo-borda);
+}
+
+.proximo-dia-btn.situacao-ferias {
+  background: var(--ferias-fundo);
+  border-color: var(--ferias-borda);
+}
+
+.proximo-dia-btn.situacao-afastamento {
+  background: var(--afastamento-fundo);
+  border-color: var(--afastamento-borda);
+}
+
+.proximo-dia-btn.situacao-sem_escala {
+  background: #121720;
+  border-color: #212833;
+  opacity: 0.65;
+}
+
+.proximo-dia-btn.eh-hoje {
+  box-shadow: inset 3px 0 0 var(--verde-texto);
+}
+
+.proximo-dia-data {
+  display: flex;
+  flex-direction: column;
+}
+
+.proximo-dia-semana {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--texto-secundario);
+}
+
+.proximo-dia-num {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.proximo-dia-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.proximo-dia-situacao {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.proximo-dia-feriado {
+  font-size: 0.78rem;
+  color: var(--feriado-texto);
+}
+
+.proximo-dia-excecao {
+  font-size: 0.76rem;
+  color: var(--excecao);
+}
+
+.proximo-dia-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

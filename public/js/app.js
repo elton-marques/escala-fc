@@ -9,7 +9,7 @@ import { renderExcecoes } from "./views/excecoes.js";
 import { renderConfig } from "./views/config.js";
 
 const estado = {
-  abaAtiva: "calendario",
+  abaAtiva: "inicio",
   dataHojeISO: obterDataLocalHoje(),
   gruposConfig: null,
   feriados: {},
@@ -115,6 +115,16 @@ function renderizarAbaAtiva() {
       feriados: estado.feriados,
       excecoesGrupo,
       dataHojeISO: estado.dataHojeISO,
+      dialogoDetalhes: elDialogoDetalhes,
+      onAbrirExcecao: (dataISO) => {
+        estado.dataExcecaoPendente = dataISO;
+        estado.abaAtiva = "excecoes";
+        renderizarAbaAtiva();
+      },
+      onIrParaCalendario: () => {
+        estado.abaAtiva = "calendario";
+        renderizarAbaAtiva();
+      },
     });
   } else if (estado.abaAtiva === "excecoes") {
     renderExcecoes(elConteudo, {

@@ -294,7 +294,7 @@ function criarLegenda() {
   ]);
 }
 
-function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
+export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
   dialogo.replaceChildren();
 
   const situacaoPrincipal = info.domingoTrabalhado
