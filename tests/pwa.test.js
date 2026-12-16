@@ -86,3 +86,18 @@ test("index.html referencia manifesto, apple-touch-icon, noindex e não usa inli
   assert.equal(/\sstyle="/i.test(html), false, "Não deve conter atributos style inline (CSP)");
   assert.equal(/<script(?![^>]*\bsrc=)/i.test(html), false, "Não deve conter script inline (CSP)");
 });
+
+test("public/_headers e wrangler.jsonc estão configurados conforme seção 11", async () => {
+  const headers = await readFile(path.join(publicDir, "_headers"), "utf8");
+  assert.match(headers, /Content-Security-Policy:/);
+  assert.match(headers, /X-Content-Type-Options:\s*nosniff/);
+  assert.match(headers, /Referrer-Policy:\s*strict-origin-when-cross-origin/);
+  assert.match(headers, /X-Frame-Options:\s*DENY/);
+  assert.match(headers, /X-Robots-Tag:\s*noindex/);
+  assert.equal(/unsafe-inline|unsafe-eval/.test(headers), false);
+
+  const wranglerRaw = await readFile(path.resolve(publicDir, "..", "wrangler.jsonc"), "utf8");
+  const wrangler = JSON.parse(wranglerRaw);
+  assert.equal(wrangler.name, "escala-fc");
+  assert.equal(wrangler.assets?.directory, "./public/");
+});
