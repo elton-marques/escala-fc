@@ -49,9 +49,15 @@ function textoDiasRestantes(dias) {
 /**
  * Monta os dados puros da tela Início (sem DOM) para facilitar testes e renderização.
  */
-export function construirDadosInicio(dataHojeISO, grupo, feriados = {}, excecoesGrupo = {}) {
+export function construirDadosInicio(
+  dataHojeISO,
+  grupo,
+  feriados = {},
+  excecoesGrupo = {},
+  horariosPersonalizados = null,
+) {
   const [anoHoje, mesHoje] = dataHojeISO.split("-").map(Number);
-  const hoje = resolverDia(dataHojeISO, grupo, feriados, excecoesGrupo);
+  const hoje = resolverDia(dataHojeISO, grupo, feriados, excecoesGrupo, horariosPersonalizados);
   const visualHoje = descreverVisualDia(hoje, dataHojeISO);
 
   const proximaFolgaInfo = encontrarProximaFolga(dataHojeISO, grupo, feriados, excecoesGrupo);
@@ -73,7 +79,14 @@ export function construirDadosInicio(dataHojeISO, grupo, feriados = {}, excecoes
     mensagemSemProximaFolga = "Nenhuma folga prevista no período consultado.";
   }
 
-  const proximos7 = calcularProximosDias(dataHojeISO, 7, grupo, feriados, excecoesGrupo).map(
+  const proximos7 = calcularProximosDias(
+    dataHojeISO,
+    7,
+    grupo,
+    feriados,
+    excecoesGrupo,
+    horariosPersonalizados,
+  ).map(
     (info, indice) => {
       const visual = descreverVisualDia(info, dataHojeISO);
       const [, mesStr, diaStr] = info.data.split("-");
@@ -127,6 +140,7 @@ export function renderInicio(container, contexto) {
     grupo,
     feriados,
     excecoesGrupo,
+    horariosPersonalizados = null,
     dataHojeISO,
     dialogoDetalhes,
     onAbrirExcecao,
@@ -135,7 +149,13 @@ export function renderInicio(container, contexto) {
 
   container.replaceChildren();
 
-  const dados = construirDadosInicio(dataHojeISO, grupo, feriados, excecoesGrupo);
+  const dados = construirDadosInicio(
+    dataHojeISO,
+    grupo,
+    feriados,
+    excecoesGrupo,
+    horariosPersonalizados,
+  );
 
   // 1. Card principal: Situação de hoje
   const filhosHoje = [

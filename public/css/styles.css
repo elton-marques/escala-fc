@@ -1253,3 +1253,258 @@ textarea {
   align-items: center;
   gap: 4px;
 }
+
+/* Formulários, Exceções e Configurações */
+.card-alerta {
+  background: var(--alerta-fundo);
+  border-color: var(--alerta-borda);
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alternador-cheio {
+  display: grid;
+  width: 100%;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo-rotulo {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+
+.campo-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda-forte);
+  background: var(--bg);
+  color: var(--texto);
+  font-size: 0.95rem;
+}
+
+.campo-textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.campo-ajuda {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--texto-fraco);
+}
+
+.campo-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.campo-check input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--verde);
+}
+
+.fieldset-horario {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldset-titulo {
+  padding: 0 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.grade-horarios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .grade-horarios {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.btn-perigo {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+
+.btn-perigo:hover {
+  background: rgba(239, 68, 68, 0.34);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.feedback-inline {
+  padding: 12px 14px;
+  border-radius: var(--raio-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.feedback-inline.sucesso {
+  background: var(--verde-fundo);
+  border: 1px solid var(--verde-borda);
+  color: var(--verde-texto);
+}
+
+.feedback-inline.erro {
+  background: var(--erro-fundo);
+  border: 1px solid var(--erro-borda);
+  color: #fecaca;
+}
+
+.caixa-confirmacao {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--raio-md);
+  background: var(--alerta-fundo);
+  border: 1px solid var(--alerta-borda);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.caixa-confirmacao-texto {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--texto);
+}
+
+.lista-conflitos {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.84rem;
+  color: var(--texto-secundario);
+}
+
+.lista-excecoes {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.excecao-item {
+  background: var(--bg-card);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.excecao-corpo {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.excecao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.excecao-data {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.excecao-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--excecao-fundo);
+  color: var(--excecao);
+}
+
+.excecao-tag.tipo-folga_extra {
+  background: var(--verde-fundo);
+  color: var(--verde-texto);
+}
+
+.excecao-tag.tipo-trabalho_extra {
+  background: var(--domingo-fundo);
+  color: var(--domingo-texto);
+}
+
+.excecao-tag.tipo-ferias {
+  background: var(--ferias-fundo);
+  color: var(--ferias-texto);
+}
+
+.excecao-tag.tipo-afastamento {
+  background: var(--afastamento-fundo);
+  color: var(--afastamento-texto);
+}
+
+.excecao-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--excecao);
+}
+
+.excecao-obs {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--texto-secundario);
+}
+
+.excecao-acoes {
+  display: flex;
+  gap: 6px;
+}

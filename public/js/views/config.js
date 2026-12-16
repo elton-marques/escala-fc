@@ -1,33 +1,461 @@
-export function renderConfig(container, contexto = {}) {
+import { analisarBackupJSON, exportarBackupJSON } from "../storage.js";
+
+function criarEl(tag, opcoes = {}, filhos = []) {
+  const el = document.createElement(tag);
+  if (opcoes.className) el.className = opcoes.className;
+  if (opcoes.text !== undefined) el.textContent = opcoes.text;
+  if (opcoes.attrs) {
+    for (const [chave, valor] of Object.entries(opcoes.attrs)) {
+      if (valor !== undefined && valor !== null) {
+        el.setAttribute(chave, String(valor));
+      }
+    }
+  }
+  for (const filho of filhos) {
+    if (filho !== null && filho !== undefined) {
+      el.append(filho);
+    }
+  }
+  return el;
+}
+
+function criarBlocoHorario(prefixo, titulo, descricao, valorAtual) {
+  const entrada = valorAtual?.entrada || "";
+  const saida = valorAtual?.saida || "";
+  const intInicio = valorAtual?.intervalo?.[0] || "";
+  const intFim = valorAtual?.intervalo?.[1] || "";
+
+  const inputEntrada = criarEl("input", {
+    className: "campo-input",
+    attrs: { id: `${prefixo}-entrada`, type: "time", value: entrada },
+  });
+  const inputSaida = criarEl("input", {
+    className: "campo-input",
+    attrs: { id: `${prefixo}-saida`, type: "time", value: saida },
+  });
+  const inputIntInicio = criarEl("input", {
+    className: "campo-input",
+    attrs: { id: `${prefixo}-int-inicio`, type: "time", value: intInicio },
+  });
+  const inputIntFim = criarEl("input", {
+    className: "campo-input",
+    attrs: { id: `${prefixo}-int-fim`, type: "time", value: intFim },
+  });
+
+  const bloco = criarEl("fieldset", { className: "fieldset-horario" }, [
+    criarEl("legend", { className: "fieldset-titulo", text: titulo }),
+    criarEl("p", { className: "campo-ajuda", text: descricao }),
+    criarEl("div", { className: "grade-horarios" }, [
+      criarEl("div", { className: "campo-grupo" }, [
+        criarEl("label", { className: "campo-rotulo", text: "Entrada", attrs: { for: `${prefixo}-entrada` } }),
+        inputEntrada,
+      ]),
+      criarEl("div", { className: "campo-grupo" }, [
+        criarEl("label", { className: "campo-rotulo", text: "Saída", attrs: { for: `${prefixo}-saida` } }),
+        inputSaida,
+      ]),
+      criarEl("div", { className: "campo-grupo" }, [
+        criarEl("label", { className: "campo-rotulo", text: "Início intervalo", attrs: { for: `${prefixo}-int-inicio` } }),
+        inputIntInicio,
+      ]),
+      criarEl("div", { className: "campo-grupo" }, [
+        criarEl("label", { className: "campo-rotulo", text: "Fim intervalo", attrs: { for: `${prefixo}-int-fim` } }),
+        inputIntFim,
+      ]),
+    ]),
+  ]);
+
+  function lerValor() {
+    const e = inputEntrada.value.trim();
+    const s = inputSaida.value.trim();
+    const i0 = inputIntInicio.value.trim();
+    const i1 = inputIntFim.value.trim();
+    if (!e && !s && !i0 && !i1) {
+      return null;
+    }
+    if (!e || !s || !i0 || !i1) {
+      throw new Error(`Preencha todos os 4 campos de "${titulo}" ou deixe todos em branco.`);
+    }
+    return {
+      entrada: e,
+      saida: s,
+      intervalo: [i0, i1],
+    };
+  }
+
+  return { bloco, lerValor };
+}
+
+/**
+ * Renderiza a tela de Configurações (grupo, horários personalizados, backup, exclusão, instalação e avisos).
+ */
+export function renderConfig(container, contexto) {
+  const {
+    gruposConfig,
+    grupo,
+    dadosLocais,
+    dadosBloqueados,
+    dataHojeISO,
+    versaoApp,
+    estadoConfig,
+    onAtualizarEstadoConfig,
+    onTrocarGrupo,
+    onSalvarHorarios,
+    onRestaurarHorarios,
+    onImportarBackup,
+    onApagarDados,
+    podeInstalarPWA = false,
+    onInstalarPWA = null,
+  } = contexto;
+
   container.replaceChildren();
 
-  const cardGrupo = document.createElement("section");
-  cardGrupo.className = "card";
+  if (estadoConfig.mensagem) {
+    container.append(
+      criarEl(
+        "div",
+        {
+          className:
+            estadoConfig.tipoMensagem === "erro"
+              ? "feedback-inline erro"
+              : "feedback-inline sucesso",
+          attrs: { role: "status", "aria-live": "polite" },
+        },
+        [criarEl("span", { text: estadoConfig.mensagem })],
+      ),
+    );
+  }
 
-  const titulo = document.createElement("h2");
-  titulo.className = "titulo-secao";
-  titulo.textContent = "Configurações";
+  // 1. Grupo selecionado
+  const cardGrupo = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Grupo da escala" }),
+  ]);
 
-  const pGrupo = document.createElement("p");
-  pGrupo.className = "texto-suave";
-  pGrupo.textContent = contexto.grupo
-    ? `Grupo selecionado: ${contexto.grupo.nome}. Backup, exclusão de dados e instalação do app serão concluídos nas Etapas 4 e 5.`
-    : "Carregando configurações...";
+  if (gruposConfig.grupos.length >= 2) {
+    const selectGrupo = criarEl(
+      "select",
+      { className: "campo-input", attrs: { id: "cfg-grupo" } },
+      gruposConfig.grupos.map((g) => {
+        const opt = criarEl("option", { text: g.nome, attrs: { value: g.id } });
+        if (grupo && g.id === grupo.id) opt.selected = true;
+        return opt;
+      }),
+    );
+    selectGrupo.addEventListener("change", () => {
+      onTrocarGrupo(selectGrupo.value);
+    });
 
-  cardGrupo.append(titulo, pGrupo);
+    cardGrupo.append(
+      criarEl("div", { className: "campo-grupo" }, [
+        criarEl("label", {
+          className: "campo-rotulo",
+          text: "Grupo selecionado",
+          attrs: { for: "cfg-grupo" },
+        }),
+        selectGrupo,
+      ]),
+      criarEl("p", {
+        className: "campo-ajuda",
+        text: "Ao trocar de grupo, os registros salvos dos outros grupos continuam preservados.",
+      }),
+    );
+  } else {
+    cardGrupo.append(
+      criarEl("p", {
+        className: "texto-suave",
+        text: `Grupo atual: ${grupo.nome} (único grupo disponível nesta versão).`,
+      }),
+    );
+  }
 
-  const cardAviso = document.createElement("section");
-  cardAviso.className = "card";
+  // 2. Personalização de horários (padrão e domingos/feriados)
+  const escalaBase = grupo.escalas[grupo.escalas.length - 1];
+  const horariosAtuais =
+    (dadosLocais.horariosPersonalizados && dadosLocais.horariosPersonalizados[grupo.id]) || {};
 
-  const tituloAviso = document.createElement("h2");
-  tituloAviso.className = "titulo-secao";
-  tituloAviso.textContent = "Aviso importante";
+  const blocoPadrao = criarBlocoHorario(
+    "cfg-hor-padrao",
+    "Horário padrão (segunda a sábado)",
+    `Opcional. Padrão do grupo ${grupo.nome}: ${escalaBase.entrada} às ${escalaBase.saida}, intervalo ${escalaBase.intervalo[0]}–${escalaBase.intervalo[1]}.`,
+    horariosAtuais.padrao || null,
+  );
 
-  const pAviso = document.createElement("p");
-  pAviso.className = "texto-suave";
-  pAviso.textContent =
-    "Ferramenta independente e não oficial. Escala prevista. Em caso de dúvida, vale a escala oficial da empresa.";
+  const blocoEspecial = criarBlocoHorario(
+    "cfg-hor-especial",
+    "Horário de domingos e feriados trabalhados",
+    "Opcional. Use se seu horário ou intervalo (ex.: 1h10) for diferente em domingos e feriados.",
+    horariosAtuais.domingoFeriado || null,
+  );
 
-  cardAviso.append(tituloAviso, pAviso);
-  container.append(cardGrupo, cardAviso);
+  const formHorarios = criarEl("form", { className: "formulario" }, [
+    blocoPadrao.bloco,
+    blocoEspecial.bloco,
+  ]);
+
+  const btnRestaurarHorarios = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "Usar padrão do grupo",
+    attrs: { type: "button", disabled: dadosBloqueados ? "" : undefined },
+  });
+  btnRestaurarHorarios.addEventListener("click", () => {
+    onRestaurarHorarios();
+  });
+
+  const btnSalvarHorarios = criarEl("button", {
+    className: "btn btn-primario",
+    text: "Salvar horários",
+    attrs: { type: "submit", disabled: dadosBloqueados ? "" : undefined },
+  });
+
+  formHorarios.append(criarEl("div", { className: "acoes-linha" }, [btnRestaurarHorarios, btnSalvarHorarios]));
+
+  formHorarios.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    if (dadosBloqueados) return;
+    try {
+      const padrao = blocoPadrao.lerValor();
+      const domingoFeriado = blocoEspecial.lerValor();
+      onSalvarHorarios({ padrao, domingoFeriado });
+    } catch (erro) {
+      onAtualizarEstadoConfig({
+        mensagem: erro instanceof Error ? erro.message : "Horários inválidos.",
+        tipoMensagem: "erro",
+      });
+    }
+  });
+
+  const cardHorarios = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Meus horários (opcional)" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Personalize seus horários de entrada, saída e intervalo neste aparelho sem alterar a escala-base do grupo.",
+    }),
+    formHorarios,
+  ]);
+
+  // 3. Backup (Exportar e Importar JSON)
+  const btnExportar = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "Exportar backup (.json)",
+    attrs: { type: "button", disabled: dadosBloqueados ? "" : undefined },
+  });
+  btnExportar.addEventListener("click", () => {
+    try {
+      const conteudo = exportarBackupJSON(dadosLocais);
+      const blob = new Blob([conteudo], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `escala-fc-backup-${dataHojeISO}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      onAtualizarEstadoConfig({
+        mensagem: "Backup exportado com sucesso.",
+        tipoMensagem: "sucesso",
+      });
+    } catch (erro) {
+      onAtualizarEstadoConfig({
+        mensagem: erro instanceof Error ? erro.message : "Não foi possível exportar o backup.",
+        tipoMensagem: "erro",
+      });
+    }
+  });
+
+  const inputArquivo = criarEl("input", {
+    className: "sr-only",
+    attrs: { id: "cfg-importar-arquivo", type: "file", accept: "application/json,.json" },
+  });
+  inputArquivo.addEventListener("change", async () => {
+    const arquivo = inputArquivo.files && inputArquivo.files[0];
+    if (!arquivo) return;
+    try {
+      const texto = await arquivo.text();
+      const gruposIds = gruposConfig.grupos.map((g) => g.id);
+      const analise = analisarBackupJSON(texto, gruposIds);
+      if (!analise.ok) {
+        onAtualizarEstadoConfig({
+          backupPendente: null,
+          mensagem: `Backup rejeitado: ${analise.erro}`,
+          tipoMensagem: "erro",
+        });
+        return;
+      }
+      onAtualizarEstadoConfig({
+        backupPendente: {
+          textoJSON: texto,
+          nomeArquivo: arquivo.name,
+          previa: analise.previa,
+        },
+        mensagem: null,
+      });
+    } catch {
+      onAtualizarEstadoConfig({
+        backupPendente: null,
+        mensagem: "Não foi possível ler o arquivo selecionado.",
+        tipoMensagem: "erro",
+      });
+    }
+  });
+
+  const labelImportar = criarEl(
+    "label",
+    { className: "btn btn-secundario", attrs: { for: "cfg-importar-arquivo", tabindex: "0" } },
+    [criarEl("span", { text: "Importar backup (.json)" })],
+  );
+  labelImportar.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter" || evento.key === " ") {
+      evento.preventDefault();
+      inputArquivo.click();
+    }
+  });
+
+  const filhosBackup = [
+    criarEl("h2", { className: "titulo-secao", text: "Backup dos meus dados" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Exporte suas exceções e horários personalizados em JSON ou restaure um backup salvo anteriormente.",
+    }),
+    criarEl("div", { className: "acoes-linha" }, [btnExportar, labelImportar, inputArquivo]),
+  ];
+
+  if (estadoConfig.backupPendente) {
+    const { nomeArquivo, previa, textoJSON } = estadoConfig.backupPendente;
+    const btnConfirmarImport = criarEl("button", {
+      className: "btn btn-primario",
+      text: "Confirmar importação",
+      attrs: { type: "button" },
+    });
+    btnConfirmarImport.addEventListener("click", () => {
+      onImportarBackup(textoJSON);
+    });
+
+    const btnCancelarImport = criarEl("button", {
+      className: "btn btn-secundario",
+      text: "Cancelar",
+      attrs: { type: "button" },
+    });
+    btnCancelarImport.addEventListener("click", () => {
+      onAtualizarEstadoConfig({ backupPendente: null });
+    });
+
+    filhosBackup.push(
+      criarEl("div", { className: "caixa-confirmacao", attrs: { role: "region", "aria-label": "Prévia do backup" } }, [
+        criarEl("p", {
+          className: "caixa-confirmacao-texto",
+          text: `Prévia do arquivo "${nomeArquivo}": grupo ${previa.grupoId.toUpperCase()}, ${previa.totalExcecoes} exceção(ões) no total (${previa.excecoesNoGrupo} no grupo selecionado)${previa.temHorariosPersonalizados ? ", inclui horários personalizados" : ""}. Importar substituirá os dados locais atuais.`,
+        }),
+        criarEl("div", { className: "acoes-linha" }, [btnCancelarImport, btnConfirmarImport]),
+      ]),
+    );
+  }
+
+  const cardBackup = criarEl("section", { className: "card" }, filhosBackup);
+
+  // 4. Apagar meus dados
+  const filhosApagar = [
+    criarEl("h2", { className: "titulo-secao", text: "Apagar meus dados" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Remove todas as exceções, trocas de folga e horários personalizados salvos neste navegador.",
+    }),
+  ];
+
+  if (estadoConfig.confirmandoLimpeza) {
+    const btnConfirmarLimpeza = criarEl("button", {
+      className: "btn btn-perigo",
+      text: "Sim, apagar tudo",
+      attrs: { type: "button" },
+    });
+    btnConfirmarLimpeza.addEventListener("click", () => {
+      onApagarDados();
+    });
+
+    const btnCancelarLimpeza = criarEl("button", {
+      className: "btn btn-secundario",
+      text: "Cancelar",
+      attrs: { type: "button" },
+    });
+    btnCancelarLimpeza.addEventListener("click", () => {
+      onAtualizarEstadoConfig({ confirmandoLimpeza: false });
+    });
+
+    filhosApagar.push(
+      criarEl("div", { className: "caixa-confirmacao", attrs: { role: "alert" } }, [
+        criarEl("p", {
+          className: "caixa-confirmacao-texto",
+          text: "Esta ação apagará permanentemente suas exceções e personalizações locais neste aparelho. Faça um backup antes se quiser guardar uma cópia.",
+        }),
+        criarEl("div", { className: "acoes-linha" }, [btnCancelarLimpeza, btnConfirmarLimpeza]),
+      ]),
+    );
+  } else {
+    const btnPedirLimpeza = criarEl("button", {
+      className: "btn btn-perigo",
+      text: "Apagar meus dados",
+      attrs: { type: "button" },
+    });
+    btnPedirLimpeza.addEventListener("click", () => {
+      onAtualizarEstadoConfig({ confirmandoLimpeza: true, mensagem: null });
+    });
+    filhosApagar.push(btnPedirLimpeza);
+  }
+
+  const cardApagar = criarEl("section", { className: "card" }, filhosApagar);
+
+  // 5. Instalar aplicativo
+  const filhosInstalar = [
+    criarEl("h2", { className: "titulo-secao", text: "Instalar aplicativo" }),
+  ];
+  if (podeInstalarPWA && typeof onInstalarPWA === "function") {
+    const btnInstalar = criarEl("button", {
+      className: "btn btn-primario",
+      text: "Instalar app",
+      attrs: { type: "button" },
+    });
+    btnInstalar.addEventListener("click", onInstalarPWA);
+    filhosInstalar.push(
+      criarEl("p", {
+        className: "texto-suave",
+        text: "Instale na tela inicial do celular para acesso rápido.",
+      }),
+      btnInstalar,
+    );
+  } else {
+    filhosInstalar.push(
+      criarEl("p", {
+        className: "texto-suave",
+        text: "Android (Chrome): toque no menu do navegador e escolha \"Instalar app\" ou \"Adicionar à tela inicial\".",
+      }),
+      criarEl("p", {
+        className: "texto-suave",
+        text: "iPhone (Safari): toque em Compartilhar e depois em \"Adicionar à Tela de Início\".",
+      }),
+    );
+  }
+  const cardInstalar = criarEl("section", { className: "card" }, filhosInstalar);
+
+  // 6. Avisos obrigatórios e versão
+  const cardAvisos = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Privacidade e avisos" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Ferramenta independente e não oficial. Escala prevista. Em caso de dúvida, vale a escala oficial da empresa.",
+    }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Limpar os dados do navegador, trocar de perfil ou usar outro aparelho pode fazer as exceções não aparecerem ou serem apagadas.",
+    }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Os dados ficam salvos apenas neste aparelho, não sincronizam entre aparelhos e não são separados por funcionário quando mais de uma pessoa usa o mesmo perfil do mesmo navegador.",
+    }),
+    criarEl("p", {
+      className: "campo-ajuda",
+      text: `Versão do aplicativo: ${versaoApp}`,
+    }),
+  ]);
+
+  container.append(cardGrupo, cardHorarios, cardBackup, cardApagar, cardInstalar, cardAvisos);
 }

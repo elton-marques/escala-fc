@@ -196,6 +196,30 @@ export function horarioParaMinutos(horario) {
 }
 
 /**
+ * Valida um objeto de horário de jornada { entrada, saida, intervalo: [inicio, fim] }.
+ */
+export function validarHorarioJornada(horario, contexto = "Horário") {
+  if (!ehObjetoSimples(horario)) {
+    throw new Error(`${contexto} inválido: esperado objeto com entrada, saida e intervalo`);
+  }
+  const entradaMin = horarioParaMinutos(horario.entrada);
+  const saidaMin = horarioParaMinutos(horario.saida);
+
+  if (!Array.isArray(horario.intervalo) || horario.intervalo.length !== 2) {
+    throw new Error(`${contexto}: intervalo deve conter dois horários`);
+  }
+
+  const inicioIntMin = horarioParaMinutos(horario.intervalo[0]);
+  const fimIntMin = horarioParaMinutos(horario.intervalo[1]);
+
+  if (!(entradaMin < inicioIntMin && inicioIntMin < fimIntMin && fimIntMin < saidaMin)) {
+    throw new Error(`${contexto}: horários incoerentes (entrada < início do intervalo < fim do intervalo < saída)`);
+  }
+
+  return true;
+}
+
+/**
  * Valida a estrutura completa de public/data/grupos.json conforme seção 6.
  */
 export function validarGruposConfig(config) {
@@ -293,23 +317,10 @@ export function validarGruposConfig(config) {
         }
       }
 
-      const entradaMin = horarioParaMinutos(escala.entrada);
-      const saidaMin = horarioParaMinutos(escala.saida);
-
-      if (!Array.isArray(escala.intervalo) || escala.intervalo.length !== 2) {
-        throw new Error(
-          `Intervalo da escala "${escala.vigenteDesde}" no grupo "${grupo.id}" deve conter dois horários`,
-        );
-      }
-
-      const inicioIntMin = horarioParaMinutos(escala.intervalo[0]);
-      const fimIntMin = horarioParaMinutos(escala.intervalo[1]);
-
-      if (!(entradaMin < inicioIntMin && inicioIntMin < fimIntMin && fimIntMin < saidaMin)) {
-        throw new Error(
-          `Horários incoerentes na escala "${escala.vigenteDesde}" do grupo "${grupo.id}"`,
-        );
-      }
+      validarHorarioJornada(
+        escala,
+        `Escala "${escala.vigenteDesde}" do grupo "${grupo.id}"`,
+      );
     }
   }
 
@@ -389,7 +400,13 @@ export function calcularEscala(dataISO, escala) {
  * 2. Feriado confirmado com status "loja_fechada" (quando há escala vigente)
  * 3. Escala-base do grupo (ou "sem_escala" antes da primeira vigência)
  */
-export function resolverDia(dataISO, grupo, feriados = {}, excecoesGrupo = {}) {
+export function resolverDia(
+  dataISO,
+  grupo,
+  feriados = {},
+  excecoesGrupo = {},
+  horariosPersonalizados = null,
+) {
   paraTimestampUTC(dataISO);
 
   const diaSemana = obterDiaSemanaISO(dataISO);
@@ -447,14 +464,39 @@ export function resolverDia(dataISO, grupo, feriados = {}, excecoesGrupo = {}) {
     }
   }
 
-  const horario =
-    situacao === "trabalho" && escala
-      ? {
-          entrada: escala.entrada,
-          saida: escala.saida,
-          intervalo: [escala.intervalo[0], escala.intervalo[1]],
-        }
-      : null;
+  let horario = null;
+  let origemHorario = null;
+  if (situacao === "trabalho") {
+    const ehDiaEspecial = ehDomingo || feriadoTrabalhado;
+    if (ehDiaEspecial && horariosPersonalizados?.domingoFeriado) {
+      horario = {
+        entrada: horariosPersonalizados.domingoFeriado.entrada,
+        saida: horariosPersonalizados.domingoFeriado.saida,
+        intervalo: [
+          horariosPersonalizados.domingoFeriado.intervalo[0],
+          horariosPersonalizados.domingoFeriado.intervalo[1],
+        ],
+      };
+      origemHorario = "personalizado_domingo_feriado";
+    } else if (horariosPersonalizados?.padrao) {
+      horario = {
+        entrada: horariosPersonalizados.padrao.entrada,
+        saida: horariosPersonalizados.padrao.saida,
+        intervalo: [
+          horariosPersonalizados.padrao.intervalo[0],
+          horariosPersonalizados.padrao.intervalo[1],
+        ],
+      };
+      origemHorario = "personalizado_padrao";
+    } else if (escala) {
+      horario = {
+        entrada: escala.entrada,
+        saida: escala.saida,
+        intervalo: [escala.intervalo[0], escala.intervalo[1]],
+      };
+      origemHorario = "grupo";
+    }
+  }
 
   return {
     data: dataISO,
@@ -465,6 +507,7 @@ export function resolverDia(dataISO, grupo, feriados = {}, excecoesGrupo = {}) {
     origem,
     semanaCiclo: calculoBase ? calculoBase.semana : null,
     horario,
+    origemHorario,
     escalaVigente: escala,
     domingoTrabalhado,
     feriado: feriado ? { ...feriado } : null,
@@ -518,6 +561,7 @@ export function calcularProximosDias(
   grupo,
   feriados = {},
   excecoesGrupo = {},
+  horariosPersonalizados = null,
 ) {
   paraTimestampUTC(dataInicioISO);
   if (!Number.isInteger(quantidade) || quantidade < 1) {
@@ -525,7 +569,15 @@ export function calcularProximosDias(
   }
   const resultado = [];
   for (let i = 0; i < quantidade; i += 1) {
-    resultado.push(resolverDia(somarDias(dataInicioISO, i), grupo, feriados, excecoesGrupo));
+    resultado.push(
+      resolverDia(
+        somarDias(dataInicioISO, i),
+        grupo,
+        feriados,
+        excecoesGrupo,
+        horariosPersonalizados,
+      ),
+    );
   }
   return resultado;
 }

@@ -175,7 +175,15 @@ export function descreverVisualDia(infoDia, dataHojeISO) {
  * Monta os dados da grade mensal (semana começando na segunda-feira).
  * Retorna células de preenchimento (null) + células de cada dia do mês.
  */
-export function construirGradeMensal(ano, mes, grupo, feriados, excecoesGrupo, dataHojeISO) {
+export function construirGradeMensal(
+  ano,
+  mes,
+  grupo,
+  feriados,
+  excecoesGrupo,
+  dataHojeISO,
+  horariosPersonalizados = null,
+) {
   const totalDias = diasNoMes(ano, mes);
   const primeiroDiaISO = formatarDataISO(ano, mes, 1);
   const deslocamentoInicial = obterDiaSemanaISO(primeiroDiaISO) - 1; // 0 = seg .. 6 = dom
@@ -189,7 +197,7 @@ export function construirGradeMensal(ano, mes, grupo, feriados, excecoesGrupo, d
 
   for (let dia = 1; dia <= totalDias; dia += 1) {
     const dataISO = formatarDataISO(ano, mes, dia);
-    const info = resolverDia(dataISO, grupo, feriados, excecoesGrupo);
+    const info = resolverDia(dataISO, grupo, feriados, excecoesGrupo, horariosPersonalizados);
     const visual = descreverVisualDia(info, dataHojeISO);
 
     celulas.push({
@@ -326,11 +334,18 @@ export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
     ]),
   );
 
-  // Horário (se for dia de trabalho com escala vigente)
+  // Horário (se for dia de trabalho com escala vigente ou horário personalizado)
   if (info.horario) {
+    const rotuloHorario =
+      info.origemHorario === "personalizado_domingo_feriado"
+        ? "Horário personalizado (domingos e feriados)"
+        : info.origemHorario === "personalizado_padrao"
+          ? "Horário personalizado"
+          : "Horário previsto";
+
     blocos.push(
       criarEl("div", { className: "detalhes-bloco" }, [
-        criarEl("span", { className: "detalhes-rotulo", text: "Horário previsto" }),
+        criarEl("span", { className: "detalhes-rotulo", text: rotuloHorario }),
         criarEl("span", {
           className: "detalhes-valor",
           text: `${info.horario.entrada} às ${info.horario.saida}`,
@@ -469,6 +484,7 @@ export function renderCalendario(container, contexto) {
     grupo,
     feriados,
     excecoesGrupo,
+    horariosPersonalizados = null,
     dataHojeISO,
     dialogoDetalhes,
     onAtualizarEstado,
@@ -586,6 +602,7 @@ export function renderCalendario(container, contexto) {
       feriados,
       excecoesGrupo,
       dataHojeISO,
+      horariosPersonalizados,
     );
 
     const cabecalhoSemana = criarEl(

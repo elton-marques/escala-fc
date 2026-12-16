@@ -3,10 +3,26 @@ import {
   validarFeriadosConfig,
   validarGruposConfig,
 } from "./motor.js";
+import {
+  apagarDadosLocais,
+  carregarDadosLocais,
+  criarDadosVazios,
+  criarTrocaFolga,
+  editarTrocaFolga,
+  importarBackupAtomico,
+  removerExcecao,
+  resolverGrupoSelecionado,
+  salvarDadosLocais,
+  salvarExcecaoPeriodo,
+  salvarHorariosPersonalizados,
+  solicitarPersistenciaArmazenamento,
+} from "./storage.js";
 import { renderCalendario } from "./views/calendario.js";
 import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { renderConfig } from "./views/config.js";
+
+const VERSAO_APP = "1.0.0";
 
 const estado = {
   abaAtiva: "inicio",
@@ -14,12 +30,35 @@ const estado = {
   gruposConfig: null,
   feriados: {},
   grupoAtivo: null,
-  excecoesPorGrupo: {},
-  dataExcecaoPendente: null,
+  precisaEscolherGrupo: false,
+  dadosLocais: criarDadosVazios("d4"),
+  dadosBloqueados: false,
   calendario: {
     modo: "mensal",
     ano: Number(obterDataLocalHoje().slice(0, 4)),
     mes: Number(obterDataLocalHoje().slice(5, 7)),
+  },
+  telaExcecoes: {
+    modo: "excecao",
+    dataInicio: obterDataLocalHoje(),
+    usarPeriodo: false,
+    dataFim: obterDataLocalHoje(),
+    tipo: "folga_extra",
+    obs: "",
+    conflitoPendente: null,
+    remocaoPendente: null,
+    trocaEmEdicao: null,
+    trocaDataFolga: obterDataLocalHoje(),
+    trocaDataTrabalho: "",
+    trocaObs: "",
+    mensagem: null,
+    tipoMensagem: "sucesso",
+  },
+  telaConfig: {
+    backupPendente: null,
+    confirmandoLimpeza: false,
+    mensagem: null,
+    tipoMensagem: "sucesso",
   },
 };
 
@@ -42,6 +81,14 @@ function mostrarAlerta(mensagem, tipo = "aviso") {
 function limparAlerta() {
   elBannerAlerta.textContent = "";
   elBannerAlerta.hidden = true;
+}
+
+function obterStorageSeguro() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 function configurarAvisoPrimeiraAbertura() {
@@ -82,14 +129,123 @@ function atualizarNavegacao() {
   }
 }
 
+function atualizarCabecalhoGrupo() {
+  if (estado.grupoAtivo) {
+    elSubtituloGrupo.textContent = `Grupo ${estado.grupoAtivo.nome} · Prevenção de Perdas`;
+  } else {
+    elSubtituloGrupo.textContent = "Selecione seu grupo";
+  }
+}
+
+function abrirTelaExcecaoNaData(dataISO) {
+  const excecoesGrupo = (estado.dadosLocais.excecoes && estado.dadosLocais.excecoes[estado.grupoAtivo.id]) || {};
+  const existente = excecoesGrupo[dataISO];
+
+  if (existente && existente.trocaId) {
+    const parceiroEntry = Object.entries(excecoesGrupo).find(
+      ([d, reg]) => d !== dataISO && reg && reg.trocaId === existente.trocaId,
+    );
+    const parceiroData = parceiroEntry ? parceiroEntry[0] : "";
+    const dataFolga = existente.tipo === "trabalho_extra" ? dataISO : parceiroData;
+    const dataTrabalho = existente.tipo === "folga_extra" ? dataISO : parceiroData;
+    estado.telaExcecoes = {
+      ...estado.telaExcecoes,
+      modo: "troca",
+      trocaEmEdicao: existente.trocaId,
+      trocaDataFolga: dataFolga,
+      trocaDataTrabalho: dataTrabalho,
+      trocaObs: existente.obs || "",
+      conflitoPendente: null,
+      remocaoPendente: null,
+      mensagem: null,
+    };
+  } else {
+    estado.telaExcecoes = {
+      ...estado.telaExcecoes,
+      modo: "excecao",
+      dataInicio: dataISO,
+      usarPeriodo: false,
+      dataFim: dataISO,
+      tipo: existente ? existente.tipo : "folga_extra",
+      obs: existente ? existente.obs || "" : "",
+      trocaEmEdicao: null,
+      conflitoPendente: null,
+      remocaoPendente: null,
+      mensagem: null,
+    };
+  }
+
+  estado.abaAtiva = "excecoes";
+  renderizarAbaAtiva();
+}
+
+function renderizarSeletorGrupoObrigatorio() {
+  elConteudo.replaceChildren();
+  const card = document.createElement("section");
+  card.className = "card";
+
+  const titulo = document.createElement("h2");
+  titulo.className = "titulo-secao";
+  titulo.textContent = "Escolha seu grupo";
+
+  const desc = document.createElement("p");
+  desc.className = "texto-suave";
+  desc.textContent = "Selecione um grupo válido para continuar. Seus registros anteriores foram preservados.";
+
+  const lista = document.createElement("div");
+  lista.className = "acoes-linha";
+
+  for (const g of estado.gruposConfig.grupos) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-primario";
+    btn.textContent = `Grupo ${g.nome}`;
+    btn.addEventListener("click", () => {
+      trocarGrupo(g.id);
+    });
+    lista.append(btn);
+  }
+
+  card.append(titulo, desc, lista);
+  elConteudo.append(card);
+}
+
+function trocarGrupo(novoGrupoId) {
+  const encontrado = estado.gruposConfig.grupos.find((g) => g.id === novoGrupoId);
+  if (!encontrado) return;
+
+  estado.grupoAtivo = encontrado;
+  estado.precisaEscolherGrupo = false;
+  atualizarCabecalhoGrupo();
+
+  const proximoDados = { ...estado.dadosLocais, grupoId: novoGrupoId };
+  if (!estado.dadosBloqueados) {
+    try {
+      estado.dadosLocais = salvarDadosLocais(obterStorageSeguro(), proximoDados, {
+        bloqueado: estado.dadosBloqueados,
+      });
+    } catch {
+      estado.dadosLocais = proximoDados;
+    }
+  } else {
+    estado.dadosLocais = proximoDados;
+  }
+
+  renderizarAbaAtiva();
+}
+
 function renderizarAbaAtiva() {
   atualizarNavegacao();
 
-  if (!estado.grupoAtivo) {
+  if (estado.precisaEscolherGrupo || !estado.grupoAtivo) {
+    renderizarSeletorGrupoObrigatorio();
     return;
   }
 
-  const excecoesGrupo = estado.excecoesPorGrupo[estado.grupoAtivo.id] || {};
+  const grupoId = estado.grupoAtivo.id;
+  const excecoesGrupo = (estado.dadosLocais.excecoes && estado.dadosLocais.excecoes[grupoId]) || {};
+  const horariosPersonalizados =
+    (estado.dadosLocais.horariosPersonalizados && estado.dadosLocais.horariosPersonalizados[grupoId]) || null;
 
   if (estado.abaAtiva === "calendario") {
     renderCalendario(elConteudo, {
@@ -97,30 +253,24 @@ function renderizarAbaAtiva() {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
       excecoesGrupo,
+      horariosPersonalizados,
       dataHojeISO: estado.dataHojeISO,
       dialogoDetalhes: elDialogoDetalhes,
       onAtualizarEstado: (parcial) => {
         estado.calendario = { ...estado.calendario, ...parcial };
         renderizarAbaAtiva();
       },
-      onAbrirExcecao: (dataISO) => {
-        estado.dataExcecaoPendente = dataISO;
-        estado.abaAtiva = "excecoes";
-        renderizarAbaAtiva();
-      },
+      onAbrirExcecao: abrirTelaExcecaoNaData,
     });
   } else if (estado.abaAtiva === "inicio") {
     renderInicio(elConteudo, {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
       excecoesGrupo,
+      horariosPersonalizados,
       dataHojeISO: estado.dataHojeISO,
       dialogoDetalhes: elDialogoDetalhes,
-      onAbrirExcecao: (dataISO) => {
-        estado.dataExcecaoPendente = dataISO;
-        estado.abaAtiva = "excecoes";
-        renderizarAbaAtiva();
-      },
+      onAbrirExcecao: abrirTelaExcecaoNaData,
       onIrParaCalendario: () => {
         estado.abaAtiva = "calendario";
         renderizarAbaAtiva();
@@ -129,11 +279,245 @@ function renderizarAbaAtiva() {
   } else if (estado.abaAtiva === "excecoes") {
     renderExcecoes(elConteudo, {
       grupo: estado.grupoAtivo,
-      dataSelecionada: estado.dataExcecaoPendente,
+      feriados: estado.feriados,
+      dadosLocais: estado.dadosLocais,
+      dadosBloqueados: estado.dadosBloqueados,
+      dataHojeISO: estado.dataHojeISO,
+      estadoTela: estado.telaExcecoes,
+      onAtualizarEstadoTela: (parcial) => {
+        estado.telaExcecoes = { ...estado.telaExcecoes, ...parcial };
+        renderizarAbaAtiva();
+      },
+      onSalvarPeriodo: ({ inicioISO, fimISO, tipo, obs, confirmarSubstituicao }) => {
+        try {
+          estado.dadosLocais = salvarExcecaoPeriodo(obterStorageSeguro(), estado.dadosLocais, {
+            grupoId,
+            inicioISO,
+            fimISO,
+            tipo,
+            obs,
+            confirmarSubstituicao,
+            bloqueado: estado.dadosBloqueados,
+          });
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            obs: "",
+            conflitoPendente: null,
+            mensagem:
+              inicioISO === fimISO
+                ? "Exceção salva com sucesso."
+                : "Período de exceções salvo com sucesso.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível salvar a exceção.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
+      onCriarTroca: ({ dataFolga, dataTrabalho, obs }) => {
+        try {
+          estado.dadosLocais = criarTrocaFolga(obterStorageSeguro(), estado.dadosLocais, {
+            grupo: estado.grupoAtivo,
+            feriados: estado.feriados,
+            dataFolga,
+            dataTrabalho,
+            obs,
+            bloqueado: estado.dadosBloqueados,
+          });
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            trocaDataTrabalho: "",
+            trocaObs: "",
+            mensagem: "Troca de folga registrada com sucesso.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível registrar a troca.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
+      onEditarTroca: ({ trocaId, novaDataFolga, novaDataTrabalho, obs }) => {
+        try {
+          estado.dadosLocais = editarTrocaFolga(obterStorageSeguro(), estado.dadosLocais, {
+            grupo: estado.grupoAtivo,
+            feriados: estado.feriados,
+            trocaId,
+            novaDataFolga,
+            novaDataTrabalho,
+            obs,
+            bloqueado: estado.dadosBloqueados,
+          });
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            trocaEmEdicao: null,
+            trocaDataTrabalho: "",
+            trocaObs: "",
+            mensagem: "Troca de folga atualizada com sucesso.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível atualizar a troca.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
+      onRemoverExcecao: (dataISO) => {
+        try {
+          estado.dadosLocais = removerExcecao(obterStorageSeguro(), estado.dadosLocais, {
+            grupoId,
+            dataISO,
+            bloqueado: estado.dadosBloqueados,
+          });
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            remocaoPendente: null,
+            mensagem: "Exceção removida com sucesso.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            remocaoPendente: null,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível remover a exceção.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
     });
   } else if (estado.abaAtiva === "config") {
     renderConfig(elConteudo, {
+      gruposConfig: estado.gruposConfig,
       grupo: estado.grupoAtivo,
+      dadosLocais: estado.dadosLocais,
+      dadosBloqueados: estado.dadosBloqueados,
+      dataHojeISO: estado.dataHojeISO,
+      versaoApp: VERSAO_APP,
+      estadoConfig: estado.telaConfig,
+      onAtualizarEstadoConfig: (parcial) => {
+        estado.telaConfig = { ...estado.telaConfig, ...parcial };
+        renderizarAbaAtiva();
+      },
+      onTrocarGrupo: trocarGrupo,
+      onSalvarHorarios: ({ padrao, domingoFeriado }) => {
+        try {
+          estado.dadosLocais = salvarHorariosPersonalizados(
+            obterStorageSeguro(),
+            estado.dadosLocais,
+            {
+              grupoId,
+              padrao,
+              domingoFeriado,
+              bloqueado: estado.dadosBloqueados,
+            },
+          );
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            mensagem: "Horários personalizados salvos com sucesso.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível salvar os horários.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
+      onRestaurarHorarios: () => {
+        try {
+          estado.dadosLocais = salvarHorariosPersonalizados(
+            obterStorageSeguro(),
+            estado.dadosLocais,
+            {
+              grupoId,
+              padrao: null,
+              domingoFeriado: null,
+              bloqueado: estado.dadosBloqueados,
+            },
+          );
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            mensagem: "Horários restaurados para o padrão do grupo.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível restaurar os horários.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
+      onImportarBackup: (textoJSON) => {
+        try {
+          const gruposIds = estado.gruposConfig.grupos.map((g) => g.id);
+          estado.dadosLocais = importarBackupAtomico(obterStorageSeguro(), textoJSON, gruposIds);
+          estado.dadosBloqueados = false;
+          limparAlerta();
+
+          const resGrupo = resolverGrupoSelecionado(estado.gruposConfig, estado.dadosLocais.grupoId);
+          estado.grupoAtivo = resGrupo.grupo;
+          estado.precisaEscolherGrupo = resGrupo.precisaEscolher;
+          atualizarCabecalhoGrupo();
+
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            backupPendente: null,
+            mensagem: "Backup importado com sucesso.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            backupPendente: null,
+            mensagem: erro instanceof Error ? erro.message : "Falha ao importar backup.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
+      onApagarDados: () => {
+        try {
+          const grupoPadrao = estado.gruposConfig.grupos[0].id;
+          estado.dadosLocais = apagarDadosLocais(obterStorageSeguro(), grupoPadrao);
+          estado.dadosBloqueados = false;
+          limparAlerta();
+
+          estado.grupoAtivo = estado.gruposConfig.grupos[0];
+          estado.precisaEscolherGrupo = false;
+          atualizarCabecalhoGrupo();
+
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            confirmandoLimpeza: false,
+            backupPendente: null,
+            mensagem: "Todos os dados locais foram apagados.",
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaConfig = {
+            ...estado.telaConfig,
+            confirmandoLimpeza: false,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível apagar os dados.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
     });
   }
 }
@@ -146,10 +530,6 @@ function verificarMudancaDeDia() {
   }
 }
 
-/**
- * Agenda atualização na próxima meia-noite local, recalculando a cada virada
- * sem presumir duração fixa de 24h (seção 5).
- */
 function agendarProximaMeiaNoite() {
   if (timerMeiaNoite !== null) {
     clearTimeout(timerMeiaNoite);
@@ -215,9 +595,25 @@ async function carregarDadosIniciais() {
 
   estado.gruposConfig = gruposJson;
   estado.feriados = feriadosJson;
-  estado.grupoAtivo = gruposJson.grupos[0];
 
-  elSubtituloGrupo.textContent = `Grupo ${estado.grupoAtivo.nome} · Prevenção de Perdas`;
+  const grupoPadraoId = gruposJson.grupos[0].id;
+  const leitura = carregarDadosLocais(obterStorageSeguro(), grupoPadraoId);
+  estado.dadosLocais = leitura.dados;
+  estado.dadosBloqueados = leitura.bloqueado;
+
+  if (!leitura.ok && leitura.erro) {
+    mostrarAlerta(leitura.erro, "erro");
+  }
+
+  const resGrupo = resolverGrupoSelecionado(gruposJson, estado.dadosLocais.grupoId);
+  estado.grupoAtivo = resGrupo.grupo;
+  estado.precisaEscolherGrupo = resGrupo.precisaEscolher;
+  if (resGrupo.aviso && !leitura.erro) {
+    mostrarAlerta(resGrupo.aviso, "aviso");
+  }
+
+  atualizarCabecalhoGrupo();
+  solicitarPersistenciaArmazenamento();
 }
 
 async function iniciar() {
@@ -238,13 +634,17 @@ async function iniciar() {
     renderizarAbaAtiva();
   } catch (erro) {
     elSubtituloGrupo.textContent = "Erro ao carregar";
-    mostrarAlerta(erro instanceof Error ? erro.message : "Erro inesperado ao carregar o app.", "erro");
+    mostrarAlerta(
+      erro instanceof Error ? erro.message : "Erro inesperado ao carregar o app.",
+      "erro",
+    );
     elConteudo.replaceChildren();
     const cardErro = document.createElement("section");
     cardErro.className = "card";
     const p = document.createElement("p");
     p.className = "texto-suave";
-    p.textContent = "Não foi possível inicializar a escala. Recarregue a página para tentar novamente.";
+    p.textContent =
+      "Não foi possível inicializar a escala. Recarregue a página para tentar novamente.";
     cardErro.append(p);
     elConteudo.append(cardErro);
   }
