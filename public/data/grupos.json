@@ -1,0 +1,24 @@
+{
+  "versaoSchema": 1,
+  "grupos": [
+    {
+      "id": "d4",
+      "nome": "D4",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [3, 7],
+            [1, 7],
+            [2, 4],
+            [2, 3]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    }
+  ]
+}

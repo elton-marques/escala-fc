@@ -1,0 +1,10 @@
+{
+  "name": "escala-fc",
+  "version": "1.0.0",
+  "description": "PWA independente para consulta da escala de trabalho e folgas da Prevenção de Perdas (grupo D4).",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

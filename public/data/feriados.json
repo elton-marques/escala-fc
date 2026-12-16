@@ -1,0 +1,92 @@
+{
+  "2026-12-25": {
+    "nome": "Natal",
+    "status": "loja_fechada",
+    "previsto": false
+  },
+  "2027-01-01": {
+    "nome": "Confraternização Universal",
+    "status": "loja_fechada",
+    "previsto": true
+  },
+  "2027-03-06": {
+    "nome": "Data Magna de Pernambuco",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-03-26": {
+    "nome": "Sexta-feira Santa",
+    "status": "loja_fechada",
+    "previsto": true
+  },
+  "2027-04-21": {
+    "nome": "Tiradentes",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-05-01": {
+    "nome": "Dia do Trabalho",
+    "status": "loja_fechada",
+    "previsto": true
+  },
+  "2027-05-18": {
+    "nome": "Aniversário de Caruaru",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-05-27": {
+    "nome": "Corpus Christi",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-06-24": {
+    "nome": "São João",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-09-07": {
+    "nome": "Independência",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-09-15": {
+    "nome": "Nossa Senhora das Dores",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-10-12": {
+    "nome": "Nossa Senhora Aparecida",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-10-17": {
+    "nome": "Domingo antes do Dia do Comerciário",
+    "status": "loja_fechada",
+    "previsto": true
+  },
+  "2027-10-18": {
+    "nome": "Dia do Comerciário",
+    "status": "loja_fechada",
+    "previsto": true
+  },
+  "2027-11-02": {
+    "nome": "Finados",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-11-15": {
+    "nome": "Proclamação da República",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-11-20": {
+    "nome": "Consciência Negra",
+    "status": "trabalhado",
+    "previsto": true
+  },
+  "2027-12-25": {
+    "nome": "Natal",
+    "status": "loja_fechada",
+    "previsto": true
+  }
+}
