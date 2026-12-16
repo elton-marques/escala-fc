@@ -22,7 +22,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.0.0";
+const VERSAO_APP = "1.0.1";
 
 const estado = {
   abaAtiva: "inicio",
