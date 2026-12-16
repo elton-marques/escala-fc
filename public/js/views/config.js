@@ -436,9 +436,120 @@ export function renderConfig(container, contexto) {
   }
   const cardInstalar = criarEl("section", { className: "card" }, filhosInstalar);
 
-  // 6. Avisos obrigatórios e versão
+  // 6. Compartilhar aplicativo
+  const btnCompartilhar = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "Compartilhar link",
+    attrs: { type: "button" },
+  });
+  btnCompartilhar.addEventListener("click", async () => {
+    const urlApp = `${window.location.origin}${window.location.pathname}`;
+    const dadosShare = {
+      title: "Escala FC",
+      text: "Consulta independente de escala e folgas.",
+      url: urlApp,
+    };
+
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share(dadosShare);
+        onAtualizarEstadoConfig({
+          mensagem: "Link compartilhado.",
+          tipoMensagem: "sucesso",
+        });
+        return;
+      }
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        await navigator.clipboard.writeText(urlApp);
+        onAtualizarEstadoConfig({
+          mensagem: "Link copiado para a área de transferência.",
+          tipoMensagem: "sucesso",
+        });
+        return;
+      }
+      onAtualizarEstadoConfig({
+        mensagem: `Copie o endereço: ${urlApp}`,
+        tipoMensagem: "sucesso",
+      });
+    } catch (erro) {
+      if (erro && erro.name === "AbortError") {
+        return;
+      }
+      onAtualizarEstadoConfig({
+        mensagem: `Não foi possível compartilhar automaticamente. Endereço: ${urlApp}`,
+        tipoMensagem: "erro",
+      });
+    }
+  });
+
+  const cardCompartilhar = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Compartilhar" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Envie o endereço do aplicativo para colegas de equipe.",
+    }),
+    criarEl("div", { className: "acoes-linha" }, [btnCompartilhar]),
+  ]);
+
+  // 7. Avisos obrigatórios, Termos de uso, Privacidade e Sobre (créditos)
+  const detalhesTermos = criarEl("details", { className: "acordeao-legal" }, [
+    criarEl("summary", { className: "acordeao-titulo", text: "Termos de uso" }),
+    criarEl("ul", { className: "lista-legal" }, [
+      criarEl("li", {
+        text: "Uso gratuito e independente, sem vínculo oficial com a Ferreira Costa.",
+      }),
+      criarEl("li", {
+        text: "As informações têm caráter meramente informativo e previsto. Em caso de dúvida ou divergência, vale sempre a escala oficial da empresa e a orientação da liderança.",
+      }),
+      criarEl("li", {
+        text: "A ferramenta é fornecida no estado em que se encontra, sem garantia de atualização imediata quando houver mudanças de escala, horários ou convenção coletiva.",
+      }),
+      criarEl("li", {
+        text: "Cabe ao usuário manter backups em JSON caso deseje preservar suas exceções e horários personalizados ao trocar de aparelho ou limpar o navegador.",
+      }),
+    ]),
+  ]);
+
+  const detalhesPrivacidade = criarEl("details", { className: "acordeao-legal" }, [
+    criarEl("summary", { className: "acordeao-titulo", text: "Política de privacidade" }),
+    criarEl("ul", { className: "lista-legal" }, [
+      criarEl("li", {
+        text: "O aplicativo não solicita, não coleta e não envia nome, matrícula, telefone ou outros dados pessoais para nenhum servidor.",
+      }),
+      criarEl("li", {
+        text: "Não há cookies de rastreamento, anúncios nem scripts de analytics de terceiros.",
+      }),
+      criarEl("li", {
+        text: "Exceções, trocas de folga e horários personalizados ficam salvos apenas no armazenamento local (localStorage) do navegador utilizado.",
+      }),
+      criarEl("li", {
+        text: "A hospedagem estática (Cloudflare) processa apenas metadados técnicos mínimos de rede necessários para entregar os arquivos do aplicativo.",
+      }),
+    ]),
+  ]);
+
+  const linkAutor = criarEl("a", {
+    className: "link-discreto",
+    text: "Elton Marques",
+    attrs: {
+      href: "https://eltonmarques.com",
+      target: "_blank",
+      rel: "noopener noreferrer",
+    },
+  });
+
+  const pCredito = criarEl("p", { className: "texto-suave" }, [
+    "Desenvolvido por ",
+    linkAutor,
+    ".",
+  ]);
+
   const cardAvisos = criarEl("section", { className: "card" }, [
-    criarEl("h2", { className: "titulo-secao", text: "Privacidade e avisos" }),
+    criarEl("h2", { className: "titulo-secao", text: "Sobre, privacidade e termos" }),
     criarEl("p", {
       className: "texto-suave",
       text: "Ferramenta independente e não oficial. Escala prevista. Em caso de dúvida, vale a escala oficial da empresa.",
@@ -451,11 +562,28 @@ export function renderConfig(container, contexto) {
       className: "texto-suave",
       text: "Os dados ficam salvos apenas neste aparelho, não sincronizam entre aparelhos e não são separados por funcionário quando mais de uma pessoa usa o mesmo perfil do mesmo navegador.",
     }),
-    criarEl("p", {
-      className: "campo-ajuda",
-      text: `Versão do aplicativo: ${versaoApp}`,
-    }),
+    detalhesTermos,
+    detalhesPrivacidade,
+    criarEl("div", { className: "bloco-creditos" }, [
+      pCredito,
+      criarEl("p", {
+        className: "campo-ajuda",
+        text: `Escala ${grupo.nome} vigente desde ${escalaBase.vigenteDesde.split("-").reverse().join("/")} · Feriados de 2027 em modo previsto`,
+      }),
+      criarEl("p", {
+        className: "campo-ajuda",
+        text: `Versão ${versaoApp}`,
+      }),
+    ]),
   ]);
 
-  container.append(cardGrupo, cardHorarios, cardBackup, cardApagar, cardInstalar, cardAvisos);
+  container.append(
+    cardGrupo,
+    cardHorarios,
+    cardBackup,
+    cardApagar,
+    cardInstalar,
+    cardCompartilhar,
+    cardAvisos,
+  );
 }
