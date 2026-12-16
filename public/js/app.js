@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.0.3";
+const VERSAO_APP = "1.0.4";
 
 const estado = {
   abaAtiva: "inicio",
@@ -63,6 +63,7 @@ const estado = {
     tipoMensagem: "sucesso",
   },
   eventoInstalacaoPWA: null,
+  mostrarConviteInstalacao: false,
   swAguardando: null,
 };
 
@@ -73,6 +74,7 @@ const elBannerPrimeiraAbertura = document.getElementById("banner-primeira-abertu
 const elBtnFecharAviso = document.getElementById("btn-fechar-aviso");
 const elBannerAtualizacao = document.getElementById("banner-atualizacao");
 const elBtnAtualizarApp = document.getElementById("btn-atualizar-app");
+const elBannerInstalacao = document.getElementById("banner-instalacao");
 const elDialogoDetalhes = document.getElementById("modal-detalhes-dia");
 const botoesNav = Array.from(document.querySelectorAll(".nav-item[data-aba]"));
 
@@ -217,7 +219,11 @@ function renderizarSeletorGrupoObrigatorio() {
     grupoAtivoId: null,
     onSelecionarGrupo: (novoGrupoId) => {
       estado.avisoEscolhaGrupo = null;
+      if (!estaEmModoStandalone()) {
+        estado.mostrarConviteInstalacao = true;
+      }
       trocarGrupo(novoGrupoId);
+      renderizarBannerInstalacao();
     },
     onClicarEmBreve: (item) => {
       estado.avisoEscolhaGrupo = `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Por enquanto, apenas o grupo D4 está disponível.`;
@@ -651,16 +657,92 @@ async function carregarDadosIniciais() {
   solicitarPersistenciaArmazenamento();
 }
 
+function estaEmModoStandalone() {
+  return (
+    (typeof window.matchMedia === "function" &&
+      window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+function ehDispositivoIOS() {
+  const ua = navigator.userAgent || "";
+  return /iPhone|iPad|iPod/i.test(ua) || (ua.includes("Mac") && "ontouchend" in document);
+}
+
+function renderizarBannerInstalacao() {
+  if (!elBannerInstalacao) return;
+
+  if (!estado.mostrarConviteInstalacao || estaEmModoStandalone()) {
+    elBannerInstalacao.replaceChildren();
+    elBannerInstalacao.hidden = true;
+    return;
+  }
+
+  elBannerInstalacao.replaceChildren();
+  const wrapper = document.createElement("div");
+  wrapper.className = "banner-instalacao-conteudo";
+
+  const blocoTexto = document.createElement("div");
+  blocoTexto.className = "banner-instalacao-texto";
+
+  const titulo = document.createElement("strong");
+  titulo.className = "banner-instalacao-titulo";
+  titulo.textContent = "Instale o Escala FC no seu celular";
+
+  const desc = document.createElement("p");
+  desc.className = "banner-aviso-texto";
+
+  const acoes = document.createElement("div");
+  acoes.className = "acoes-linha";
+
+  if (estado.eventoInstalacaoPWA) {
+    desc.textContent =
+      "Acesse sua escala direto da tela inicial e consulte mesmo sem internet.";
+    const btnInstalar = document.createElement("button");
+    btnInstalar.type = "button";
+    btnInstalar.className = "btn btn-primario btn-compacto";
+    btnInstalar.textContent = "Instalar app";
+    btnInstalar.addEventListener("click", acionarInstalacaoPWA);
+    acoes.append(btnInstalar);
+  } else if (ehDispositivoIOS()) {
+    desc.textContent =
+      'No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início" para usar como aplicativo.';
+  } else {
+    desc.textContent =
+      'Abra o menu do navegador e toque em "Instalar app" ou "Adicionar à tela inicial" para acessar mais rápido.';
+  }
+
+  const btnFechar = document.createElement("button");
+  btnFechar.type = "button";
+  btnFechar.className = "btn btn-secundario btn-compacto";
+  btnFechar.textContent = estado.eventoInstalacaoPWA ? "Agora não" : "Entendi";
+  btnFechar.addEventListener("click", () => {
+    estado.mostrarConviteInstalacao = false;
+    renderizarBannerInstalacao();
+  });
+  acoes.append(btnFechar);
+
+  blocoTexto.append(titulo, desc);
+  wrapper.append(blocoTexto, acoes);
+  elBannerInstalacao.append(wrapper);
+  elBannerInstalacao.hidden = false;
+}
+
 async function acionarInstalacaoPWA() {
   const evento = estado.eventoInstalacaoPWA;
   if (!evento) return;
   try {
     evento.prompt();
-    await evento.userChoice;
+    const escolha = await evento.userChoice;
+    if (escolha && escolha.outcome === "accepted") {
+      estado.mostrarConviteInstalacao = false;
+    }
   } catch {
     // Usuário cancelou ou navegador bloqueou o prompt
   } finally {
     estado.eventoInstalacaoPWA = null;
+    renderizarBannerInstalacao();
     if (estado.abaAtiva === "config") {
       renderizarAbaAtiva();
     }
@@ -671,6 +753,7 @@ function configurarInstalacaoPWA() {
   window.addEventListener("beforeinstallprompt", (evento) => {
     evento.preventDefault();
     estado.eventoInstalacaoPWA = evento;
+    renderizarBannerInstalacao();
     if (estado.abaAtiva === "config") {
       renderizarAbaAtiva();
     }
@@ -678,6 +761,8 @@ function configurarInstalacaoPWA() {
 
   window.addEventListener("appinstalled", () => {
     estado.eventoInstalacaoPWA = null;
+    estado.mostrarConviteInstalacao = false;
+    renderizarBannerInstalacao();
     if (estado.abaAtiva === "config") {
       estado.telaConfig = {
         ...estado.telaConfig,

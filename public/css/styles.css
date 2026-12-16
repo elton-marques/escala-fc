@@ -1739,3 +1739,33 @@ textarea {
   font-size: 0.78rem;
   color: var(--texto-fraco);
 }
+
+/* Convite de instalação pós-seleção de grupo */
+.banner-instalacao {
+  background: var(--verde-fundo);
+  border-bottom: 1px solid var(--verde-borda);
+}
+
+.banner-instalacao-conteudo {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.banner-instalacao-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 220px;
+}
+
+.banner-instalacao-titulo {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--verde-texto);
+}
