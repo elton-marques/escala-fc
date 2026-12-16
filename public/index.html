@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0d1117" />
+    <meta
+      name="description"
+      content="Consulta independente e não oficial de dias de trabalho e folga da escala de Prevenção de Perdas."
+    />
+    <title>Escala FC</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <a class="pular-conteudo" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+    <header class="cabecalho-app">
+      <div class="cabecalho-interno">
+        <div class="marca-app">
+          <span class="marca-indicador" aria-hidden="true"></span>
+          <div>
+            <h1 class="titulo-app">Escala FC</h1>
+            <p class="subtitulo-app" id="subtitulo-grupo">Carregando escala...</p>
+          </div>
+        </div>
+        <div class="cabecalho-acoes" id="cabecalho-acoes"></div>
+      </div>
+    </header>
+
+    <div class="banner-aviso" id="banner-primeira-abertura" role="region" aria-label="Aviso importante" hidden>
+      <div class="banner-aviso-conteudo">
+        <p class="banner-aviso-texto">
+          Ferramenta independente e não oficial. Escala prevista. Em caso de dúvida, vale a escala oficial da empresa.
+        </p>
+        <button type="button" class="btn btn-secundario btn-compacto" id="btn-fechar-aviso">
+          Entendi
+        </button>
+      </div>
+    </div>
+
+    <div class="banner-alerta" id="banner-alerta" role="status" aria-live="polite" hidden></div>
+
+    <main id="conteudo-principal" class="conteudo-principal" tabindex="-1">
+      <section class="card estado-carregando">
+        <p>Carregando dados da escala...</p>
+      </section>
+    </main>
+
+    <nav class="nav-inferior" aria-label="Navegação principal">
+      <button type="button" class="nav-item" data-aba="inicio" aria-current="false">
+        <span class="nav-icone" aria-hidden="true">⌂</span>
+        <span class="nav-rotulo">Início</span>
+      </button>
+      <button type="button" class="nav-item" data-aba="calendario" aria-current="false">
+        <span class="nav-icone" aria-hidden="true">▦</span>
+        <span class="nav-rotulo">Calendário</span>
+      </button>
+      <button type="button" class="nav-item" data-aba="excecoes" aria-current="false">
+        <span class="nav-icone" aria-hidden="true">✎</span>
+        <span class="nav-rotulo">Exceções</span>
+      </button>
+      <button type="button" class="nav-item" data-aba="config" aria-current="false">
+        <span class="nav-icone" aria-hidden="true">⚙</span>
+        <span class="nav-rotulo">Configurações</span>
+      </button>
+    </nav>
+
+    <dialog id="modal-detalhes-dia" class="modal" aria-labelledby="modal-detalhes-titulo"></dialog>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
