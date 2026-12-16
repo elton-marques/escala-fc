@@ -4,6 +4,7 @@ import {
   validarGruposConfig,
 } from "./motor.js";
 import {
+  CHAVE_STORAGE,
   apagarDadosLocais,
   carregarDadosLocais,
   criarDadosVazios,
@@ -20,9 +21,9 @@ import {
 import { renderCalendario } from "./views/calendario.js";
 import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
-import { renderConfig } from "./views/config.js";
+import { criarSeletorGrupos, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.0.2";
+const VERSAO_APP = "1.0.3";
 
 const estado = {
   abaAtiva: "inicio",
@@ -31,6 +32,7 @@ const estado = {
   feriados: {},
   grupoAtivo: null,
   precisaEscolherGrupo: false,
+  avisoEscolhaGrupo: null,
   dadosLocais: criarDadosVazios("d4"),
   dadosBloqueados: false,
   calendario: {
@@ -196,23 +198,34 @@ function renderizarSeletorGrupoObrigatorio() {
 
   const desc = document.createElement("p");
   desc.className = "texto-suave";
-  desc.textContent = "Selecione um grupo válido para continuar. Seus registros anteriores foram preservados.";
+  desc.textContent =
+    "Selecione seu grupo para consultar a escala. Você poderá alterar depois em Configurações.";
 
-  const lista = document.createElement("div");
-  lista.className = "acoes-linha";
+  card.append(titulo, desc);
 
-  for (const g of estado.gruposConfig.grupos) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-primario";
-    btn.textContent = `Grupo ${g.nome}`;
-    btn.addEventListener("click", () => {
-      trocarGrupo(g.id);
-    });
-    lista.append(btn);
+  if (estado.avisoEscolhaGrupo) {
+    const aviso = document.createElement("div");
+    aviso.className = "feedback-inline aviso";
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+    aviso.textContent = estado.avisoEscolhaGrupo;
+    card.append(aviso);
   }
 
-  card.append(titulo, desc, lista);
+  const seletor = criarSeletorGrupos({
+    gruposConfig: estado.gruposConfig,
+    grupoAtivoId: null,
+    onSelecionarGrupo: (novoGrupoId) => {
+      estado.avisoEscolhaGrupo = null;
+      trocarGrupo(novoGrupoId);
+    },
+    onClicarEmBreve: (item) => {
+      estado.avisoEscolhaGrupo = `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Por enquanto, apenas o grupo D4 está disponível.`;
+      renderizarSeletorGrupoObrigatorio();
+    },
+  });
+
+  card.append(seletor);
   elConteudo.append(card);
 }
 
@@ -604,8 +617,16 @@ async function carregarDadosIniciais() {
   estado.gruposConfig = gruposJson;
   estado.feriados = feriadosJson;
 
+  const storage = obterStorageSeguro();
   const grupoPadraoId = gruposJson.grupos[0].id;
-  const leitura = carregarDadosLocais(obterStorageSeguro(), grupoPadraoId);
+  let temEscolhaSalva = false;
+  try {
+    temEscolhaSalva = Boolean(storage && storage.getItem(CHAVE_STORAGE));
+  } catch {
+    temEscolhaSalva = false;
+  }
+
+  const leitura = carregarDadosLocais(storage, grupoPadraoId);
   estado.dadosLocais = leitura.dados;
   estado.dadosBloqueados = leitura.bloqueado;
 
@@ -614,10 +635,16 @@ async function carregarDadosIniciais() {
   }
 
   const resGrupo = resolverGrupoSelecionado(gruposJson, estado.dadosLocais.grupoId);
-  estado.grupoAtivo = resGrupo.grupo;
-  estado.precisaEscolherGrupo = resGrupo.precisaEscolher;
-  if (resGrupo.aviso && !leitura.erro) {
-    mostrarAlerta(resGrupo.aviso, "aviso");
+  if (!temEscolhaSalva && !leitura.bloqueado) {
+    // Primeiro acesso: solicita que o usuário escolha seu grupo
+    estado.grupoAtivo = null;
+    estado.precisaEscolherGrupo = true;
+  } else {
+    estado.grupoAtivo = resGrupo.grupo;
+    estado.precisaEscolherGrupo = resGrupo.precisaEscolher;
+    if (resGrupo.aviso && !leitura.erro) {
+      mostrarAlerta(resGrupo.aviso, "aviso");
+    }
   }
 
   atualizarCabecalhoGrupo();

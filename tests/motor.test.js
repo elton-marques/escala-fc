@@ -37,8 +37,18 @@ test("arquivos reais grupos.json e feriados.json passam na validação", () => {
   assert.equal(validarGruposConfig(gruposConfig), true);
   assert.equal(validarFeriadosConfig(feriadosConfig), true);
   assert.ok(grupoD4, "Grupo D4 deve existir em grupos.json");
-  assert.equal(gruposConfig.grupos.length, 1, "v1 deve conter apenas D4");
+  assert.equal(gruposConfig.grupos.length, 1, "v1 deve conter apenas D4 ativo");
+  assert.deepEqual(
+    gruposConfig.gruposEmBreve.map((g) => g.nome),
+    ["D1", "D2", "D3", "HP1", "HP2", "I1"],
+  );
   assert.equal(Object.keys(feriadosConfig).length, 18, "1 feriado de 2026 + 17 de 2027");
+});
+
+test("validarGruposConfig rejeita duplicidade entre grupos ativos e gruposEmBreve", () => {
+  const duplicado = structuredClone(gruposConfig);
+  duplicado.gruposEmBreve.push({ id: "d4", nome: "D4", categoria: "Masculino" });
+  assert.throws(() => validarGruposConfig(duplicado));
 });
 
 test("datas de referência D4 (seção 13)", () => {

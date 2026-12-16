@@ -1629,3 +1629,113 @@ textarea {
 .link-discreto:hover {
   text-decoration: underline;
 }
+
+/* Seletor de grupos (primeiro acesso e Configurações) */
+.seletor-grupos {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seletor-grupos-cat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seletor-grupos-cat-titulo {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+
+.seletor-grupos-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 520px) {
+  .seletor-grupos-grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.grupo-opcao {
+  min-height: 58px;
+  padding: 10px 12px;
+  border-radius: var(--raio-md);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg);
+  color: var(--texto);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+}
+
+.grupo-opcao:hover {
+  background: var(--surface-2);
+}
+
+.grupo-opcao:active {
+  transform: scale(0.97);
+}
+
+.grupo-opcao.selecionado {
+  background: var(--verde-fundo);
+  border-color: var(--verde-borda);
+}
+
+.grupo-opcao.em-breve {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.grupo-opcao-nome {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.grupo-opcao.selecionado .grupo-opcao-nome {
+  color: var(--verde-texto);
+}
+
+.grupo-opcao-status {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--texto-fraco);
+}
+
+.grupo-opcao.selecionado .grupo-opcao-status {
+  color: var(--verde-texto);
+}
+
+.feedback-inline.aviso {
+  margin-top: 12px;
+  background: var(--alerta-fundo);
+  border: 1px solid var(--alerta-borda);
+  color: var(--texto);
+}
+
+/* Rodapé discreto da página */
+.rodape-app {
+  max-width: var(--largura-max);
+  margin: 4px auto 0;
+  padding: 14px 16px 8px;
+  border-top: 1px solid var(--hairline);
+  text-align: center;
+}
+
+.rodape-texto {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--texto-fraco);
+}

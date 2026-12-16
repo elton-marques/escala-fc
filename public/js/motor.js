@@ -324,6 +324,33 @@ export function validarGruposConfig(config) {
     }
   }
 
+  if (config.gruposEmBreve !== undefined) {
+    if (!Array.isArray(config.gruposEmBreve)) {
+      throw new Error('Campo "gruposEmBreve" deve ser uma lista');
+    }
+    for (const item of config.gruposEmBreve) {
+      if (!ehObjetoSimples(item)) {
+        throw new Error("Item inválido em gruposEmBreve");
+      }
+      if (typeof item.id !== "string" || !REGEX_ID_GRUPO.test(item.id)) {
+        throw new Error(`Identificador inválido em gruposEmBreve: "${String(item.id)}"`);
+      }
+      if (idsVistos.has(item.id)) {
+        throw new Error(`Identificador de grupo duplicado em gruposEmBreve: "${item.id}"`);
+      }
+      idsVistos.add(item.id);
+      if (typeof item.nome !== "string" || item.nome.trim().length === 0) {
+        throw new Error(`Nome inválido em gruposEmBreve para "${item.id}"`);
+      }
+      if (
+        item.categoria !== undefined &&
+        (typeof item.categoria !== "string" || item.categoria.trim().length === 0)
+      ) {
+        throw new Error(`Categoria inválida em gruposEmBreve para "${item.id}"`);
+      }
+    }
+  }
+
   return true;
 }
 

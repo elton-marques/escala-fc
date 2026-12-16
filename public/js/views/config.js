@@ -87,6 +87,107 @@ function criarBlocoHorario(prefixo, titulo, descricao, valorAtual) {
 }
 
 /**
+ * Monta um seletor visual de grupos organizado por categoria (Masculino / Feminino),
+ * listando grupos disponíveis e grupos que serão cadastrados em breve.
+ */
+export function criarSeletorGrupos({
+  gruposConfig,
+  grupoAtivoId = null,
+  onSelecionarGrupo,
+  onClicarEmBreve,
+}) {
+  const todos = [
+    ...gruposConfig.grupos.map((g) => ({
+      id: g.id,
+      nome: g.nome,
+      categoria: g.categoria || "Grupos",
+      disponivel: true,
+    })),
+    ...(gruposConfig.gruposEmBreve || []).map((g) => ({
+      id: g.id,
+      nome: g.nome,
+      categoria: g.categoria || "Outros",
+      disponivel: false,
+    })),
+  ];
+
+  // Agrupa mantendo ordem natural dentro de cada categoria (D1..D4, HP1, HP2, I1)
+  const ordemCategorias = [];
+  const porCategoria = new Map();
+  for (const item of todos) {
+    if (!porCategoria.has(item.categoria)) {
+      ordemCategorias.push(item.categoria);
+      porCategoria.set(item.categoria, []);
+    }
+    porCategoria.get(item.categoria).push(item);
+  }
+
+  const wrapper = criarEl("div", { className: "seletor-grupos" });
+
+  for (const categoria of ordemCategorias) {
+    const itens = porCategoria.get(categoria).sort((a, b) =>
+      a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }),
+    );
+
+    const grade = criarEl(
+      "div",
+      { className: "seletor-grupos-grade" },
+      itens.map((item) => {
+        const selecionado = item.disponivel && item.id === grupoAtivoId;
+        const classes = ["grupo-opcao"];
+        if (selecionado) classes.push("selecionado");
+        if (!item.disponivel) classes.push("em-breve");
+
+        const subTexto = selecionado
+          ? "Selecionado"
+          : item.disponivel
+            ? "Disponível"
+            : "Em breve";
+
+        const btn = criarEl(
+          "button",
+          {
+            className: classes.join(" "),
+            attrs: {
+              type: "button",
+              "aria-pressed": selecionado ? "true" : "false",
+              "aria-label": item.disponivel
+                ? `Grupo ${item.nome} (${categoria}) — ${subTexto}`
+                : `Grupo ${item.nome} (${categoria}) — será cadastrado em breve`,
+            },
+          },
+          [
+            criarEl("span", { className: "grupo-opcao-nome", text: item.nome }),
+            criarEl("span", { className: "grupo-opcao-status", text: subTexto }),
+          ],
+        );
+
+        btn.addEventListener("click", () => {
+          if (item.disponivel) {
+            if (typeof onSelecionarGrupo === "function") {
+              onSelecionarGrupo(item.id);
+            }
+          } else if (typeof onClicarEmBreve === "function") {
+            onClicarEmBreve(item);
+          }
+        });
+
+        return btn;
+      }),
+    );
+
+    wrapper.append(
+      criarEl("div", { className: "seletor-grupos-cat" }, [
+        criarEl("h3", { className: "seletor-grupos-cat-titulo", text: categoria }),
+        grade,
+      ]),
+    );
+  }
+
+  return wrapper;
+}
+
+/**
  * Renderiza a tela de Configurações (grupo, horários personalizados, backup, exclusão, instalação e avisos).
  */
 export function renderConfig(container, contexto) {
@@ -118,7 +219,9 @@ export function renderConfig(container, contexto) {
           className:
             estadoConfig.tipoMensagem === "erro"
               ? "feedback-inline erro"
-              : "feedback-inline sucesso",
+              : estadoConfig.tipoMensagem === "aviso"
+                ? "feedback-inline aviso"
+                : "feedback-inline sucesso",
           attrs: { role: "status", "aria-live": "polite" },
         },
         [criarEl("span", { text: estadoConfig.mensagem })],
@@ -126,47 +229,32 @@ export function renderConfig(container, contexto) {
     );
   }
 
-  // 1. Grupo selecionado
+  // 1. Grupo selecionado (todos os grupos: Masculino D1-D4 e Feminino HP1, HP2, I1)
   const cardGrupo = criarEl("section", { className: "card" }, [
     criarEl("h2", { className: "titulo-secao", text: "Grupo da escala" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Escolha seu grupo abaixo. Ao trocar entre grupos disponíveis, os registros dos outros grupos continuam preservados.",
+    }),
+    criarSeletorGrupos({
+      gruposConfig,
+      grupoAtivoId: grupo ? grupo.id : null,
+      onSelecionarGrupo: (novoId) => {
+        if (grupo && novoId === grupo.id) return;
+        onTrocarGrupo(novoId);
+        onAtualizarEstadoConfig({
+          mensagem: `Grupo alterado para ${novoId.toUpperCase()}.`,
+          tipoMensagem: "sucesso",
+        });
+      },
+      onClicarEmBreve: (item) => {
+        onAtualizarEstadoConfig({
+          mensagem: `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Por enquanto, apenas o grupo D4 está disponível.`,
+          tipoMensagem: "aviso",
+        });
+      },
+    }),
   ]);
-
-  if (gruposConfig.grupos.length >= 2) {
-    const selectGrupo = criarEl(
-      "select",
-      { className: "campo-input", attrs: { id: "cfg-grupo" } },
-      gruposConfig.grupos.map((g) => {
-        const opt = criarEl("option", { text: g.nome, attrs: { value: g.id } });
-        if (grupo && g.id === grupo.id) opt.selected = true;
-        return opt;
-      }),
-    );
-    selectGrupo.addEventListener("change", () => {
-      onTrocarGrupo(selectGrupo.value);
-    });
-
-    cardGrupo.append(
-      criarEl("div", { className: "campo-grupo" }, [
-        criarEl("label", {
-          className: "campo-rotulo",
-          text: "Grupo selecionado",
-          attrs: { for: "cfg-grupo" },
-        }),
-        selectGrupo,
-      ]),
-      criarEl("p", {
-        className: "campo-ajuda",
-        text: "Ao trocar de grupo, os registros salvos dos outros grupos continuam preservados.",
-      }),
-    );
-  } else {
-    cardGrupo.append(
-      criarEl("p", {
-        className: "texto-suave",
-        text: `Grupo atual: ${grupo.nome} (único grupo disponível nesta versão).`,
-      }),
-    );
-  }
 
   // 2. Personalização de horários (padrão e domingos/feriados)
   const escalaBase = grupo.escalas[grupo.escalas.length - 1];

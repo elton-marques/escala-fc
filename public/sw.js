@@ -3,7 +3,7 @@
  * Precache atômico versionado, funcionamento offline e atualização controlada pelo usuário.
  */
 
-const CACHE_NAME = "escala-fc-v1.0.2";
+const CACHE_NAME = "escala-fc-v1.0.3";
 
 const PRECACHE_ASSETS = [
   "./",

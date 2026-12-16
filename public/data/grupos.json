@@ -4,6 +4,7 @@
     {
       "id": "d4",
       "nome": "D4",
+      "categoria": "Masculino",
       "escalas": [
         {
           "vigenteDesde": "2026-12-14",
@@ -20,5 +21,13 @@
         }
       ]
     }
+  ],
+  "gruposEmBreve": [
+    { "id": "d1", "nome": "D1", "categoria": "Masculino" },
+    { "id": "d2", "nome": "D2", "categoria": "Masculino" },
+    { "id": "d3", "nome": "D3", "categoria": "Masculino" },
+    { "id": "hp1", "nome": "HP1", "categoria": "Feminino" },
+    { "id": "hp2", "nome": "HP2", "categoria": "Feminino" },
+    { "id": "i1", "nome": "I1", "categoria": "Feminino" }
   ]
 }
