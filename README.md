@@ -137,3 +137,13 @@ npx wrangler deploy
 - **Android (Chrome):** abrir a URL HTTPS publicada, aguardar o carregamento inicial, instalar via botão **Instalar app** (ou menu do navegador), ativar o modo avião e confirmar abertura offline navegando entre Início, Calendário, Exceções e Configurações.
 - **iPhone (Safari):** abrir a URL HTTPS, usar **Compartilhar → Adicionar à Tela de Início**, abrir pelo ícone na tela inicial e testar o modo avião.
 - **Atualização controlada:** ao publicar uma versão com novo `CACHE_NAME`, verificar que aparece o banner **Atualização disponível**, que tocar em **Atualizar** recarrega uma única vez e que as exceções cadastradas no `localStorage` permanecem intactas.
+
+## Planos futuros (roadmap)
+
+Ideias registradas para versões posteriores (fora do escopo da v1):
+
+1. **Novos grupos confirmados:** cadastrar as escalas oficiais de **D1–D3** (Masculino) e **HP1, HP2, I1** (Feminino) em `public/data/grupos.json`.
+2. **Gestão ampliada de escalas e horários individuais:** evoluir o cadastro de horários e turnos das pessoas conforme as particularidades de cada grupo/equipe.
+3. **Demandas e atividades por dia:** permitir registrar tarefas/demandas que a pessoa precisa executar em datas específicas, integradas ao calendário e ao resumo do dia.
+4. **Exportação `.ics` (Google Agenda):** gerar arquivo de calendário com as folgas do ciclo para lembretes nativos.
+5. **Refino visual e de experiência:** nova rodada dedicada de design e usabilidade após o uso inicial pela equipe.
