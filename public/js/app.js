@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.1.6";
+const VERSAO_APP = "1.1.7";
 const CHAVE_TEMA = "escala-fc:tema";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
@@ -1037,6 +1037,10 @@ async function iniciar() {
   configurarSwipeEntreAbas();
   configurarInstalacaoPWA();
   registrarServiceWorker();
+
+  elConteudo.addEventListener("animationend", () => {
+    elConteudo.classList.remove("aba-animar-avancar", "aba-animar-voltar");
+  });
 
   for (const botao of botoesNav) {
     botao.addEventListener("click", () => {

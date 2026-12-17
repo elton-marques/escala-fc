@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.7",
+    itens: [
+      "Corrigido salto da barra inferior durante a animação de troca de aba.",
+    ],
+  },
+  {
     versao: "1.1.6",
     itens: [
       "Navegação entre abas por deslize lateral (swipe) com animação mais suave.",
