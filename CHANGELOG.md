@@ -4,7 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- *(nenhuma alteração pendente)*
+- Legenda do Calendário simplificada apenas com as cores/bordas das caixas (sem números dentro) e número em amarelo preservado nos domingos de folga.
 
 ## [1.2.0] - 2026-12-16
 

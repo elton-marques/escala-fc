@@ -273,15 +273,14 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 function criarLegenda() {
   const itens = [
-    { classe: "folga", simbolo: "16", rotulo: "Folga" },
-    { classe: "", simbolo: "16", rotulo: "Trabalho" },
-    { classe: "domingo", simbolo: "16", rotulo: "Domingo trabalhado" },
-    { classe: "feriado-folga", simbolo: "25", rotulo: "Feriado com folga" },
-    { classe: "feriado-trab", simbolo: "16", rotulo: "Feriado trabalhado" },
-    { classe: "feriado-info", simbolo: "16", rotulo: "Feriado (previsto)" },
-    { classe: "excecao", simbolo: "16", rotulo: "Exceção pessoal" },
-    { classe: "hoje", simbolo: "16", rotulo: "Hoje" },
-    { classe: "sem-escala", simbolo: "16", rotulo: "Sem escala" },
+    { classe: "folga", simbolo: "", rotulo: "Folga" },
+    { classe: "", simbolo: "", rotulo: "Trabalho" },
+    { classe: "domingo", simbolo: "", rotulo: "Domingo trabalhado" },
+    { classe: "feriado-trab", simbolo: "", rotulo: "Feriado trabalhado" },
+    { classe: "feriado-info", simbolo: "", rotulo: "Feriado (previsto)" },
+    { classe: "excecao", simbolo: "", rotulo: "Exceção pessoal" },
+    { classe: "hoje", simbolo: "", rotulo: "Hoje" },
+    { classe: "sem-escala", simbolo: "", rotulo: "Sem escala" },
   ];
 
   const lista = criarEl(

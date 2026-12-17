@@ -962,11 +962,7 @@ textarea {
   font-weight: 800;
 }
 
-/* Hierarquia de cor do número: Domingo < Folga < Feriado */
-.cal-celula.eh-domingo:not(.situacao-sem_escala) .cal-numero {
-  color: var(--domingo-texto);
-}
-
+/* Cor do número: situação base < Domingo < Feriado */
 .cal-celula.situacao-folga .cal-numero {
   color: var(--verde-texto);
 }
@@ -977,6 +973,10 @@ textarea {
 
 .cal-celula.situacao-afastamento .cal-numero {
   color: var(--afastamento-texto);
+}
+
+.cal-celula.eh-domingo:not(.situacao-sem_escala) .cal-numero {
+  color: var(--domingo-texto);
 }
 
 .cal-celula.com-feriado .cal-numero {
@@ -1275,12 +1275,6 @@ textarea {
   opacity: 0.45;
   background: transparent;
   border-color: var(--hairline);
-}
-
-.legenda-amostra.feriado-folga {
-  background: var(--verde-fundo);
-  border-color: var(--verde-borda);
-  color: var(--feriado-texto);
 }
 
 .legenda-amostra.feriado-trab {
