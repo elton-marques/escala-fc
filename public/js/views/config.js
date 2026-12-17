@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.4",
+    itens: [
+      "Reorganização da tela de Configurações (Grupo e Meus horários juntos e compactos).",
+    ],
+  },
+  {
     versao: "1.1.3",
     itens: [
       "Configurações mais compactas com seletor de grupo recolhível.",
@@ -621,17 +627,17 @@ export function renderConfig(container, contexto) {
   );
 
   const acordeaoHorarios = criarEl("details", { className: "acordeao-legal" }, [
-    criarEl("summary", { className: "acordeao-titulo", text: "Personalizar horários manualmente" }),
+    criarEl("summary", { className: "acordeao-titulo", text: "Alterar turno ou horários" }),
+    criarEl("p", {
+      className: "campo-ajuda",
+      text: "Escolha seu turno principal (Abertura ou Fechamento) ou ajuste os horários manualmente abaixo.",
+    }),
+    seletorTurnoRapido,
     formHorarios,
   ]);
 
   const cardHorarios = criarEl("section", { className: "card" }, [
     criarEl("h2", { className: "titulo-secao", text: "Meus horários" }),
-    criarEl("p", {
-      className: "texto-suave",
-      text: "Escolha seu turno principal (Abertura ou Fechamento) ou personalize abaixo para outros horários.",
-    }),
-    seletorTurnoRapido,
     resumoHorarios,
     acordeaoHorarios,
   ]);
@@ -991,10 +997,6 @@ export function renderConfig(container, contexto) {
       pCredito,
       criarEl("p", {
         className: "campo-ajuda",
-        text: `Escala ${grupo.nome} vigente desde ${escalaBase.vigenteDesde.split("-").reverse().join("/")} · Feriados de 2027 em modo previsto`,
-      }),
-      criarEl("p", {
-        className: "campo-ajuda",
         text: `Versão ${versaoApp}`,
       }),
     ]),
@@ -1002,8 +1004,8 @@ export function renderConfig(container, contexto) {
 
   container.append(
     cardGrupo,
-    cardAparencia,
     cardHorarios,
+    cardAparencia,
     cardBackup,
     cardApagar,
     cardInstalar,
