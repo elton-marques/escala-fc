@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.1.7";
+const VERSAO_APP = "1.1.8";
 const CHAVE_TEMA = "escala-fc:tema";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
@@ -85,6 +85,116 @@ const botoesNav = Array.from(document.querySelectorAll(".nav-item[data-aba]"));
 let timerMeiaNoite = null;
 let atualizacaoSolicitada = false;
 let recarregouPorAtualizacao = false;
+let elTrilhoAbas = null;
+let paineisAbas = null;
+let navegandoProgramaticamente = false;
+let timerFimNavegacao = null;
+
+function prefereMovimentoReduzido() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function criarRodapeApp() {
+  const rodape = document.createElement("footer");
+  rodape.className = "rodape-app";
+  const p = document.createElement("p");
+  p.className = "rodape-texto";
+  p.append(document.createTextNode("Escala FC · Desenvolvido por "));
+  const link = document.createElement("a");
+  link.className = "link-discreto";
+  link.href = "https://eltonmarques.com";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Elton Marques";
+  p.append(link);
+  rodape.append(p);
+  return rodape;
+}
+
+function alinharTrilhoNaAbaAtiva(suave = false) {
+  if (!elTrilhoAbas) return;
+  const idx = ORDEM_ABAS.indexOf(estado.abaAtiva);
+  if (idx === -1) return;
+  const largura = elTrilhoAbas.clientWidth;
+  if (largura <= 0) return;
+
+  const destino = idx * largura;
+  if (suave && !prefereMovimentoReduzido()) {
+    navegandoProgramaticamente = true;
+    if (timerFimNavegacao !== null) clearTimeout(timerFimNavegacao);
+    timerFimNavegacao = setTimeout(() => {
+      navegandoProgramaticamente = false;
+      timerFimNavegacao = null;
+    }, 500);
+    elTrilhoAbas.scrollTo({ left: destino, behavior: "smooth" });
+  } else {
+    elTrilhoAbas.scrollLeft = destino;
+  }
+}
+
+function garantirTrilhoAbas() {
+  if (elTrilhoAbas && elTrilhoAbas.parentElement === elConteudo) {
+    return;
+  }
+
+  const trilho = document.createElement("div");
+  trilho.className = "abas-trilho";
+
+  const mapa = {};
+  for (const abaId of ORDEM_ABAS) {
+    const painel = document.createElement("div");
+    painel.className = "aba-painel";
+    painel.dataset.aba = abaId;
+
+    const interno = document.createElement("div");
+    interno.className = "aba-painel-interno";
+
+    painel.append(interno, criarRodapeApp());
+    trilho.append(painel);
+    mapa[abaId] = { painel, interno };
+  }
+
+  trilho.addEventListener(
+    "scroll",
+    () => {
+      if (navegandoProgramaticamente) return;
+      const largura = trilho.clientWidth;
+      if (largura <= 0) return;
+      const idx = Math.max(0, Math.min(ORDEM_ABAS.length - 1, Math.round(trilho.scrollLeft / largura)));
+      const novaAba = ORDEM_ABAS[idx];
+      if (novaAba && novaAba !== estado.abaAtiva) {
+        estado.abaAtiva = novaAba;
+        atualizarNavegacao();
+      }
+    },
+    { passive: true },
+  );
+
+  trilho.addEventListener("scrollend", () => {
+    navegandoProgramaticamente = false;
+    if (timerFimNavegacao !== null) {
+      clearTimeout(timerFimNavegacao);
+      timerFimNavegacao = null;
+    }
+    const largura = trilho.clientWidth;
+    if (largura <= 0) return;
+    const idx = Math.max(0, Math.min(ORDEM_ABAS.length - 1, Math.round(trilho.scrollLeft / largura)));
+    const novaAba = ORDEM_ABAS[idx];
+    if (novaAba && novaAba !== estado.abaAtiva) {
+      estado.abaAtiva = novaAba;
+      atualizarNavegacao();
+    }
+  });
+
+  elTrilhoAbas = trilho;
+  paineisAbas = mapa;
+  elConteudo.replaceChildren(trilho);
+  alinharTrilhoNaAbaAtiva(false);
+}
 
 function mostrarAlerta(mensagem, tipo = "aviso") {
   elBannerAlerta.textContent = mensagem;
@@ -152,21 +262,29 @@ function atualizarCabecalhoGrupo() {
 }
 
 function navegarParaAba(novaAba) {
-  if (novaAba === estado.abaAtiva) return;
-  const idxAtual = ORDEM_ABAS.indexOf(estado.abaAtiva);
-  const idxNovo = ORDEM_ABAS.indexOf(novaAba);
-  const classeAnim = idxNovo > idxAtual ? "aba-animar-avancar" : "aba-animar-voltar";
+  if (!ORDEM_ABAS.includes(novaAba)) return;
+
+  if (novaAba === estado.abaAtiva) {
+    const ativo = paineisAbas && paineisAbas[novaAba];
+    if (ativo && ativo.painel) {
+      ativo.painel.scrollTo({
+        top: 0,
+        behavior: prefereMovimentoReduzido() ? "instant" : "smooth",
+      });
+    }
+    return;
+  }
 
   estado.abaAtiva = novaAba;
-  elConteudo.classList.remove("aba-animar-avancar", "aba-animar-voltar");
-  renderizarAbaAtiva();
-  // Força reinício da animação de transição de aba
-  void elConteudo.offsetWidth;
-  elConteudo.classList.add(classeAnim);
+  atualizarNavegacao();
 
-  if (typeof window.scrollTo === "function") {
-    window.scrollTo({ top: 0, behavior: "instant" });
+  if (estado.precisaEscolherGrupo || !estado.grupoAtivo) {
+    renderizarSeletorGrupoObrigatorio();
+    return;
   }
+
+  garantirTrilhoAbas();
+  alinharTrilhoNaAbaAtiva(true);
 }
 
 function abrirTelaExcecaoNaData(dataISO) {
@@ -207,11 +325,18 @@ function abrirTelaExcecaoNaData(dataISO) {
     };
   }
 
+  renderizarAbaAtiva("excecoes");
   navegarParaAba("excecoes");
 }
 
 function renderizarSeletorGrupoObrigatorio() {
+  elTrilhoAbas = null;
+  paineisAbas = null;
   elConteudo.replaceChildren();
+  const wrapper = document.createElement("div");
+  wrapper.className = "conteudo-simples";
+  const interno = document.createElement("div");
+  interno.className = "conteudo-simples-interno";
   const card = document.createElement("section");
   card.className = "card";
 
@@ -299,7 +424,9 @@ function renderizarSeletorGrupoObrigatorio() {
   });
 
   card.append(seletor);
-  elConteudo.append(card);
+  interno.append(card);
+  wrapper.append(interno, criarRodapeApp());
+  elConteudo.append(wrapper);
 }
 
 function trocarGrupo(novoGrupoId, horariosIniciais = null) {
@@ -335,7 +462,7 @@ function trocarGrupo(novoGrupoId, horariosIniciais = null) {
   renderizarAbaAtiva();
 }
 
-function renderizarAbaAtiva() {
+function renderizarAbaAtiva(apenasAba = null) {
   atualizarNavegacao();
 
   if (estado.precisaEscolherGrupo || !estado.grupoAtivo) {
@@ -343,29 +470,17 @@ function renderizarAbaAtiva() {
     return;
   }
 
+  garantirTrilhoAbas();
+
   const grupoId = estado.grupoAtivo.id;
   const excecoesGrupo = (estado.dadosLocais.excecoes && estado.dadosLocais.excecoes[grupoId]) || {};
   const horariosPersonalizados =
     (estado.dadosLocais.horariosPersonalizados && estado.dadosLocais.horariosPersonalizados[grupoId]) || null;
 
-  if (estado.abaAtiva === "calendario") {
-    renderCalendario(elConteudo, {
-      estadoCalendario: estado.calendario,
-      grupo: estado.grupoAtivo,
-      feriados: estado.feriados,
-      excecoesGrupo,
-      horariosPersonalizados,
-      dataHojeISO: estado.dataHojeISO,
-      dialogoDetalhes: elDialogoDetalhes,
-      onAtualizarEstado: (parcial) => {
-        estado.calendario = { ...estado.calendario, ...parcial };
-        renderizarAbaAtiva();
-        estado.calendario.direcaoAnimacao = null;
-      },
-      onAbrirExcecao: abrirTelaExcecaoNaData,
-    });
-  } else if (estado.abaAtiva === "inicio") {
-    renderInicio(elConteudo, {
+  const deveRenderizar = (aba) => !apenasAba || apenasAba === aba;
+
+  if (deveRenderizar("inicio")) {
+    renderInicio(paineisAbas.inicio.interno, {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
       excecoesGrupo,
@@ -377,8 +492,27 @@ function renderizarAbaAtiva() {
         navegarParaAba("calendario");
       },
     });
-  } else if (estado.abaAtiva === "excecoes") {
-    renderExcecoes(elConteudo, {
+  }
+
+  if (deveRenderizar("calendario")) {
+    renderCalendario(paineisAbas.calendario.interno, {
+      estadoCalendario: estado.calendario,
+      grupo: estado.grupoAtivo,
+      feriados: estado.feriados,
+      excecoesGrupo,
+      horariosPersonalizados,
+      dataHojeISO: estado.dataHojeISO,
+      dialogoDetalhes: elDialogoDetalhes,
+      onAtualizarEstado: (parcial) => {
+        estado.calendario = { ...estado.calendario, ...parcial };
+        renderizarAbaAtiva("calendario");
+      },
+      onAbrirExcecao: abrirTelaExcecaoNaData,
+    });
+  }
+
+  if (deveRenderizar("excecoes")) {
+    renderExcecoes(paineisAbas.excecoes.interno, {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
       dadosLocais: estado.dadosLocais,
@@ -387,7 +521,7 @@ function renderizarAbaAtiva() {
       estadoTela: estado.telaExcecoes,
       onAtualizarEstadoTela: (parcial) => {
         estado.telaExcecoes = { ...estado.telaExcecoes, ...parcial };
-        renderizarAbaAtiva();
+        renderizarAbaAtiva("excecoes");
       },
       onSalvarPeriodo: ({ inicioISO, fimISO, tipo, obs, confirmarSubstituicao }) => {
         try {
@@ -497,8 +631,10 @@ function renderizarAbaAtiva() {
         renderizarAbaAtiva();
       },
     });
-  } else if (estado.abaAtiva === "config") {
-    renderConfig(elConteudo, {
+  }
+
+  if (deveRenderizar("config")) {
+    renderConfig(paineisAbas.config.interno, {
       gruposConfig: estado.gruposConfig,
       grupo: estado.grupoAtivo,
       dadosLocais: estado.dadosLocais,
@@ -508,13 +644,13 @@ function renderizarAbaAtiva() {
       estadoConfig: estado.telaConfig,
       onAtualizarEstadoConfig: (parcial) => {
         estado.telaConfig = { ...estado.telaConfig, ...parcial };
-        renderizarAbaAtiva();
+        renderizarAbaAtiva("config");
       },
       onTrocarGrupo: trocarGrupo,
       temaAtual: estado.temaPreferencia,
       onAlterarTema: (novoTema) => {
         definirTema(novoTema);
-        renderizarAbaAtiva();
+        renderizarAbaAtiva("config");
       },
       onSalvarHorarios: ({ padrao, domingoFeriado }) => {
         try {
@@ -964,83 +1100,23 @@ function configurarTema() {
   }
 }
 
-function configurarSwipeEntreAbas() {
-  let inicioX = null;
-  let inicioY = null;
-  let alvoIgnorado = false;
-
-  elConteudo.addEventListener(
-    "touchstart",
-    (evento) => {
-      if (evento.touches.length !== 1 || estado.precisaEscolherGrupo || !estado.grupoAtivo) {
-        inicioX = null;
-        return;
-      }
-      const alvo = evento.target;
-      // Não conflita com swipe da grade do calendário nem com campos de formulário
-      alvoIgnorado = Boolean(
-        alvo &&
-          typeof alvo.closest === "function" &&
-          alvo.closest(".cal-controles, input, textarea, select"),
-      );
-      if (alvoIgnorado) {
-        inicioX = null;
-        return;
-      }
-      inicioX = evento.touches[0].clientX;
-      inicioY = evento.touches[0].clientY;
-    },
-    { passive: true },
-  );
-
-  elConteudo.addEventListener(
-    "touchend",
-    (evento) => {
-      if (
-        alvoIgnorado ||
-        inicioX === null ||
-        inicioY === null ||
-        evento.changedTouches.length !== 1
-      ) {
-        inicioX = null;
-        inicioY = null;
-        alvoIgnorado = false;
-        return;
-      }
-
-      const dx = evento.changedTouches[0].clientX - inicioX;
-      const dy = evento.changedTouches[0].clientY - inicioY;
-      inicioX = null;
-      inicioY = null;
-
-      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.5) {
-        return;
-      }
-
-      const idxAtual = ORDEM_ABAS.indexOf(estado.abaAtiva);
-      if (idxAtual === -1) return;
-
-      if (dx < 0 && idxAtual < ORDEM_ABAS.length - 1) {
-        navegarParaAba(ORDEM_ABAS[idxAtual + 1]);
-      } else if (dx > 0 && idxAtual > 0) {
-        navegarParaAba(ORDEM_ABAS[idxAtual - 1]);
-      }
-    },
-    { passive: true },
-  );
+function configurarRedimensionamentoTrilhos() {
+  window.addEventListener("resize", () => {
+    alinharTrilhoNaAbaAtiva(false);
+    const calTrilho = elConteudo.querySelector(".cal-trilho");
+    if (calTrilho && calTrilho.clientWidth > 0) {
+      calTrilho.scrollLeft = calTrilho.clientWidth;
+    }
+  });
 }
 
 async function iniciar() {
   configurarTema();
   configurarAvisoPrimeiraAbertura();
   configurarDialogoBackdrop(elDialogoDetalhes);
-  configurarSwipeEntreAbas();
+  configurarRedimensionamentoTrilhos();
   configurarInstalacaoPWA();
   registrarServiceWorker();
-
-  elConteudo.addEventListener("animationend", () => {
-    elConteudo.classList.remove("aba-animar-avancar", "aba-animar-voltar");
-  });
 
   for (const botao of botoesNav) {
     botao.addEventListener("click", () => {
@@ -1059,7 +1135,13 @@ async function iniciar() {
       erro instanceof Error ? erro.message : "Erro inesperado ao carregar o app.",
       "erro",
     );
+    elTrilhoAbas = null;
+    paineisAbas = null;
     elConteudo.replaceChildren();
+    const wrapper = document.createElement("div");
+    wrapper.className = "conteudo-simples";
+    const interno = document.createElement("div");
+    interno.className = "conteudo-simples-interno";
     const cardErro = document.createElement("section");
     cardErro.className = "card";
     const p = document.createElement("p");
@@ -1067,7 +1149,9 @@ async function iniciar() {
     p.textContent =
       "Não foi possível inicializar a escala. Recarregue a página para tentar novamente.";
     cardErro.append(p);
-    elConteudo.append(cardErro);
+    interno.append(cardErro);
+    wrapper.append(interno, criarRodapeApp());
+    elConteudo.append(wrapper);
   }
 }
 

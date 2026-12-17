@@ -64,21 +64,23 @@
 
 html {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  height: 100%;
   background-color: var(--bg);
   color: var(--texto);
-  overflow-x: clip;
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
-  min-height: 100dvh;
-  overflow-x: clip;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg);
   color: var(--texto);
   line-height: 1.45;
-  padding-bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom, 0px) + 20px);
 }
 
 button,
@@ -125,8 +127,7 @@ textarea {
 
 /* Cabeçalho enxuto estilo app nativo */
 .cabecalho-app {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   z-index: 20;
   background: rgba(9, 10, 12, 0.88);
   backdrop-filter: blur(14px);
@@ -169,11 +170,13 @@ textarea {
 
 /* Banners */
 .banner-aviso {
+  flex-shrink: 0;
   background: var(--surface);
   border-bottom: 1px solid var(--hairline);
 }
 
 .banner-atualizacao {
+  flex-shrink: 0;
   background: var(--verde-fundo);
   border-bottom: 1px solid var(--verde-borda);
 }
@@ -197,7 +200,9 @@ textarea {
 }
 
 .banner-alerta {
+  flex-shrink: 0;
   max-width: calc(var(--largura-max) - 32px);
+  width: calc(100% - 28px);
   margin: 12px auto 0;
   padding: 12px 14px;
   border-radius: var(--raio-md);
@@ -212,21 +217,70 @@ textarea {
   border-color: var(--erro-borda);
 }
 
-/* Conteúdo principal */
+/* Conteúdo principal (app-shell com carrossel horizontal nativo) */
 .conteudo-principal {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.conteudo-simples {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.conteudo-simples-interno,
+.aba-painel-interno {
   max-width: var(--largura-max);
   margin: 0 auto;
-  padding: 16px 14px 28px;
+  padding: 16px 14px 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
 @media (min-width: 600px) {
-  .conteudo-principal {
-    padding: 24px 20px 32px;
+  .conteudo-simples-interno,
+  .aba-painel-interno {
+    padding: 24px 20px 24px;
     gap: 24px;
   }
+}
+
+.abas-trilho {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.abas-trilho::-webkit-scrollbar {
+  display: none;
+}
+
+.aba-painel {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Superfície base (sem empilhar bordas pesadas) */
@@ -1549,10 +1603,8 @@ textarea {
    NAVEGAÇÃO INFERIOR NATIVA (ÍCONES SVG CRISP)
    ========================================================= */
 .nav-inferior {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex-shrink: 0;
+  position: relative;
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1787,6 +1839,7 @@ textarea {
 
 /* Convite de instalação pós-seleção de grupo */
 .banner-instalacao {
+  flex-shrink: 0;
   background: var(--verde-fundo);
   border-bottom: 1px solid var(--verde-borda);
 }
@@ -2007,48 +2060,33 @@ textarea {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
-/* Animação suave de deslize (swipe / navegação) do Calendário e Abas */
+/* Carrossel horizontal nativo (scroll-snap) do Calendário */
 .cal-controles {
   overflow-x: clip;
 }
 
-@keyframes calDeslizarAvancar {
-  from {
-    opacity: 0;
-    transform: translate3d(24px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+.cal-trilho {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -16px;
 }
 
-@keyframes calDeslizarVoltar {
-  from {
-    opacity: 0;
-    transform: translate3d(-24px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+.cal-trilho::-webkit-scrollbar {
+  display: none;
 }
 
-.cal-conteudo-animado.animar-avancar {
-  animation: calDeslizarAvancar 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-.cal-conteudo-animado.animar-voltar {
-  animation: calDeslizarVoltar 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cal-conteudo-animado.animar-avancar,
-  .cal-conteudo-animado.animar-voltar {
-    animation: none;
-  }
+.cal-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  padding: 0 16px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 /* Histórico de versões (changelog) */
@@ -2070,26 +2108,4 @@ textarea {
   font-weight: 700;
   color: var(--verde-texto);
   font-variant-numeric: tabular-nums;
-}
-
-/* Animação suave ao trocar de aba */
-.conteudo-principal {
-  overflow-x: clip;
-}
-
-.conteudo-principal.aba-animar-avancar {
-  animation: calDeslizarAvancar 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-.conteudo-principal.aba-animar-voltar {
-  animation: calDeslizarVoltar 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .conteudo-principal.aba-animar-avancar,
-  .conteudo-principal.aba-animar-voltar {
-    animation: none;
-  }
 }

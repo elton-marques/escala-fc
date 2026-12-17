@@ -529,124 +529,32 @@ export function renderCalendario(container, contexto) {
     onAtualizarEstado({ ano: anoHoje, mes: mesHoje, direcaoAnimacao: null });
   });
 
-  const btnAnterior = criarEl("button", {
-    className: "btn btn-secundario",
-    text: "‹",
-    attrs: {
-      type: "button",
-      "aria-label": estadoCalendario.modo === "mensal" ? "Mês anterior" : "Ano anterior",
-    },
-  });
-  btnAnterior.addEventListener("click", () => {
-    if (estadoCalendario.modo === "mensal") {
-      if (estadoCalendario.mes === 1) {
-        onAtualizarEstado({ ano: estadoCalendario.ano - 1, mes: 12, direcaoAnimacao: "voltar" });
-      } else {
-        onAtualizarEstado({ mes: estadoCalendario.mes - 1, direcaoAnimacao: "voltar" });
-      }
-    } else {
-      onAtualizarEstado({ ano: estadoCalendario.ano - 1, direcaoAnimacao: "voltar" });
+  function deslocarMes(ano, mes, delta) {
+    let novoMes = mes + delta;
+    let novoAno = ano;
+    if (novoMes < 1) {
+      novoMes = 12;
+      novoAno -= 1;
+    } else if (novoMes > 12) {
+      novoMes = 1;
+      novoAno += 1;
     }
-  });
+    return { ano: novoAno, mes: novoMes };
+  }
 
-  const btnProximo = criarEl("button", {
-    className: "btn btn-secundario",
-    text: "›",
-    attrs: {
-      type: "button",
-      "aria-label": estadoCalendario.modo === "mensal" ? "Próximo mês" : "Próximo ano",
-    },
-  });
-  btnProximo.addEventListener("click", () => {
-    if (estadoCalendario.modo === "mensal") {
-      if (estadoCalendario.mes === 12) {
-        onAtualizarEstado({ ano: estadoCalendario.ano + 1, mes: 1, direcaoAnimacao: "avancar" });
-      } else {
-        onAtualizarEstado({ mes: estadoCalendario.mes + 1, direcaoAnimacao: "avancar" });
-      }
-    } else {
-      onAtualizarEstado({ ano: estadoCalendario.ano + 1, direcaoAnimacao: "avancar" });
-    }
-  });
+  function prefereMovimentoReduzido() {
+    return (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
 
-  const tituloPeriodo =
-    estadoCalendario.modo === "mensal"
-      ? `${NOMES_MESES[estadoCalendario.mes - 1]} de ${estadoCalendario.ano}`
-      : String(estadoCalendario.ano);
-
-  const cardCalendario = criarEl("section", {
-    className: "card cal-controles",
-    attrs: { "aria-label": "Calendário da escala" },
-  });
-
-  cardCalendario.append(
-    criarEl("div", { className: "cal-barra-topo" }, [
-      criarEl("div", { className: "cal-alternador", attrs: { role: "group", "aria-label": "Modo de visualização" } }, [
-        btnMensal,
-        btnAnual,
-      ]),
-      btnHoje,
-    ]),
-    criarEl("div", { className: "cal-navegacao" }, [
-      btnAnterior,
-      criarEl("h2", { className: "cal-titulo-periodo", text: tituloPeriodo }),
-      btnProximo,
-    ]),
-  );
-
-  // Gesto de deslizar (swipe) horizontal no celular para navegar entre meses/anos
-  let toqueInicioX = null;
-  let toqueInicioY = null;
-
-  cardCalendario.addEventListener(
-    "touchstart",
-    (evento) => {
-      if (evento.touches.length !== 1) return;
-      toqueInicioX = evento.touches[0].clientX;
-      toqueInicioY = evento.touches[0].clientY;
-    },
-    { passive: true },
-  );
-
-  cardCalendario.addEventListener(
-    "touchend",
-    (evento) => {
-      if (toqueInicioX === null || toqueInicioY === null || evento.changedTouches.length !== 1) {
-        toqueInicioX = null;
-        toqueInicioY = null;
-        return;
-      }
-      const dx = evento.changedTouches[0].clientX - toqueInicioX;
-      const dy = evento.changedTouches[0].clientY - toqueInicioY;
-      toqueInicioX = null;
-      toqueInicioY = null;
-
-      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) {
-        return;
-      }
-
-      if (dx < 0) {
-        btnProximo.click();
-      } else {
-        btnAnterior.click();
-      }
-    },
-    { passive: true },
-  );
-
-  const classeAnimacao =
-    estadoCalendario.direcaoAnimacao === "avancar"
-      ? "cal-conteudo-animado animar-avancar"
-      : estadoCalendario.direcaoAnimacao === "voltar"
-        ? "cal-conteudo-animado animar-voltar"
-        : "cal-conteudo-animado";
-
-  const corpoAnimado = criarEl("div", { className: classeAnimacao });
-
-  if (estadoCalendario.modo === "mensal") {
+  function montarSlideMensal(ano, mes) {
+    const slide = criarEl("div", { className: "cal-slide" });
     const grade = construirGradeMensal(
-      estadoCalendario.ano,
-      estadoCalendario.mes,
+      ano,
+      mes,
       grupo,
       feriados,
       excecoesGrupo,
@@ -724,7 +632,7 @@ export function renderCalendario(container, contexto) {
       gradeEl.append(btnDia);
     }
 
-    corpoAnimado.append(cabecalhoSemana, gradeEl);
+    slide.append(cabecalhoSemana, gradeEl);
 
     if (grade.feriadosDoMes.length > 0) {
       const listaFeriados = criarEl(
@@ -734,24 +642,25 @@ export function renderCalendario(container, contexto) {
           const [, , diaStr] = info.data.split("-");
           return criarEl("li", { className: "item-feriado-mes" }, [
             criarEl("span", {}, [
-              criarEl("span", { className: "item-feriado-data", text: `${diaStr}/${String(grade.mes).padStart(2, "0")}` }),
+              criarEl("span", {
+                className: "item-feriado-data",
+                text: `${diaStr}/${String(grade.mes).padStart(2, "0")}`,
+              }),
               criarEl("span", { text: info.feriado.nome }),
             ]),
             criarEl("span", { className: "item-feriado-status", text: info.rotuloFeriado }),
           ]);
         }),
       );
-      corpoAnimado.append(listaFeriados);
+      slide.append(listaFeriados);
     }
-  } else {
-    const gradeAnual = construirGradeAnual(
-      estadoCalendario.ano,
-      grupo,
-      feriados,
-      excecoesGrupo,
-      dataHojeISO,
-    );
 
+    return slide;
+  }
+
+  function montarSlideAnual(ano) {
+    const slide = criarEl("div", { className: "cal-slide" });
+    const gradeAnual = construirGradeAnual(ano, grupo, feriados, excecoesGrupo, dataHojeISO);
     const gradeAnualEl = criarEl("div", { className: "cal-grade-anual" });
 
     for (const mesObj of gradeAnual.meses) {
@@ -798,15 +707,184 @@ export function renderCalendario(container, contexto) {
       );
 
       btnMes.addEventListener("click", () => {
-        onAtualizarEstado({ modo: "mensal", ano: mesObj.ano, mes: mesObj.mes, direcaoAnimacao: null });
+        onAtualizarEstado({ modo: "mensal", ano: mesObj.ano, mes: mesObj.mes });
       });
 
       gradeAnualEl.append(btnMes);
     }
 
-    corpoAnimado.append(gradeAnualEl);
+    slide.append(gradeAnualEl);
+    return slide;
   }
 
-  cardCalendario.append(corpoAnimado);
+  const periodoAnterior =
+    estadoCalendario.modo === "mensal"
+      ? deslocarMes(estadoCalendario.ano, estadoCalendario.mes, -1)
+      : { ano: estadoCalendario.ano - 1, mes: estadoCalendario.mes };
+
+  const periodoAtual = { ano: estadoCalendario.ano, mes: estadoCalendario.mes };
+
+  const periodoProximo =
+    estadoCalendario.modo === "mensal"
+      ? deslocarMes(estadoCalendario.ano, estadoCalendario.mes, 1)
+      : { ano: estadoCalendario.ano + 1, mes: estadoCalendario.mes };
+
+  const periodos = [periodoAnterior, periodoAtual, periodoProximo];
+
+  function tituloDoPeriodo(p) {
+    return estadoCalendario.modo === "mensal"
+      ? `${NOMES_MESES[p.mes - 1]} de ${p.ano}`
+      : String(p.ano);
+  }
+
+  const btnAnterior = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "‹",
+    attrs: {
+      type: "button",
+      "aria-label": estadoCalendario.modo === "mensal" ? "Mês anterior" : "Ano anterior",
+    },
+  });
+
+  const btnProximo = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "›",
+    attrs: {
+      type: "button",
+      "aria-label": estadoCalendario.modo === "mensal" ? "Próximo mês" : "Próximo ano",
+    },
+  });
+
+  const elTituloPeriodo = criarEl("h2", {
+    className: "cal-titulo-periodo",
+    text: tituloDoPeriodo(periodoAtual),
+  });
+
+  const cardCalendario = criarEl("section", {
+    className: "card cal-controles",
+    attrs: { "aria-label": "Calendário da escala" },
+  });
+
+  cardCalendario.append(
+    criarEl("div", { className: "cal-barra-topo" }, [
+      criarEl("div", { className: "cal-alternador", attrs: { role: "group", "aria-label": "Modo de visualização" } }, [
+        btnMensal,
+        btnAnual,
+      ]),
+      btnHoje,
+    ]),
+    criarEl("div", { className: "cal-navegacao" }, [
+      btnAnterior,
+      elTituloPeriodo,
+      btnProximo,
+    ]),
+  );
+
+  // Carrossel nativo com 3 slides: [anterior | atual | próximo]
+  const calTrilho = criarEl("div", {
+    className: "cal-trilho",
+    attrs: { "aria-live": "polite" },
+  });
+
+  for (const p of periodos) {
+    const slide =
+      estadoCalendario.modo === "mensal"
+        ? montarSlideMensal(p.ano, p.mes)
+        : montarSlideAnual(p.ano);
+    calTrilho.append(slide);
+  }
+
+  cardCalendario.append(calTrilho);
   container.append(cardCalendario, criarLegenda());
+
+  let pronto = false;
+  let jaConfirmouTroca = false;
+  let timerAssentar = null;
+
+  function centralizarNoAtual() {
+    const largura = calTrilho.clientWidth;
+    if (largura > 0) {
+      calTrilho.scrollLeft = largura;
+    }
+  }
+
+  function confirmarSlideSeMudou() {
+    if (!pronto || jaConfirmouTroca) return;
+    const largura = calTrilho.clientWidth;
+    if (largura <= 0) return;
+
+    const idx = Math.round(calTrilho.scrollLeft / largura);
+    if (idx === 0) {
+      jaConfirmouTroca = true;
+      onAtualizarEstado(
+        estadoCalendario.modo === "mensal"
+          ? { ano: periodoAnterior.ano, mes: periodoAnterior.mes }
+          : { ano: periodoAnterior.ano },
+      );
+    } else if (idx === 2) {
+      jaConfirmouTroca = true;
+      onAtualizarEstado(
+        estadoCalendario.modo === "mensal"
+          ? { ano: periodoProximo.ano, mes: periodoProximo.mes }
+          : { ano: periodoProximo.ano },
+      );
+    }
+  }
+
+  function deslizarParaSlide(indice) {
+    if (jaConfirmouTroca) return;
+    const largura = calTrilho.clientWidth;
+    if (largura <= 0 || prefereMovimentoReduzido()) {
+      const alvo = indice === 0 ? periodoAnterior : periodoProximo;
+      jaConfirmouTroca = true;
+      onAtualizarEstado(
+        estadoCalendario.modo === "mensal" ? { ano: alvo.ano, mes: alvo.mes } : { ano: alvo.ano },
+      );
+      return;
+    }
+    calTrilho.scrollTo({ left: indice * largura, behavior: "smooth" });
+  }
+
+  btnAnterior.addEventListener("click", () => deslizarParaSlide(0));
+  btnProximo.addEventListener("click", () => deslizarParaSlide(2));
+
+  calTrilho.addEventListener(
+    "scroll",
+    () => {
+      if (!pronto || jaConfirmouTroca) return;
+      const largura = calTrilho.clientWidth;
+      if (largura <= 0) return;
+
+      const idx = Math.max(0, Math.min(2, Math.round(calTrilho.scrollLeft / largura)));
+      elTituloPeriodo.textContent = tituloDoPeriodo(periodos[idx]);
+
+      if (timerAssentar !== null) {
+        clearTimeout(timerAssentar);
+      }
+      timerAssentar = setTimeout(() => {
+        timerAssentar = null;
+        confirmarSlideSeMudou();
+      }, 130);
+    },
+    { passive: true },
+  );
+
+  calTrilho.addEventListener("scrollend", () => {
+    if (timerAssentar !== null) {
+      clearTimeout(timerAssentar);
+      timerAssentar = null;
+    }
+    confirmarSlideSeMudou();
+  });
+
+  // Posiciona instantaneamente no slide central (mês/ano atual) sem animar
+  centralizarNoAtual();
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => {
+      centralizarNoAtual();
+      pronto = true;
+    });
+  } else {
+    pronto = true;
+  }
 }
