@@ -594,6 +594,46 @@ export function renderCalendario(container, contexto) {
     ]),
   );
 
+  // Gesto de deslizar (swipe) horizontal no celular para navegar entre meses/anos
+  let toqueInicioX = null;
+  let toqueInicioY = null;
+
+  cardCalendario.addEventListener(
+    "touchstart",
+    (evento) => {
+      if (evento.touches.length !== 1) return;
+      toqueInicioX = evento.touches[0].clientX;
+      toqueInicioY = evento.touches[0].clientY;
+    },
+    { passive: true },
+  );
+
+  cardCalendario.addEventListener(
+    "touchend",
+    (evento) => {
+      if (toqueInicioX === null || toqueInicioY === null || evento.changedTouches.length !== 1) {
+        toqueInicioX = null;
+        toqueInicioY = null;
+        return;
+      }
+      const dx = evento.changedTouches[0].clientX - toqueInicioX;
+      const dy = evento.changedTouches[0].clientY - toqueInicioY;
+      toqueInicioX = null;
+      toqueInicioY = null;
+
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) {
+        return;
+      }
+
+      if (dx < 0) {
+        btnProximo.click();
+      } else {
+        btnAnterior.click();
+      }
+    },
+    { passive: true },
+  );
+
   if (estadoCalendario.modo === "mensal") {
     const grade = construirGradeMensal(
       estadoCalendario.ano,

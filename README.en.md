@@ -1,5 +1,8 @@
 # Escala FC
 
+[![CI](https://github.com/elton-marques/escala-fc/actions/workflows/ci.yml/badge.svg)](https://github.com/elton-marques/escala-fc/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
+
 🇺🇸 **English** · 🇧🇷 [Português (Brasil)](./README.md)
 
 > **Disclaimer:** This is an independent, unofficial tool. Displayed dates are a forecast — when in doubt, always confirm with the company's official schedule.
@@ -10,11 +13,12 @@ A free, offline-first, zero-dependency Progressive Web App (PWA) for Loss Preven
 
 ---
 
-## Features (v1.0.8)
+## Features (v1.1.0)
 
 - **Guided first-run setup:** on first visit, users choose their primary shift (**Opening** or **Closing**) and group (**Men: D1–D4** and **Women: HP1, HP2, I1** — with **D4** active and the others listed as *Coming soon*), followed by a PWA install prompt.
 - **Home dashboard:** today's status (with shift and break hours on workdays), selected group and current cycle week (1–4), next day off, upcoming 7 days (including holidays), and current month counters (total days off and worked Sundays).
-- **Monthly & annual calendar:** Monday-first monthly grid with previous/next/Today controls, monthly holiday list, clickable 12-month annual overview, accessible legend (`F`, `D`, `T`/`T*`, `Fer`/`Fer*`, personal exception, Today, and pre-schedule dates), and day details dialog.
+- **Monthly & annual calendar:** Monday-first monthly grid with horizontal **swipe** gestures on mobile to switch months/years, previous/next/Today controls, monthly holiday list, clickable 12-month annual overview, accessible legend (`F`, `D`, `T`/`T*`, `Fer`/`Fer*`, personal exception, Today, and pre-schedule dates), and day details dialog.
+- **Appearance selector:** choose between **Dark** (default), **Light**, or **Auto** (follows device system theme).
 - **Exceptions & day-off swaps:** register `folga_extra` (extra day off), `trabalho_extra` (extra workday), `ferias` (vacation), or `afastamento` (leave) for a single date or date range, with conflict detection and explicit confirmation, plus atomic linked day-off swaps (`trocaId`) with paired editing and deletion.
 - **Custom shift hours:** under **Settings → My hours**, one-tap switch between **Opening** (`07:45–17:39`, Sundays/holidays `08:45–18:19` with `12:00–13:10` break) and **Closing** (`11:00–20:54`), plus a preset for **Mid-shift** (`09:00–18:54`) and manual editing of start, end, and break times.
 - **Backup & privacy:** no login, no backend, no tracking cookies, and no third-party analytics. All user data stays locally in the browser's `localStorage` (`escala-fc:dados`), with atomic JSON backup export and validated import preview.
@@ -161,6 +165,10 @@ npx wrangler deploy
 3. **Daily tasks & demands:** allow users to record tasks or responsibilities for specific dates, integrated into the calendar and daily summary.
 4. **`.ics` export (Google Calendar):** export cycle days off as an `.ics` file for native calendar reminders.
 5. **Further UI/UX refinement:** dedicated visual polish pass based on real team feedback.
+
+## License
+
+Distributed under the [MIT License](./LICENSE).
 
 ## Author
 

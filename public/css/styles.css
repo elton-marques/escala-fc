@@ -1900,3 +1900,107 @@ textarea {
 .bloco-turno-inicial {
   margin-top: 14px;
 }
+
+/* Alternador de 3 opções (Tema: Escuro / Claro / Automático) */
+.alternador-tres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+
+/* =========================================================
+   TEMA CLARO OPCIONAL (alto contraste, neutro e limpo)
+   ========================================================= */
+:root[data-tema="claro"] {
+  color-scheme: light;
+
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #edf0f4;
+  --surface-hover: #e2e7ee;
+  --hairline: rgba(15, 23, 42, 0.09);
+  --hairline-strong: rgba(15, 23, 42, 0.18);
+
+  --texto: #111827;
+  --texto-secundario: #4b5563;
+  --texto-fraco: #6b7280;
+
+  --verde: #16a34a;
+  --verde-texto: #15803d;
+  --verde-fundo: #dcfce7;
+  --verde-borda: rgba(22, 163, 74, 0.35);
+
+  --trabalho-fundo: #f1f3f6;
+  --trabalho-borda: rgba(15, 23, 42, 0.08);
+
+  --domingo: #d97706;
+  --domingo-texto: #b45309;
+  --domingo-fundo: #fef3c7;
+  --domingo-borda: rgba(217, 119, 6, 0.4);
+
+  --feriado: #0284c7;
+  --feriado-texto: #0369a1;
+  --feriado-fundo: #e0f2fe;
+
+  --excecao: #7e22ce;
+  --excecao-fundo: #f3e8ff;
+
+  --ferias-texto: #1d4ed8;
+  --ferias-fundo: #dbeafe;
+  --ferias-borda: rgba(37, 99, 235, 0.32);
+
+  --afastamento-texto: #be123c;
+  --afastamento-fundo: #ffe4e6;
+  --afastamento-borda: rgba(225, 29, 72, 0.32);
+
+  --alerta-fundo: #fef9c3;
+  --alerta-borda: rgba(202, 138, 4, 0.4);
+  --erro-fundo: #fee2e2;
+  --erro-borda: rgba(220, 38, 38, 0.38);
+
+  --foco: #16a34a;
+}
+
+:root[data-tema="claro"] .cabecalho-app {
+  background: rgba(246, 247, 249, 0.9);
+}
+
+:root[data-tema="claro"] .nav-inferior {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-tema="claro"] .btn-primario {
+  color: #ffffff;
+}
+
+:root[data-tema="claro"] .btn-perigo {
+  color: #991b1b;
+}
+
+:root[data-tema="claro"] .btn-perigo:hover {
+  background: #fecaca;
+}
+
+:root[data-tema="claro"] .feedback-inline.erro {
+  color: #991b1b;
+}
+
+:root[data-tema="claro"] .cal-celula.eh-hoje .cal-numero,
+:root[data-tema="claro"] .legenda-amostra.hoje {
+  color: var(--texto);
+}
+
+:root[data-tema="claro"] .cal-badge-t,
+:root[data-tema="claro"] .legenda-amostra.feriado-trab,
+:root[data-tema="claro"] .inicio-faixa-tag {
+  color: #ffffff;
+}
+
+:root[data-tema="claro"] .mini-dia.eh-hoje {
+  box-shadow: 0 0 0 1.5px #111827;
+}
+
+:root[data-tema="claro"] .cal-alternador-btn[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}

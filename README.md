@@ -1,5 +1,8 @@
 # Escala FC
 
+[![CI](https://github.com/elton-marques/escala-fc/actions/workflows/ci.yml/badge.svg)](https://github.com/elton-marques/escala-fc/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-22c55e.svg)](./LICENSE)
+
 🇧🇷 **Português (Brasil)** · 🇺🇸 [English](./README.en.md)
 
 > **Aviso:** Este aplicativo é independente e não oficial. As datas exibidas são uma previsão — em caso de dúvida, confirme sempre na escala oficial da empresa.
@@ -10,11 +13,12 @@ PWA gratuita, offline-first e sem dependências externas para consulta de dias d
 
 ---
 
-## Recursos da versão atual (v1.0.8)
+## Recursos da versão atual (v1.1.0)
 
 - **Configuração inicial guiada:** no primeiro acesso, a pessoa escolhe seu turno principal (**Abertura** ou **Fechamento**) e seu grupo (**Masculino: D1–D4** e **Feminino: HP1, HP2, I1** — com **D4** ativo e os demais exibidos como *Em breve*), seguida do convite de instalação do PWA.
 - **Início:** situação de hoje (com horário e intervalo em dias de trabalho), grupo e semana atual do ciclo (1 a 4), próxima folga, próximos 7 dias (com feriados quando houver) e indicadores do mês atual (folgas e domingos trabalhados).
-- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, botões anterior/próximo/Hoje, lista de feriados do mês, visão anual com os 12 meses clicáveis, legenda acessível (`F`, `D`, `T`/`T*`, `Fer`/`Fer*`, exceção pessoal, Hoje e sem escala) e modal de detalhes do dia.
+- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, gesto de deslizar (**swipe**) no celular para mudar de mês/ano, botões anterior/próximo/Hoje, lista de feriados do mês, visão anual com os 12 meses clicáveis, legenda acessível (`F`, `D`, `T`/`T*`, `Fer`/`Fer*`, exceção pessoal, Hoje e sem escala) e modal de detalhes do dia.
+- **Aparência configurável:** tema **Escuro** (padrão), **Claro** ou **Automático** seguindo o sistema do celular.
 - **Exceções e troca de folga:** cadastro de `folga_extra`, `trabalho_extra`, `ferias` e `afastamento` por data única ou período, detecção de conflitos com confirmação explícita e troca de folga atômica vinculada por `trocaId` (com edição em par e remoção conjunta).
 - **Horários personalizados:** em **Configurações → Meus horários**, troca rápida entre **Abertura** (`07:45–17:39`, dom/feriado `08:45–18:19` com intervalo `12:00–13:10`) e **Fechamento** (`11:00–20:54`), além de atalho para **Intermédio** (`09:00–18:54`) e edição livre de entrada, saída e intervalo.
 - **Backup e privacidade:** sem login, sem backend, sem cookies de rastreamento e sem analytics; todos os dados ficam apenas no `localStorage` do navegador (`escala-fc:dados`), com exportação e importação atômica em JSON com prévia.
@@ -161,6 +165,10 @@ npx wrangler deploy
 3. **Demandas e atividades por dia:** permitir registrar tarefas/demandas em datas específicas, integradas ao calendário e ao resumo do dia.
 4. **Exportação `.ics` (Google Agenda):** gerar arquivo de calendário com as folgas do ciclo para lembretes nativos.
 5. **Refino visual e de experiência:** nova rodada dedicada de design após o uso inicial pela equipe.
+
+## Licença
+
+Distribuído sob a licença [MIT](./LICENSE).
 
 ## Autor
 

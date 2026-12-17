@@ -23,10 +23,12 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.0.8";
+const VERSAO_APP = "1.1.0";
+const CHAVE_TEMA = "escala-fc:tema";
 
 const estado = {
   abaAtiva: "inicio",
+  temaPreferencia: "escuro",
   dataHojeISO: obterDataLocalHoje(),
   gruposConfig: null,
   feriados: {},
@@ -491,6 +493,11 @@ function renderizarAbaAtiva() {
         renderizarAbaAtiva();
       },
       onTrocarGrupo: trocarGrupo,
+      temaAtual: estado.temaPreferencia,
+      onAlterarTema: (novoTema) => {
+        definirTema(novoTema);
+        renderizarAbaAtiva();
+      },
       onSalvarHorarios: ({ padrao, domingoFeriado }) => {
         try {
           estado.dadosLocais = salvarHorariosPersonalizados(
@@ -882,7 +889,65 @@ function registrarServiceWorker() {
   });
 }
 
+function resolverTemaEfetivo(preferencia) {
+  if (preferencia === "claro") return "claro";
+  if (preferencia === "sistema") {
+    const prefereClaro =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: light)").matches;
+    return prefereClaro ? "claro" : "escuro";
+  }
+  return "escuro";
+}
+
+function aplicarTema(preferencia) {
+  const efetivo = resolverTemaEfetivo(preferencia);
+  document.documentElement.setAttribute("data-tema", efetivo);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", efetivo === "claro" ? "#f6f7f9" : "#090a0c");
+  }
+}
+
+function definirTema(preferencia) {
+  const valido = ["escuro", "claro", "sistema"].includes(preferencia) ? preferencia : "escuro";
+  estado.temaPreferencia = valido;
+  try {
+    window.localStorage.setItem(CHAVE_TEMA, valido);
+  } catch {
+    // Ignora indisponibilidade de localStorage
+  }
+  aplicarTema(valido);
+}
+
+function configurarTema() {
+  let salvo = "escuro";
+  try {
+    const lido = window.localStorage.getItem(CHAVE_TEMA);
+    if (lido === "escuro" || lido === "claro" || lido === "sistema") {
+      salvo = lido;
+    }
+  } catch {
+    salvo = "escuro";
+  }
+  estado.temaPreferencia = salvo;
+  aplicarTema(salvo);
+
+  if (typeof window.matchMedia === "function") {
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const listener = () => {
+      if (estado.temaPreferencia === "sistema") {
+        aplicarTema("sistema");
+      }
+    };
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", listener);
+    }
+  }
+}
+
 async function iniciar() {
+  configurarTema();
   configurarAvisoPrimeiraAbertura();
   configurarDialogoBackdrop(elDialogoDetalhes);
   configurarInstalacaoPWA();

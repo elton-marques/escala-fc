@@ -307,6 +307,8 @@ export function renderConfig(container, contexto) {
     estadoConfig,
     onAtualizarEstadoConfig,
     onTrocarGrupo,
+    temaAtual = "escuro",
+    onAlterarTema,
     onSalvarHorarios,
     onRestaurarHorarios,
     onImportarBackup,
@@ -360,6 +362,46 @@ export function renderConfig(container, contexto) {
         });
       },
     }),
+  ]);
+
+  // 1.5. Aparência (Escuro / Claro / Automático)
+  const opcoesTema = [
+    { valor: "escuro", rotulo: "Escuro" },
+    { valor: "claro", rotulo: "Claro" },
+    { valor: "sistema", rotulo: "Automático" },
+  ];
+
+  const alternadorTema = criarEl(
+    "div",
+    {
+      className: "cal-alternador alternador-tres",
+      attrs: { role: "group", "aria-label": "Tema da interface" },
+    },
+    opcoesTema.map((op) => {
+      const btn = criarEl("button", {
+        className: "cal-alternador-btn",
+        text: op.rotulo,
+        attrs: {
+          type: "button",
+          "aria-pressed": temaAtual === op.valor ? "true" : "false",
+        },
+      });
+      btn.addEventListener("click", () => {
+        if (typeof onAlterarTema === "function") {
+          onAlterarTema(op.valor);
+        }
+      });
+      return btn;
+    }),
+  );
+
+  const cardAparencia = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Aparência" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Escolha o tema escuro, claro ou automático conforme o sistema do celular.",
+    }),
+    criarEl("div", { className: "acoes-linha" }, [alternadorTema]),
   ]);
 
   // 2. Personalização de horários (resumo limpo + formulário expansível)
@@ -874,6 +916,7 @@ export function renderConfig(container, contexto) {
 
   container.append(
     cardGrupo,
+    cardAparencia,
     cardHorarios,
     cardBackup,
     cardApagar,
