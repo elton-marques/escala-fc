@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.9",
+    itens: [
+      "Corrigida exibição da barra de navegação inferior em todos os navegadores e tamanhos de tela.",
+    ],
+  },
+  {
     versao: "1.1.8",
     itens: [
       "Deslize horizontal interativo (scroll-snap) nas abas e no Calendário: o conteúdo agora acompanha o dedo 1:1 com física nativa.",
