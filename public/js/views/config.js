@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.12",
+    itens: [
+      "Corrigida largura do viewport no celular para impedir zoom-out e manter a barra inferior fixa na tela.",
+    ],
+  },
+  {
     versao: "1.1.11",
     itens: [
       "Corrigido bug de renderização da barra inferior no app instalado (PWA) no celular.",
