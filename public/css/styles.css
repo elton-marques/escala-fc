@@ -173,8 +173,12 @@ textarea {
 /* Banners */
 .banner-aviso {
   flex-shrink: 0;
-  background: var(--surface);
-  border-bottom: 1px solid var(--hairline);
+  background: var(--alerta-fundo);
+  border-bottom: 1px solid var(--alerta-borda);
+}
+
+.banner-aviso .banner-aviso-texto {
+  color: var(--domingo-texto);
 }
 
 .banner-atualizacao {

@@ -7,6 +7,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 - Legenda do Calendário simplificada apenas com as cores/bordas das caixas (sem números dentro) e número em amarelo preservado nos domingos de folga.
 - Corrigida atualização do botão **Instalar app** em Configurações quando o evento `beforeinstallprompt` chega enquanto o usuário está em outra aba.
 - Exibido aviso claro em **Configurações → Instalar aplicativo** quando o app já está instalado no aparelho.
+- Destaque em amarelo no banner inicial de aviso não oficial para diferenciá-lo visualmente do banner verde de instalação.
 
 ## [1.2.0] - 2026-12-16
 
