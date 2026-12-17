@@ -19,13 +19,14 @@ function criarEl(tag, opcoes = {}, filhos = []) {
   return el;
 }
 
-const TURNOS_PADRAO_SEMANA = Object.freeze([
+export const TURNOS_PADRAO_SEMANA = Object.freeze([
   {
     id: "abertura",
     nome: "Abertura",
     entrada: "07:45",
     saida: "17:39",
     intervalo: ["11:30", "13:00"],
+    disponivel: true,
   },
   {
     id: "intermedio",
@@ -33,6 +34,7 @@ const TURNOS_PADRAO_SEMANA = Object.freeze([
     entrada: "09:00",
     saida: "18:54",
     intervalo: ["13:30", "15:00"],
+    disponivel: true,
   },
   {
     id: "fechamento",
@@ -40,8 +42,47 @@ const TURNOS_PADRAO_SEMANA = Object.freeze([
     entrada: "11:00",
     saida: "20:54",
     intervalo: ["15:00", "16:30"],
+    disponivel: true,
   },
 ]);
+
+export const TURNOS_PADRAO_DOMINGO = Object.freeze([
+  {
+    id: "abertura",
+    nome: "Abertura",
+    entrada: "08:45",
+    saida: "18:19",
+    intervalo: ["12:00", "13:10"],
+    disponivel: true,
+  },
+  {
+    id: "fechamento",
+    nome: "Fechamento",
+    entrada: null,
+    saida: null,
+    intervalo: null,
+    disponivel: false,
+  },
+]);
+
+/**
+ * Retorna os horários iniciais correspondentes ao turno principal ("abertura" ou "fechamento").
+ */
+export function obterHorariosDoTurno(turnoId) {
+  if (turnoId === "fechamento") {
+    const sem = TURNOS_PADRAO_SEMANA.find((t) => t.id === "fechamento");
+    return {
+      padrao: { entrada: sem.entrada, saida: sem.saida, intervalo: [...sem.intervalo] },
+      domingoFeriado: null,
+    };
+  }
+  const sem = TURNOS_PADRAO_SEMANA.find((t) => t.id === "abertura");
+  const dom = TURNOS_PADRAO_DOMINGO.find((t) => t.id === "abertura");
+  return {
+    padrao: { entrada: sem.entrada, saida: sem.saida, intervalo: [...sem.intervalo] },
+    domingoFeriado: { entrada: dom.entrada, saida: dom.saida, intervalo: [...dom.intervalo] },
+  };
+}
 
 function criarBlocoHorario(prefixo, titulo, descricao, valorAtual, atalhos = []) {
   const entrada = valorAtual?.entrada || "";
@@ -70,28 +111,37 @@ function criarBlocoHorario(prefixo, titulo, descricao, valorAtual, atalhos = [])
   if (atalhos.length > 0) {
     blocoAtalhos = criarEl(
       "div",
-      { className: "turnos-atalhos", attrs: { role: "group", "aria-label": "Turnos padrão" } },
+      {
+        className: atalhos.length === 2 ? "turnos-atalhos dois" : "turnos-atalhos",
+        attrs: { role: "group", "aria-label": "Turnos padrão" },
+      },
       atalhos.map((turno) => {
+        const disponivel = turno.disponivel !== false;
         const btn = criarEl(
           "button",
           {
-            className: "turno-chip",
-            attrs: { type: "button" },
+            className: disponivel ? "turno-chip" : "turno-chip em-breve",
+            attrs: {
+              type: "button",
+              disabled: disponivel ? undefined : "",
+            },
           },
           [
             criarEl("span", { className: "turno-chip-nome", text: turno.nome }),
             criarEl("span", {
               className: "turno-chip-hora",
-              text: `${turno.entrada}–${turno.saida}`,
+              text: disponivel ? `${turno.entrada}–${turno.saida}` : "Em breve",
             }),
           ],
         );
-        btn.addEventListener("click", () => {
-          inputEntrada.value = turno.entrada;
-          inputSaida.value = turno.saida;
-          inputIntInicio.value = turno.intervalo[0];
-          inputIntFim.value = turno.intervalo[1];
-        });
+        if (disponivel) {
+          btn.addEventListener("click", () => {
+            inputEntrada.value = turno.entrada;
+            inputSaida.value = turno.saida;
+            inputIntInicio.value = turno.intervalo[0];
+            inputIntFim.value = turno.intervalo[1];
+          });
+        }
         return btn;
       }),
     );
@@ -367,8 +417,9 @@ export function renderConfig(container, contexto) {
   const blocoEspecial = criarBlocoHorario(
     "cfg-hor-especial",
     "2. Domingos e feriados trabalhados",
-    "Opcional. Preencha se seu horário ou intervalo (ex.: 1h10) for diferente nesses dias.",
+    "Escolha um turno confirmado ou preencha manualmente se seu horário for diferente.",
     horariosAtuais.domingoFeriado || null,
+    TURNOS_PADRAO_DOMINGO,
   );
 
   const formHorarios = criarEl("form", { className: "formulario" }, [
@@ -410,13 +461,69 @@ export function renderConfig(container, contexto) {
     }
   });
 
+  const turnoAtualDetectado =
+    horarioPadraoAtivo.entrada === "11:00" && horarioPadraoAtivo.saida === "20:54"
+      ? "fechamento"
+      : horarioPadraoAtivo.entrada === "07:45" && horarioPadraoAtivo.saida === "17:39"
+        ? "abertura"
+        : null;
+
+  const btnTurnoAbertura = criarEl(
+    "button",
+    {
+      className: turnoAtualDetectado === "abertura" ? "grupo-opcao selecionado" : "grupo-opcao",
+      attrs: {
+        type: "button",
+        "aria-pressed": turnoAtualDetectado === "abertura" ? "true" : "false",
+        disabled: dadosBloqueados ? "" : undefined,
+      },
+    },
+    [
+      criarEl("span", { className: "grupo-opcao-nome", text: "Abertura" }),
+      criarEl("span", { className: "grupo-opcao-status", text: "07:45–17:39 · Dom 08:45–18:19" }),
+    ],
+  );
+  btnTurnoAbertura.addEventListener("click", () => {
+    onSalvarHorarios(obterHorariosDoTurno("abertura"));
+  });
+
+  const btnTurnoFechamento = criarEl(
+    "button",
+    {
+      className: turnoAtualDetectado === "fechamento" ? "grupo-opcao selecionado" : "grupo-opcao",
+      attrs: {
+        type: "button",
+        "aria-pressed": turnoAtualDetectado === "fechamento" ? "true" : "false",
+        disabled: dadosBloqueados ? "" : undefined,
+      },
+    },
+    [
+      criarEl("span", { className: "grupo-opcao-nome", text: "Fechamento" }),
+      criarEl("span", { className: "grupo-opcao-status", text: "11:00–20:54 · Dom em breve" }),
+    ],
+  );
+  btnTurnoFechamento.addEventListener("click", () => {
+    onSalvarHorarios(obterHorariosDoTurno("fechamento"));
+  });
+
+  const seletorTurnoRapido = criarEl(
+    "div",
+    { className: "seletor-turno-grade", attrs: { role: "group", "aria-label": "Turno principal" } },
+    [btnTurnoAbertura, btnTurnoFechamento],
+  );
+
   const acordeaoHorarios = criarEl("details", { className: "acordeao-legal" }, [
-    criarEl("summary", { className: "acordeao-titulo", text: "Personalizar horários" }),
+    criarEl("summary", { className: "acordeao-titulo", text: "Personalizar horários manualmente" }),
     formHorarios,
   ]);
 
   const cardHorarios = criarEl("section", { className: "card" }, [
     criarEl("h2", { className: "titulo-secao", text: "Meus horários" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Escolha seu turno principal (Abertura ou Fechamento) ou personalize abaixo para outros horários.",
+    }),
+    seletorTurnoRapido,
     resumoHorarios,
     acordeaoHorarios,
   ]);

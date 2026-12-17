@@ -1868,3 +1868,35 @@ textarea {
   color: var(--texto-secundario);
   font-variant-numeric: tabular-nums;
 }
+
+.turnos-atalhos.dois {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.turno-chip.em-breve {
+  opacity: 0.48;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.turno-chip.em-breve:hover {
+  background: var(--surface-2);
+  border-color: var(--hairline-strong);
+}
+
+.seletor-turno-grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (min-width: 480px) {
+  .seletor-turno-grade {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bloco-turno-inicial {
+  margin-top: 14px;
+}
