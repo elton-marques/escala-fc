@@ -1355,20 +1355,63 @@ textarea {
 .grade-horarios {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
-@media (min-width: 560px) {
-  .grade-horarios {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.resumo-horarios {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+
+.resumo-horario-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.resumo-horario-linha > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resumo-horario-rotulo {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--texto-fraco);
+}
+
+.resumo-horario-valor {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.resumo-horario-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--texto-secundario);
+}
+
+.resumo-horario-tag.personalizado {
+  background: var(--verde-fundo);
+  color: var(--verde-texto);
 }
 
 .acoes-linha {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 14px;
 }
 
 .feedback-inline {

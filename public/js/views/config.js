@@ -256,22 +256,61 @@ export function renderConfig(container, contexto) {
     }),
   ]);
 
-  // 2. Personalização de horários (padrão e domingos/feriados)
+  // 2. Personalização de horários (resumo limpo + formulário expansível)
   const escalaBase = grupo.escalas[grupo.escalas.length - 1];
   const horariosAtuais =
     (dadosLocais.horariosPersonalizados && dadosLocais.horariosPersonalizados[grupo.id]) || {};
 
+  const horarioPadraoAtivo = horariosAtuais.padrao || {
+    entrada: escalaBase.entrada,
+    saida: escalaBase.saida,
+    intervalo: escalaBase.intervalo,
+  };
+
+  const resumoHorarios = criarEl("div", { className: "resumo-horarios" }, [
+    criarEl("div", { className: "resumo-horario-linha" }, [
+      criarEl("div", {}, [
+        criarEl("span", { className: "resumo-horario-rotulo", text: "Segunda a sábado" }),
+        criarEl("span", {
+          className: "resumo-horario-valor",
+          text: `${horarioPadraoAtivo.entrada} às ${horarioPadraoAtivo.saida} · intervalo ${horarioPadraoAtivo.intervalo[0]}–${horarioPadraoAtivo.intervalo[1]}`,
+        }),
+      ]),
+      criarEl("span", {
+        className: horariosAtuais.padrao ? "resumo-horario-tag personalizado" : "resumo-horario-tag",
+        text: horariosAtuais.padrao ? "Personalizado" : `Padrão ${grupo.nome}`,
+      }),
+    ]),
+    criarEl("div", { className: "resumo-horario-linha" }, [
+      criarEl("div", {}, [
+        criarEl("span", { className: "resumo-horario-rotulo", text: "Domingos e feriados trabalhados" }),
+        criarEl("span", {
+          className: "resumo-horario-valor",
+          text: horariosAtuais.domingoFeriado
+            ? `${horariosAtuais.domingoFeriado.entrada} às ${horariosAtuais.domingoFeriado.saida} · intervalo ${horariosAtuais.domingoFeriado.intervalo[0]}–${horariosAtuais.domingoFeriado.intervalo[1]}`
+            : "Mesmo horário padrão",
+        }),
+      ]),
+      criarEl("span", {
+        className: horariosAtuais.domingoFeriado
+          ? "resumo-horario-tag personalizado"
+          : "resumo-horario-tag",
+        text: horariosAtuais.domingoFeriado ? "Personalizado" : "Padrão",
+      }),
+    ]),
+  ]);
+
   const blocoPadrao = criarBlocoHorario(
     "cfg-hor-padrao",
-    "Horário padrão (segunda a sábado)",
-    `Opcional. Padrão do grupo ${grupo.nome}: ${escalaBase.entrada} às ${escalaBase.saida}, intervalo ${escalaBase.intervalo[0]}–${escalaBase.intervalo[1]}.`,
+    "1. Dias normais (segunda a sábado)",
+    `Deixe em branco para manter o padrão do grupo ${grupo.nome} (${escalaBase.entrada}–${escalaBase.saida}).`,
     horariosAtuais.padrao || null,
   );
 
   const blocoEspecial = criarBlocoHorario(
     "cfg-hor-especial",
-    "Horário de domingos e feriados trabalhados",
-    "Opcional. Use se seu horário ou intervalo (ex.: 1h10) for diferente em domingos e feriados.",
+    "2. Domingos e feriados trabalhados",
+    "Opcional. Preencha se seu horário ou intervalo (ex.: 1h10) for diferente nesses dias.",
     horariosAtuais.domingoFeriado || null,
   );
 
@@ -282,7 +321,7 @@ export function renderConfig(container, contexto) {
 
   const btnRestaurarHorarios = criarEl("button", {
     className: "btn btn-secundario",
-    text: "Usar padrão do grupo",
+    text: "Restaurar padrão",
     attrs: { type: "button", disabled: dadosBloqueados ? "" : undefined },
   });
   btnRestaurarHorarios.addEventListener("click", () => {
@@ -295,7 +334,9 @@ export function renderConfig(container, contexto) {
     attrs: { type: "submit", disabled: dadosBloqueados ? "" : undefined },
   });
 
-  formHorarios.append(criarEl("div", { className: "acoes-linha" }, [btnRestaurarHorarios, btnSalvarHorarios]));
+  formHorarios.append(
+    criarEl("div", { className: "acoes-linha" }, [btnSalvarHorarios, btnRestaurarHorarios]),
+  );
 
   formHorarios.addEventListener("submit", (evento) => {
     evento.preventDefault();
@@ -312,13 +353,15 @@ export function renderConfig(container, contexto) {
     }
   });
 
-  const cardHorarios = criarEl("section", { className: "card" }, [
-    criarEl("h2", { className: "titulo-secao", text: "Meus horários (opcional)" }),
-    criarEl("p", {
-      className: "texto-suave",
-      text: "Personalize seus horários de entrada, saída e intervalo neste aparelho sem alterar a escala-base do grupo.",
-    }),
+  const acordeaoHorarios = criarEl("details", { className: "acordeao-legal" }, [
+    criarEl("summary", { className: "acordeao-titulo", text: "Personalizar horários" }),
     formHorarios,
+  ]);
+
+  const cardHorarios = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Meus horários" }),
+    resumoHorarios,
+    acordeaoHorarios,
   ]);
 
   // 3. Backup (Exportar e Importar JSON)
@@ -487,7 +530,7 @@ export function renderConfig(container, contexto) {
     btnPedirLimpeza.addEventListener("click", () => {
       onAtualizarEstadoConfig({ confirmandoLimpeza: true, mensagem: null });
     });
-    filhosApagar.push(btnPedirLimpeza);
+    filhosApagar.push(criarEl("div", { className: "acoes-linha" }, [btnPedirLimpeza]));
   }
 
   const cardApagar = criarEl("section", { className: "card" }, filhosApagar);
@@ -508,7 +551,7 @@ export function renderConfig(container, contexto) {
         className: "texto-suave",
         text: "Instale na tela inicial do celular para acesso rápido.",
       }),
-      btnInstalar,
+      criarEl("div", { className: "acoes-linha" }, [btnInstalar]),
     );
   } else {
     filhosInstalar.push(

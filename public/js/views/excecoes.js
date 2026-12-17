@@ -337,6 +337,13 @@ function renderFormularioExcecao(card, ctx) {
 
   const form = criarEl("form", { className: "formulario" });
 
+  form.append(
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Registre uma folga extra, trabalho extra, férias ou afastamento em uma data ou período.",
+    }),
+  );
+
   // Tipo
   const selectTipo = criarEl(
     "select",
@@ -456,14 +463,23 @@ function renderFormularioExcecao(card, ctx) {
       inputInicio,
     ]),
     labelPeriodo,
-    blocoFim,
+  );
+
+  if (blocoFim) {
+    form.append(blocoFim);
+  }
+
+  form.append(
     criarEl("div", { className: "campo-grupo" }, [
       criarEl("label", { className: "campo-rotulo", text: "Observação", attrs: { for: "exc-obs" } }),
       textareaObs,
       contadorObs,
     ]),
-    alertaFeriado,
   );
+
+  if (alertaFeriado) {
+    form.append(alertaFeriado);
+  }
 
   // Caixa de confirmação de conflito antes de sobrescrever
   if (estadoTela.conflitoPendente) {
@@ -520,7 +536,7 @@ function renderFormularioExcecao(card, ctx) {
       text: usarPeriodo ? "Salvar período" : "Salvar exceção",
       attrs: { type: "submit", disabled: dadosBloqueados ? "" : undefined },
     });
-    form.append(btnSalvar);
+    form.append(criarEl("div", { className: "acoes-linha" }, [btnSalvar]));
   }
 
   form.addEventListener("submit", (evento) => {
@@ -556,10 +572,32 @@ function renderFormularioExcecao(card, ctx) {
   card.append(form);
 }
 
+function descreverSituacaoAtual(dataISO, grupo, feriados, excecoesGrupo) {
+  if (!dataISO) return null;
+  try {
+    const info = resolverDia(dataISO, grupo, feriados, excecoesGrupo);
+    const mapa = {
+      folga: "Folga",
+      trabalho: "Trabalho",
+      ferias: "Férias",
+      afastamento: "Afastamento",
+      sem_escala: "Sem escala",
+    };
+    const base = `Situação atual: ${mapa[info.situacao] || info.situacao}`;
+    if (info.excecao) {
+      return `${base} (já possui exceção cadastrada)`;
+    }
+    return base;
+  } catch {
+    return null;
+  }
+}
+
 function renderFormularioTroca(card, ctx) {
   const {
     grupo,
     feriados,
+    excecoesGrupo,
     dadosBloqueados,
     dataHojeISO,
     estadoTela,
@@ -575,14 +613,14 @@ function renderFormularioTroca(card, ctx) {
 
   const form = criarEl("form", { className: "formulario" });
 
-  if (emEdicao) {
-    form.append(
-      criarEl("p", {
-        className: "texto-suave",
-        text: "Editando os dois lados da troca de folga como uma única operação.",
-      }),
-    );
-  }
+  form.append(
+    criarEl("p", {
+      className: "texto-suave",
+      text: emEdicao
+        ? "Editando os dois lados da troca de folga como uma única operação."
+        : "Troque um dia que seria folga por um dia que seria trabalho. Os dois registros ficam vinculados.",
+    }),
+  );
 
   const inputFolga = criarEl("input", {
     className: "campo-input",
@@ -632,22 +670,31 @@ function renderFormularioTroca(card, ctx) {
     }
   }
 
+  const ajudaFolga = !emEdicao
+    ? descreverSituacaoAtual(dataFolga, grupo, feriados, excecoesGrupo)
+    : null;
+  const ajudaTrabalho = !emEdicao
+    ? descreverSituacaoAtual(dataTrabalho, grupo, feriados, excecoesGrupo)
+    : null;
+
   form.append(
     criarEl("div", { className: "campo-grupo" }, [
       criarEl("label", {
         className: "campo-rotulo",
-        text: "Folga que será trabalhada",
+        text: "1. Folga que você vai trabalhar",
         attrs: { for: "troca-folga" },
       }),
       inputFolga,
+      ajudaFolga ? criarEl("span", { className: "campo-ajuda", text: ajudaFolga }) : null,
     ]),
     criarEl("div", { className: "campo-grupo" }, [
       criarEl("label", {
         className: "campo-rotulo",
-        text: "Dia de trabalho que passará a ser folga",
+        text: "2. Dia de trabalho que vai virar folga",
         attrs: { for: "troca-trabalho" },
       }),
       inputTrabalho,
+      ajudaTrabalho ? criarEl("span", { className: "campo-ajuda", text: ajudaTrabalho }) : null,
     ]),
     criarEl("div", { className: "campo-grupo" }, [
       criarEl("label", { className: "campo-rotulo", text: "Observação", attrs: { for: "troca-obs" } }),
