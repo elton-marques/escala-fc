@@ -55,7 +55,7 @@ test("manifest.webmanifest atende requisitos da seção 9 e todos os ícones exi
 test("Service Worker mantém precache sincronizado com public/ e atualização controlada", async () => {
   const swCodigo = await readFile(path.join(publicDir, "sw.js"), "utf8");
 
-  assert.match(swCodigo, /const CACHE_NAME = "escala-fc-v[\d.]+";/);
+  assert.match(swCodigo, /const CACHE_NAME = "escala-fc-v[\d.]+(?:-[\w.-]+)?";/);
   assert.match(swCodigo, /ATIVAR_ATUALIZACAO/);
   assert.match(swCodigo, /caches\.delete/);
 

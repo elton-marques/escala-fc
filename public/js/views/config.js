@@ -21,17 +21,11 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
-    versao: "1.2.3",
-    itens: [
-      "Calendário mais limpo: removidas as letras das células e da legenda, usando cor da caixa e do número (folgas em verde, domingos em amarelo e número em azul nos feriados).",
-    ],
-  },
-  {
     versao: "1.2.0",
     itens: [
       "Deslize horizontal interativo (estilo app nativo) nas abas e no Calendário, acompanhando o toque.",
-      "Calendário refinado: domingos com número em amarelo, feriados em azul (previstos em tracejado, sem asterisco), destaque de hoje padronizado e feriados acima da legenda.",
-      "Indicação de contagem parcial no Início quando a escala começa no meio do mês.",
+      "Calendário mais limpo e sem siglas nas células: cores da caixa e do número destacam folgas, domingos, feriados e o dia atual.",
+      "Card de feriados exibido acima da legenda e indicação de contagem parcial no Início quando a escala começa no meio do mês.",
     ],
   },
   {
