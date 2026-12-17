@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.11",
+    itens: [
+      "Corrigido bug de renderização da barra inferior no app instalado (PWA) no celular.",
+    ],
+  },
+  {
     versao: "1.1.10",
     itens: [
       "Ocultada a barra de rolagem vertical visual nos painéis para um visual mais limpo ao deslizar entre abas.",
