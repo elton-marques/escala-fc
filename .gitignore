@@ -1,5 +1,22 @@
+# Dependencies
 node_modules/
+
+# Cloudflare Wrangler
 .wrangler/
+.dev.vars
+.dev.vars.*
+
+# Environment / secrets
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & editor files
 .DS_Store
 Thumbs.db
-*.log
+Desktop.ini
+.vscode/
+.idea/
