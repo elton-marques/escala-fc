@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.2.1",
+    itens: [
+      "Calendário mais limpo: removidas as letras das células e da legenda, destacando cada dia pelas cores da caixa e do número.",
+    ],
+  },
+  {
     versao: "1.2.0",
     itens: [
       "Deslize horizontal interativo (estilo app nativo) nas abas e no Calendário, acompanhando o toque.",

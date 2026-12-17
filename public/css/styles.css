@@ -838,7 +838,7 @@ textarea {
 }
 
 .cal-celula-vazia {
-  min-height: 54px;
+  min-height: 46px;
 }
 
 .cal-celula {
@@ -846,10 +846,10 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
+  justify-content: center;
+  min-height: 46px;
   min-width: 0;
-  padding: 6px 2px 5px;
+  padding: 6px 2px;
   border-radius: 10px;
   border: 1px solid var(--trabalho-borda);
   background: var(--trabalho-fundo);
@@ -861,9 +861,13 @@ textarea {
 }
 
 @media (min-width: 600px) {
+  .cal-celula-vazia {
+    min-height: 54px;
+  }
+
   .cal-celula {
-    min-height: 68px;
-    padding: 8px 4px 6px;
+    min-height: 54px;
+    padding: 8px 4px;
   }
 }
 
@@ -907,10 +911,14 @@ textarea {
   opacity: 0.45;
 }
 
-/* Borda própria de feriado trabalhado */
+/* Borda própria de feriado (sólida = confirmado, tracejada = previsto) */
 .cal-celula.com-borda-feriado {
   border-color: var(--feriado);
   border-width: 1.5px;
+}
+
+.cal-celula.com-borda-feriado-previsto {
+  border: 1.5px dashed var(--feriado);
 }
 
 /* Exceção pessoal: contorno destacado e ponto */
@@ -952,6 +960,19 @@ textarea {
 .cal-celula.eh-hoje .cal-numero {
   color: var(--texto);
   font-weight: 800;
+}
+
+/* Cor do número acompanhando a situação da célula */
+.cal-celula.situacao-folga .cal-numero {
+  color: var(--verde-texto);
+}
+
+.cal-celula.situacao-ferias .cal-numero {
+  color: var(--ferias-texto);
+}
+
+.cal-celula.situacao-afastamento .cal-numero {
+  color: var(--afastamento-texto);
 }
 
 /* Número em amarelo nos domingos (alinhado ao cabeçalho "Dom") */
@@ -1258,13 +1279,13 @@ textarea {
 
 .legenda-amostra.feriado-trab {
   border: 1.5px solid var(--feriado);
-  color: #062236;
-  background: var(--feriado);
+  color: var(--feriado-texto);
+  background: var(--trabalho-fundo);
 }
 
 .legenda-amostra.feriado-info {
-  border: 1px dashed var(--feriado);
-  background: var(--feriado-fundo);
+  border: 1.5px dashed var(--feriado);
+  background: var(--trabalho-fundo);
   color: var(--feriado-texto);
 }
 
@@ -2092,7 +2113,6 @@ textarea {
 }
 
 :root[data-tema="claro"] .cal-badge-t,
-:root[data-tema="claro"] .legenda-amostra.feriado-trab,
 :root[data-tema="claro"] .inicio-faixa-tag {
   color: #ffffff;
 }

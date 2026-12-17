@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.2.0";
+const VERSAO_APP = "1.2.1";
 const CHAVE_TEMA = "escala-fc:tema";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 

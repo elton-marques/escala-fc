@@ -165,6 +165,7 @@ export function descreverVisualDia(infoDia, dataHojeISO) {
     classeSituacao,
     comFeriado: Boolean(infoDia.feriado),
     comBordaFeriado: infoDia.feriadoTrabalhado,
+    comBordaFeriadoPrevisto: Boolean(infoDia.feriado && infoDia.feriado.previsto),
     comExcecao: Boolean(infoDia.excecao),
     marcadores,
     situacaoTexto,
@@ -272,14 +273,14 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 function criarLegenda() {
   const itens = [
-    { classe: "folga", simbolo: "F", rotulo: "Folga" },
-    { classe: "", simbolo: "", rotulo: "Trabalho" },
-    { classe: "domingo", simbolo: "D", rotulo: "Domingo trabalhado" },
-    { classe: "feriado-trab", simbolo: "T", rotulo: "Feriado trabalhado" },
-    { classe: "feriado-info", simbolo: "Fer", rotulo: "Feriado (tracejado = previsto)" },
+    { classe: "folga", simbolo: "16", rotulo: "Folga" },
+    { classe: "", simbolo: "16", rotulo: "Trabalho" },
+    { classe: "domingo", simbolo: "16", rotulo: "Domingo trabalhado" },
+    { classe: "feriado-trab", simbolo: "16", rotulo: "Feriado trabalhado" },
+    { classe: "feriado-info", simbolo: "16", rotulo: "Feriado (previsto)" },
     { classe: "excecao", simbolo: "", rotulo: "Exceção pessoal" },
     { classe: "hoje", simbolo: "16", rotulo: "Hoje" },
-    { classe: "sem-escala", simbolo: "", rotulo: "Sem escala (antes do início)" },
+    { classe: "sem-escala", simbolo: "16", rotulo: "Sem escala (antes do início)" },
   ];
 
   const lista = criarEl(
@@ -591,22 +592,16 @@ export function renderCalendario(container, contexto) {
       const classes = ["cal-celula", visual.classeSituacao];
       if (info.diaSemana === 7) classes.push("eh-domingo");
       if (visual.comFeriado) classes.push("com-feriado");
-      if (visual.comBordaFeriado) classes.push("com-borda-feriado");
+      if (visual.comBordaFeriado) {
+        classes.push(visual.comBordaFeriadoPrevisto ? "com-borda-feriado-previsto" : "com-borda-feriado");
+      } else if (visual.comBordaFeriadoPrevisto) {
+        classes.push("com-borda-feriado-previsto");
+      }
       if (visual.comExcecao) classes.push("com-excecao");
       if (visual.ehHoje) classes.push("eh-hoje");
 
       const filhosBtn = [
         criarEl("span", { className: "cal-numero", text: String(dia) }),
-        criarEl(
-          "span",
-          { className: "cal-marcadores", attrs: { "aria-hidden": "true" } },
-          visual.marcadores.map((m) =>
-            criarEl("span", {
-              className: `cal-badge ${m.classe}`,
-              text: m.codigo,
-            }),
-          ),
-        ),
       ];
 
       if (visual.comExcecao) {
