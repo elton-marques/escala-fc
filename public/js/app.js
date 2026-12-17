@@ -960,8 +960,8 @@ async function acionarInstalacaoPWA() {
   } finally {
     estado.eventoInstalacaoPWA = null;
     renderizarBannerInstalacao();
-    if (estado.abaAtiva === "config") {
-      renderizarAbaAtiva();
+    if (!estado.precisaEscolherGrupo && estado.grupoAtivo) {
+      renderizarAbaAtiva("config");
     }
   }
 }
@@ -971,8 +971,8 @@ function configurarInstalacaoPWA() {
     evento.preventDefault();
     estado.eventoInstalacaoPWA = evento;
     renderizarBannerInstalacao();
-    if (estado.abaAtiva === "config") {
-      renderizarAbaAtiva();
+    if (!estado.precisaEscolherGrupo && estado.grupoAtivo) {
+      renderizarAbaAtiva("config");
     }
   });
 
@@ -980,13 +980,13 @@ function configurarInstalacaoPWA() {
     estado.eventoInstalacaoPWA = null;
     estado.mostrarConviteInstalacao = false;
     renderizarBannerInstalacao();
-    if (estado.abaAtiva === "config") {
+    if (!estado.precisaEscolherGrupo && estado.grupoAtivo) {
       estado.telaConfig = {
         ...estado.telaConfig,
         mensagem: "Aplicativo instalado com sucesso.",
         tipoMensagem: "sucesso",
       };
-      renderizarAbaAtiva();
+      renderizarAbaAtiva("config");
     }
   });
 }

@@ -5,6 +5,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 ## [Em preparação]
 
 - Legenda do Calendário simplificada apenas com as cores/bordas das caixas (sem números dentro) e número em amarelo preservado nos domingos de folga.
+- Corrigida atualização do botão **Instalar app** em Configurações quando o evento `beforeinstallprompt` chega enquanto o usuário está em outra aba.
 
 ## [1.2.0] - 2026-12-16
 
