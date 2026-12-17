@@ -820,7 +820,7 @@ export function renderCalendario(container, contexto) {
   atualizarCardFeriados(1);
 
   cardCalendario.append(calTrilho);
-  container.append(cardCalendario, criarLegenda(), cardFeriados);
+  container.append(cardCalendario, cardFeriados, criarLegenda());
 
   let pronto = false;
   let jaConfirmouTroca = false;

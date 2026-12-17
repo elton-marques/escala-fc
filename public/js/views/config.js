@@ -21,10 +21,10 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
-    versao: "1.1.14",
+    versao: "1.1.15",
     itens: [
       "Deslize horizontal interativo (estilo app nativo) nas abas e no Calendário, acompanhando o toque.",
-      "Legenda do Calendário em posição fixa ao navegar entre meses, com os feriados do mês exibidos logo abaixo.",
+      "Card dedicado de feriados do mês logo abaixo do Calendário, antes da legenda.",
       "Rolagem independente em cada aba e ajustes de estabilidade da barra inferior no app instalado.",
     ],
   },
