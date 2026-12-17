@@ -13,6 +13,7 @@ import {
   formatarDataBR,
   formatarDataExtenso,
 } from "./calendario.js";
+import { HORARIOS_ATIVOS } from "./config.js";
 
 const ROTULOS_SITUACAO = Object.freeze({
   trabalho: "Trabalho",
@@ -195,7 +196,7 @@ export function renderInicio(container, contexto) {
           ),
         ),
       ]),
-      dados.hoje.horarioTexto
+      HORARIOS_ATIVOS && dados.hoje.horarioTexto
         ? criarEl("p", {
             className: "inicio-horario",
             text: `${dados.hoje.horarioTexto} · ${dados.hoje.intervaloTexto}`,

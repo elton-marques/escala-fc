@@ -57,6 +57,8 @@ const HISTORICO_VERSOES = Object.freeze([
   },
 ]);
 
+export const HORARIOS_ATIVOS = false;
+
 export const TURNOS_PADRAO_SEMANA = Object.freeze([
   {
     id: "abertura",
@@ -741,7 +743,9 @@ export function renderConfig(container, contexto) {
     criarEl("h2", { className: "titulo-secao", text: "Backup dos meus dados" }),
     criarEl("p", {
       className: "texto-suave",
-      text: "Exporte suas exceções e horários personalizados em JSON ou restaure um backup salvo anteriormente.",
+      text: HORARIOS_ATIVOS
+        ? "Exporte suas exceções e horários personalizados em JSON ou restaure um backup salvo anteriormente."
+        : "Exporte suas exceções em JSON ou restaure um backup salvo anteriormente.",
     }),
     criarEl("div", { className: "acoes-linha" }, [btnExportar, labelImportar, inputArquivo]),
   ];
@@ -784,7 +788,9 @@ export function renderConfig(container, contexto) {
     criarEl("h2", { className: "titulo-secao", text: "Apagar meus dados" }),
     criarEl("p", {
       className: "texto-suave",
-      text: "Remove todas as exceções, trocas de folga e horários personalizados salvos neste navegador.",
+      text: HORARIOS_ATIVOS
+        ? "Remove todas as exceções, trocas de folga e horários personalizados salvos neste navegador."
+        : "Remove todas as exceções e preferências salvas neste navegador.",
     }),
   ];
 
@@ -956,7 +962,7 @@ export function renderConfig(container, contexto) {
         text: "A ferramenta é fornecida no estado em que se encontra e pode ser alterada, atualizada ou descontinuada a qualquer momento, sem aviso prévio e sem garantia de atualização imediata em mudanças de escala ou convenção coletiva.",
       }),
       criarEl("li", {
-        text: "Cabe ao usuário manter backups em JSON caso deseje preservar suas exceções e horários personalizados ao trocar de aparelho ou limpar o navegador.",
+        text: "Cabe ao usuário manter backups em JSON caso deseje preservar suas exceções e preferências ao trocar de aparelho ou limpar o navegador.",
       }),
     ]),
   ]);
@@ -968,7 +974,7 @@ export function renderConfig(container, contexto) {
         text: "O aplicativo não solicita, não coleta e não envia nome, matrícula, telefone ou outros dados pessoais para nenhum servidor, e não utiliza cookies de rastreamento, anúncios ou analytics.",
       }),
       criarEl("li", {
-        text: "Exceções, trocas de folga e horários personalizados ficam salvos apenas no armazenamento local (localStorage) deste navegador, sem sincronização entre aparelhos. Limpar os dados do navegador pode apagar esses registros, e pessoas usando o mesmo perfil do mesmo navegador verão os mesmos dados.",
+        text: "Suas exceções e preferências ficam salvas apenas no armazenamento local (localStorage) deste navegador, sem sincronização entre aparelhos. Limpar os dados do navegador pode apagar esses registros, e pessoas usando o mesmo perfil do mesmo navegador verão os mesmos dados.",
       }),
       criarEl("li", {
         text: "Evite registrar diagnósticos médicos, CID, documentos ou outros dados pessoais sensíveis no campo de observação, especialmente em aparelhos ou navegadores compartilhados.",
@@ -1020,9 +1026,11 @@ export function renderConfig(container, contexto) {
     ]),
   ]);
 
-  container.append(
-    cardGrupo,
-    cardHorarios,
+  const cards = [cardGrupo];
+  if (HORARIOS_ATIVOS) {
+    cards.push(cardHorarios);
+  }
+  cards.push(
     cardAparencia,
     cardInstalar,
     cardCompartilhar,
@@ -1030,4 +1038,5 @@ export function renderConfig(container, contexto) {
     cardApagar,
     cardAvisos,
   );
+  container.append(...cards);
 }

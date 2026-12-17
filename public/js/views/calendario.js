@@ -4,6 +4,7 @@ import {
   obterDiaSemanaISO,
   resolverDia,
 } from "../motor.js";
+import { HORARIOS_ATIVOS } from "./config.js";
 
 export const NOMES_MESES = Object.freeze([
   "Janeiro",
@@ -338,8 +339,8 @@ export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
     ]),
   );
 
-  // Horário (se for dia de trabalho com escala vigente ou horário personalizado)
-  if (info.horario) {
+  // Horário (se ativo e se for dia de trabalho com escala vigente ou horário personalizado)
+  if (HORARIOS_ATIVOS && info.horario) {
     const rotuloHorario =
       info.origemHorario === "personalizado_domingo_feriado"
         ? "Horário personalizado (domingos e feriados)"

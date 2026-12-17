@@ -9,6 +9,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 - Exibido aviso claro em **Configurações → Instalar aplicativo** quando o app já está instalado no aparelho.
 - Destaque em amarelo no banner inicial de aviso não oficial para diferenciá-lo visualmente do banner verde de instalação.
 - Exceções atualizadas com os tipos **Folga de banco de horas** e **Folga de feriado**; opção **Trocar folga** mantida em standby fora da interface.
+- Seção de horários e escolha de turno mantidas em standby fora da interface (foco nos dias de trabalho e folga por grupo).
 
 ## [1.2.0] - 2026-12-16
 

@@ -21,7 +21,12 @@ import {
 import { renderCalendario } from "./views/calendario.js";
 import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
-import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
+import {
+  HORARIOS_ATIVOS,
+  criarSeletorGrupos,
+  obterHorariosDoTurno,
+  renderConfig,
+} from "./views/config.js";
 
 const VERSAO_APP = "1.2.0";
 const CHAVE_TEMA = "escala-fc:tema";
@@ -343,60 +348,65 @@ function renderizarSeletorGrupoObrigatorio() {
 
   const titulo = document.createElement("h2");
   titulo.className = "titulo-secao";
-  titulo.textContent = "Configure sua escala";
+  titulo.textContent = HORARIOS_ATIVOS ? "Configure sua escala" : "Escolha seu grupo";
 
   const desc = document.createElement("p");
   desc.className = "texto-suave";
-  desc.textContent =
-    "Escolha seu turno principal e seu grupo. Você poderá alterar tudo depois em Configurações.";
+  desc.textContent = HORARIOS_ATIVOS
+    ? "Escolha seu turno principal e seu grupo. Você poderá alterar tudo depois em Configurações."
+    : "Selecione o grupo da sua escala para consultar seus dias de trabalho e folga. Você poderá alterar depois em Configurações.";
 
-  // Passo 1: Turno (Abertura ou Fechamento)
-  const tituloTurno = document.createElement("h3");
-  tituloTurno.className = "seletor-grupos-cat-titulo";
-  tituloTurno.textContent = "1. Seu turno principal";
+  if (HORARIOS_ATIVOS) {
+    // Passo 1: Turno (Abertura ou Fechamento)
+    const tituloTurno = document.createElement("h3");
+    tituloTurno.className = "seletor-grupos-cat-titulo";
+    tituloTurno.textContent = "1. Seu turno principal";
 
-  const gradeTurno = document.createElement("div");
-  gradeTurno.className = "seletor-turno-grade";
-  gradeTurno.setAttribute("role", "group");
-  gradeTurno.setAttribute("aria-label", "Escolha seu turno principal");
+    const gradeTurno = document.createElement("div");
+    gradeTurno.className = "seletor-turno-grade";
+    gradeTurno.setAttribute("role", "group");
+    gradeTurno.setAttribute("aria-label", "Escolha seu turno principal");
 
-  const opcoesTurno = [
-    { id: "abertura", nome: "Abertura", sub: "07:45–17:39 · Dom 08:45–18:19" },
-    { id: "fechamento", nome: "Fechamento", sub: "11:00–20:54 · Dom em breve" },
-  ];
+    const opcoesTurno = [
+      { id: "abertura", nome: "Abertura", sub: "07:45–17:39 · Dom 08:45–18:19" },
+      { id: "fechamento", nome: "Fechamento", sub: "11:00–20:54 · Dom em breve" },
+    ];
 
-  for (const op of opcoesTurno) {
-    const ativo = estado.turnoInicial === op.id;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = ativo ? "grupo-opcao selecionado" : "grupo-opcao";
-    btn.setAttribute("aria-pressed", ativo ? "true" : "false");
+    for (const op of opcoesTurno) {
+      const ativo = estado.turnoInicial === op.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = ativo ? "grupo-opcao selecionado" : "grupo-opcao";
+      btn.setAttribute("aria-pressed", ativo ? "true" : "false");
 
-    const spanNome = document.createElement("span");
-    spanNome.className = "grupo-opcao-nome";
-    spanNome.textContent = op.nome;
+      const spanNome = document.createElement("span");
+      spanNome.className = "grupo-opcao-nome";
+      spanNome.textContent = op.nome;
 
-    const spanSub = document.createElement("span");
-    spanSub.className = "grupo-opcao-status";
-    spanSub.textContent = op.sub;
+      const spanSub = document.createElement("span");
+      spanSub.className = "grupo-opcao-status";
+      spanSub.textContent = op.sub;
 
-    btn.append(spanNome, spanSub);
-    btn.addEventListener("click", () => {
-      estado.turnoInicial = op.id;
-      renderizarSeletorGrupoObrigatorio();
-    });
-    gradeTurno.append(btn);
+      btn.append(spanNome, spanSub);
+      btn.addEventListener("click", () => {
+        estado.turnoInicial = op.id;
+        renderizarSeletorGrupoObrigatorio();
+      });
+      gradeTurno.append(btn);
+    }
+
+    const blocoTurno = document.createElement("div");
+    blocoTurno.className = "seletor-grupos-cat bloco-turno-inicial";
+    blocoTurno.append(tituloTurno, gradeTurno);
+
+    const tituloGrupo = document.createElement("h3");
+    tituloGrupo.className = "seletor-grupos-cat-titulo bloco-turno-inicial";
+    tituloGrupo.textContent = "2. Seu grupo";
+
+    card.append(titulo, desc, blocoTurno, tituloGrupo);
+  } else {
+    card.append(titulo, desc);
   }
-
-  const blocoTurno = document.createElement("div");
-  blocoTurno.className = "seletor-grupos-cat bloco-turno-inicial";
-  blocoTurno.append(tituloTurno, gradeTurno);
-
-  const tituloGrupo = document.createElement("h3");
-  tituloGrupo.className = "seletor-grupos-cat-titulo bloco-turno-inicial";
-  tituloGrupo.textContent = "2. Seu grupo";
-
-  card.append(titulo, desc, blocoTurno, tituloGrupo);
 
   if (estado.avisoEscolhaGrupo) {
     const aviso = document.createElement("div");
@@ -415,7 +425,7 @@ function renderizarSeletorGrupoObrigatorio() {
       if (!estaEmModoStandalone()) {
         estado.mostrarConviteInstalacao = true;
       }
-      trocarGrupo(novoGrupoId, obterHorariosDoTurno(estado.turnoInicial));
+      trocarGrupo(novoGrupoId, HORARIOS_ATIVOS ? obterHorariosDoTurno(estado.turnoInicial) : null);
       renderizarBannerInstalacao();
     },
     onClicarEmBreve: (item) => {
