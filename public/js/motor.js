@@ -237,6 +237,38 @@ export function validarGruposConfig(config) {
     throw new Error("Configuração de grupos deve conter ao menos um grupo");
   }
 
+  const setoresValidos = new Set();
+  if (config.setores !== undefined) {
+    if (!Array.isArray(config.setores) || config.setores.length === 0) {
+      throw new Error('Campo "setores" deve ser uma lista não vazia');
+    }
+    let algumSetorDisponivel = false;
+    for (const setor of config.setores) {
+      if (!ehObjetoSimples(setor)) {
+        throw new Error("Setor inválido na configuração");
+      }
+      if (typeof setor.id !== "string" || !REGEX_ID_GRUPO.test(setor.id)) {
+        throw new Error(`Identificador de setor inválido: "${String(setor.id)}"`);
+      }
+      if (setoresValidos.has(setor.id)) {
+        throw new Error(`Identificador de setor duplicado: "${setor.id}"`);
+      }
+      setoresValidos.add(setor.id);
+      if (typeof setor.nome !== "string" || setor.nome.trim().length === 0) {
+        throw new Error(`Nome inválido para o setor "${setor.id}"`);
+      }
+      if (typeof setor.disponivel !== "boolean") {
+        throw new Error(`Campo "disponivel" obrigatório e booleano no setor "${setor.id}"`);
+      }
+      if (setor.disponivel) {
+        algumSetorDisponivel = true;
+      }
+    }
+    if (!algumSetorDisponivel) {
+      throw new Error("Deve haver ao menos um setor disponível na configuração");
+    }
+  }
+
   const idsVistos = new Set();
 
   for (const grupo of config.grupos) {
@@ -253,6 +285,19 @@ export function validarGruposConfig(config) {
 
     if (typeof grupo.nome !== "string" || grupo.nome.trim().length === 0) {
       throw new Error(`Nome inválido para o grupo "${grupo.id}"`);
+    }
+    if (grupo.setores !== undefined) {
+      if (!Array.isArray(grupo.setores) || grupo.setores.length === 0) {
+        throw new Error(`Campo "setores" inválido no grupo "${grupo.id}"`);
+      }
+      for (const sId of grupo.setores) {
+        if (typeof sId !== "string" || !REGEX_ID_GRUPO.test(sId)) {
+          throw new Error(`Setor inválido "${String(sId)}" no grupo "${grupo.id}"`);
+        }
+        if (setoresValidos.size > 0 && !setoresValidos.has(sId)) {
+          throw new Error(`Setor desconhecido "${sId}" no grupo "${grupo.id}"`);
+        }
+      }
     }
     if (!Array.isArray(grupo.escalas) || grupo.escalas.length === 0) {
       throw new Error(`Grupo "${grupo.id}" deve conter ao menos uma versão de escala`);
@@ -351,6 +396,19 @@ export function validarGruposConfig(config) {
         (typeof item.categoria !== "string" || item.categoria.trim().length === 0)
       ) {
         throw new Error(`Categoria inválida em gruposEmBreve para "${item.id}"`);
+      }
+      if (item.setores !== undefined) {
+        if (!Array.isArray(item.setores) || item.setores.length === 0) {
+          throw new Error(`Campo "setores" inválido em gruposEmBreve para "${item.id}"`);
+        }
+        for (const sId of item.setores) {
+          if (typeof sId !== "string" || !REGEX_ID_GRUPO.test(sId)) {
+            throw new Error(`Setor inválido "${String(sId)}" em gruposEmBreve para "${item.id}"`);
+          }
+          if (setoresValidos.size > 0 && !setoresValidos.has(sId)) {
+            throw new Error(`Setor desconhecido "${sId}" em gruposEmBreve para "${item.id}"`);
+          }
+        }
       }
     }
   }

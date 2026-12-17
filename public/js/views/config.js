@@ -21,6 +21,14 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.3.0",
+    itens: [
+      "Seleção de setor em 2 etapas no primeiro acesso (Prevenção de Perdas disponível e outros setores em breve), também editável em Configurações.",
+      "Novos tipos em Exceções: Folga de banco de horas e Folga de feriado (Trocar folga e horários mantidos em standby fora da interface).",
+      "Legenda do Calendário simplificada só com as cores das caixas, destaque amarelo no aviso inicial e indicador em Configurações quando o app já está instalado.",
+    ],
+  },
+  {
     versao: "1.2.0",
     itens: [
       "Deslize horizontal interativo (estilo app nativo) nas abas e no Calendário, acompanhando o toque.",
@@ -233,23 +241,87 @@ function criarBlocoHorario(prefixo, titulo, descricao, valorAtual, atalhos = [])
 }
 
 /**
+ * Monta um seletor visual de setores (disponíveis e em breve).
+ */
+export function criarSeletorSetores({
+  gruposConfig,
+  setorAtivoId = null,
+  onSelecionarSetor,
+  onClicarEmBreve,
+}) {
+  const setores = Array.isArray(gruposConfig?.setores) ? gruposConfig.setores : [];
+  const grade = criarEl(
+    "div",
+    { className: "seletor-turno-grade", attrs: { role: "group", "aria-label": "Setores disponíveis" } },
+    setores.map((setor) => {
+      const selecionado = setor.disponivel && setor.id === setorAtivoId;
+      const classes = ["grupo-opcao"];
+      if (selecionado) classes.push("selecionado");
+      if (!setor.disponivel) classes.push("em-breve");
+
+      const subTexto = selecionado
+        ? "Selecionado"
+        : setor.disponivel
+          ? "Disponível"
+          : "Em breve";
+
+      const btn = criarEl(
+        "button",
+        {
+          className: classes.join(" "),
+          attrs: {
+            type: "button",
+            "aria-pressed": selecionado ? "true" : "false",
+            "aria-label": setor.disponivel
+              ? `Setor ${setor.nome} — ${subTexto}`
+              : `${setor.nome} — será cadastrado em breve`,
+          },
+        },
+        [
+          criarEl("span", { className: "grupo-opcao-nome", text: setor.nome }),
+          criarEl("span", { className: "grupo-opcao-status", text: subTexto }),
+        ],
+      );
+
+      btn.addEventListener("click", () => {
+        if (setor.disponivel) {
+          if (typeof onSelecionarSetor === "function") {
+            onSelecionarSetor(setor.id);
+          }
+        } else if (typeof onClicarEmBreve === "function") {
+          onClicarEmBreve(setor);
+        }
+      });
+
+      return btn;
+    }),
+  );
+
+  return grade;
+}
+
+/**
  * Monta um seletor visual de grupos organizado por categoria (Masculino / Feminino),
- * listando grupos disponíveis e grupos que serão cadastrados em breve.
+ * filtrando pelo setor ativo quando informado.
  */
 export function criarSeletorGrupos({
   gruposConfig,
+  setorAtivoId = null,
   grupoAtivoId = null,
   onSelecionarGrupo,
   onClicarEmBreve,
 }) {
+  const pertenceAoSetor = (g) =>
+    !setorAtivoId || !Array.isArray(g.setores) || g.setores.includes(setorAtivoId);
+
   const todos = [
-    ...gruposConfig.grupos.map((g) => ({
+    ...gruposConfig.grupos.filter(pertenceAoSetor).map((g) => ({
       id: g.id,
       nome: g.nome,
       categoria: g.categoria || "Grupos",
       disponivel: true,
     })),
-    ...(gruposConfig.gruposEmBreve || []).map((g) => ({
+    ...(gruposConfig.gruposEmBreve || []).filter(pertenceAoSetor).map((g) => ({
       id: g.id,
       nome: g.nome,
       categoria: g.categoria || "Outros",
@@ -339,6 +411,7 @@ export function criarSeletorGrupos({
 export function renderConfig(container, contexto) {
   const {
     gruposConfig,
+    setor = null,
     grupo,
     dadosLocais,
     dadosBloqueados,
@@ -346,6 +419,7 @@ export function renderConfig(container, contexto) {
     versaoApp,
     estadoConfig,
     onAtualizarEstadoConfig,
+    onTrocarSetor,
     onTrocarGrupo,
     temaAtual = "escuro",
     onAlterarTema,
@@ -379,8 +453,17 @@ export function renderConfig(container, contexto) {
     );
   }
 
-  // 1. Grupo selecionado (resumo compacto + seletor recolhível)
+  // 1. Setor e grupo selecionados (resumo compacto + seletor recolhível)
   const resumoGrupo = criarEl("div", { className: "resumo-horarios" }, [
+    criarEl("div", { className: "resumo-horario-linha" }, [
+      criarEl("div", {}, [
+        criarEl("span", { className: "resumo-horario-rotulo", text: "Setor atual" }),
+        criarEl("span", {
+          className: "resumo-horario-valor",
+          text: setor ? setor.nome : "Prevenção de Perdas",
+        }),
+      ]),
+    ]),
     criarEl("div", { className: "resumo-horario-linha" }, [
       criarEl("div", {}, [
         criarEl("span", { className: "resumo-horario-rotulo", text: "Grupo atual" }),
@@ -396,13 +479,32 @@ export function renderConfig(container, contexto) {
   ]);
 
   const acordeaoGrupo = criarEl("details", { className: "acordeao-legal" }, [
-    criarEl("summary", { className: "acordeao-titulo", text: "Alterar grupo" }),
+    criarEl("summary", { className: "acordeao-titulo", text: "Alterar setor ou grupo" }),
     criarEl("p", {
       className: "campo-ajuda",
-      text: "Ao trocar entre grupos disponíveis, os registros dos outros grupos continuam preservados.",
+      text: "Ao trocar entre setores ou grupos disponíveis, os registros dos outros grupos continuam preservados.",
     }),
+    criarEl("h3", { className: "seletor-grupos-cat-titulo bloco-turno-inicial", text: "Setor" }),
+    criarSeletorSetores({
+      gruposConfig,
+      setorAtivoId: setor ? setor.id : null,
+      onSelecionarSetor: (novoSetorId) => {
+        if (setor && novoSetorId === setor.id) return;
+        if (typeof onTrocarSetor === "function") {
+          onTrocarSetor(novoSetorId);
+        }
+      },
+      onClicarEmBreve: () => {
+        onAtualizarEstadoConfig({
+          mensagem: "Novos setores serão cadastrados em breve. Por enquanto, apenas Prevenção de Perdas está disponível.",
+          tipoMensagem: "aviso",
+        });
+      },
+    }),
+    criarEl("h3", { className: "seletor-grupos-cat-titulo bloco-turno-inicial", text: "Grupo" }),
     criarSeletorGrupos({
       gruposConfig,
+      setorAtivoId: setor ? setor.id : null,
       grupoAtivoId: grupo ? grupo.id : null,
       onSelecionarGrupo: (novoId) => {
         if (grupo && novoId === grupo.id) return;
@@ -422,7 +524,7 @@ export function renderConfig(container, contexto) {
   ]);
 
   const cardGrupo = criarEl("section", { className: "card" }, [
-    criarEl("h2", { className: "titulo-secao", text: "Grupo da escala" }),
+    criarEl("h2", { className: "titulo-secao", text: "Setor e grupo" }),
     resumoGrupo,
     acordeaoGrupo,
   ]);

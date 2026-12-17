@@ -2034,6 +2034,21 @@ textarea {
   margin-top: 14px;
 }
 
+.etapa-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.etapa-indicador {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--verde-texto);
+}
+
 /* Alternador de 3 opções (Tema: Escuro / Claro / Automático) */
 .alternador-tres {
   display: grid;

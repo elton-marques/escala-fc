@@ -24,11 +24,12 @@ import { renderExcecoes } from "./views/excecoes.js";
 import {
   HORARIOS_ATIVOS,
   criarSeletorGrupos,
+  criarSeletorSetores,
   obterHorariosDoTurno,
   renderConfig,
 } from "./views/config.js";
 
-const VERSAO_APP = "1.2.0";
+const VERSAO_APP = "1.3.0";
 const CHAVE_TEMA = "escala-fc:tema";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
@@ -39,8 +40,10 @@ const estado = {
   dataHojeISO: obterDataLocalHoje(),
   gruposConfig: null,
   feriados: {},
+  setorAtivo: null,
   grupoAtivo: null,
   precisaEscolherGrupo: false,
+  etapaEscolhaInicial: "setor",
   turnoInicial: "abertura",
   avisoEscolhaGrupo: null,
   dadosLocais: criarDadosVazios("d4"),
@@ -259,11 +262,26 @@ function atualizarNavegacao() {
   }
 }
 
+function resolverSetorAtivo(gruposConfig, setorIdSalvo) {
+  const setores = Array.isArray(gruposConfig?.setores) ? gruposConfig.setores : [];
+  if (setores.length === 0) return null;
+  if (setorIdSalvo) {
+    const encontrado = setores.find((s) => s.id === setorIdSalvo && s.disponivel);
+    if (encontrado) return encontrado;
+  }
+  return setores.find((s) => s.disponivel) || setores[0];
+}
+
 function atualizarCabecalhoGrupo() {
   if (estado.grupoAtivo) {
-    elSubtituloGrupo.textContent = `Grupo ${estado.grupoAtivo.nome} · Prevenção de Perdas`;
+    const nomeSetor = estado.setorAtivo ? estado.setorAtivo.nome : "Prevenção de Perdas";
+    elSubtituloGrupo.textContent = `Grupo ${estado.grupoAtivo.nome} · ${nomeSetor}`;
+  } else if (estado.etapaEscolhaInicial === "setor") {
+    elSubtituloGrupo.textContent = "Selecione seu setor";
   } else {
-    elSubtituloGrupo.textContent = "Selecione seu grupo";
+    elSubtituloGrupo.textContent = estado.setorAtivo
+      ? `${estado.setorAtivo.nome} · Selecione seu grupo`
+      : "Selecione seu grupo";
   }
 }
 
@@ -339,12 +357,92 @@ function renderizarSeletorGrupoObrigatorio() {
   elTrilhoAbas = null;
   paineisAbas = null;
   elConteudo.replaceChildren();
+  atualizarCabecalhoGrupo();
+
   const wrapper = document.createElement("div");
   wrapper.className = "conteudo-simples";
   const interno = document.createElement("div");
   interno.className = "conteudo-simples-interno";
   const card = document.createElement("section");
   card.className = "card";
+
+  if (estado.etapaEscolhaInicial === "setor") {
+    const indicador = document.createElement("div");
+    indicador.className = "etapa-cabecalho";
+    const spanEtapa = document.createElement("span");
+    spanEtapa.className = "etapa-indicador";
+    spanEtapa.textContent = "Etapa 1 de 2";
+    indicador.append(spanEtapa);
+
+    const titulo = document.createElement("h2");
+    titulo.className = "titulo-secao";
+    titulo.textContent = "Escolha seu setor";
+
+    const desc = document.createElement("p");
+    desc.className = "texto-suave";
+    desc.textContent =
+      "Selecione o seu setor para visualizar os grupos de escala disponíveis. Você poderá alterar depois em Configurações.";
+
+    card.append(indicador, titulo, desc);
+
+    if (estado.avisoEscolhaGrupo) {
+      const aviso = document.createElement("div");
+      aviso.className = "feedback-inline aviso";
+      aviso.setAttribute("role", "status");
+      aviso.setAttribute("aria-live", "polite");
+      aviso.textContent = estado.avisoEscolhaGrupo;
+      card.append(aviso);
+    }
+
+    const seletorSetores = criarSeletorSetores({
+      gruposConfig: estado.gruposConfig,
+      setorAtivoId: estado.setorAtivo ? estado.setorAtivo.id : null,
+      onSelecionarSetor: (novoSetorId) => {
+        const encontrado = (estado.gruposConfig.setores || []).find(
+          (s) => s.id === novoSetorId && s.disponivel,
+        );
+        if (!encontrado) return;
+        estado.setorAtivo = encontrado;
+        estado.etapaEscolhaInicial = "grupo";
+        estado.avisoEscolhaGrupo = null;
+        renderizarSeletorGrupoObrigatorio();
+      },
+      onClicarEmBreve: () => {
+        estado.avisoEscolhaGrupo =
+          "Novos setores serão cadastrados em breve. Por enquanto, apenas Prevenção de Perdas está disponível.";
+        renderizarSeletorGrupoObrigatorio();
+      },
+    });
+
+    card.append(seletorSetores);
+    interno.append(card);
+    wrapper.append(interno, criarRodapeApp());
+    elConteudo.append(wrapper);
+    return;
+  }
+
+  // Etapa 2: Escolha do grupo dentro do setor selecionado
+  const setorAtual = estado.setorAtivo || resolverSetorAtivo(estado.gruposConfig, null);
+  estado.setorAtivo = setorAtual;
+
+  const cabecalhoEtapa = document.createElement("div");
+  cabecalhoEtapa.className = "etapa-cabecalho";
+
+  const btnVoltarSetor = document.createElement("button");
+  btnVoltarSetor.type = "button";
+  btnVoltarSetor.className = "btn btn-secundario btn-compacto";
+  btnVoltarSetor.textContent = "← Trocar setor";
+  btnVoltarSetor.addEventListener("click", () => {
+    estado.etapaEscolhaInicial = "setor";
+    estado.avisoEscolhaGrupo = null;
+    renderizarSeletorGrupoObrigatorio();
+  });
+
+  const spanEtapa = document.createElement("span");
+  spanEtapa.className = "etapa-indicador";
+  spanEtapa.textContent = setorAtual ? `Etapa 2 de 2 · ${setorAtual.nome}` : "Etapa 2 de 2";
+
+  cabecalhoEtapa.append(btnVoltarSetor, spanEtapa);
 
   const titulo = document.createElement("h2");
   titulo.className = "titulo-secao";
@@ -403,9 +501,9 @@ function renderizarSeletorGrupoObrigatorio() {
     tituloGrupo.className = "seletor-grupos-cat-titulo bloco-turno-inicial";
     tituloGrupo.textContent = "2. Seu grupo";
 
-    card.append(titulo, desc, blocoTurno, tituloGrupo);
+    card.append(cabecalhoEtapa, titulo, desc, blocoTurno, tituloGrupo);
   } else {
-    card.append(titulo, desc);
+    card.append(cabecalhoEtapa, titulo, desc);
   }
 
   if (estado.avisoEscolhaGrupo) {
@@ -419,6 +517,7 @@ function renderizarSeletorGrupoObrigatorio() {
 
   const seletor = criarSeletorGrupos({
     gruposConfig: estado.gruposConfig,
+    setorAtivoId: setorAtual ? setorAtual.id : null,
     grupoAtivoId: null,
     onSelecionarGrupo: (novoGrupoId) => {
       estado.avisoEscolhaGrupo = null;
@@ -440,15 +539,46 @@ function renderizarSeletorGrupoObrigatorio() {
   elConteudo.append(wrapper);
 }
 
+function trocarSetor(novoSetorId) {
+  const encontrado = (estado.gruposConfig.setores || []).find(
+    (s) => s.id === novoSetorId && s.disponivel,
+  );
+  if (!encontrado) return;
+
+  estado.setorAtivo = encontrado;
+  const gruposDoSetor = estado.gruposConfig.grupos.filter(
+    (g) => !Array.isArray(g.setores) || g.setores.includes(encontrado.id),
+  );
+
+  let grupoSelecionado = estado.grupoAtivo;
+  if (!grupoSelecionado || !gruposDoSetor.some((g) => g.id === grupoSelecionado.id)) {
+    grupoSelecionado = gruposDoSetor[0] || estado.grupoAtivo;
+  }
+
+  if (grupoSelecionado) {
+    trocarGrupo(grupoSelecionado.id);
+  } else {
+    atualizarCabecalhoGrupo();
+    renderizarAbaAtiva();
+  }
+}
+
 function trocarGrupo(novoGrupoId, horariosIniciais = null) {
   const encontrado = estado.gruposConfig.grupos.find((g) => g.id === novoGrupoId);
   if (!encontrado) return;
 
+  if (!estado.setorAtivo) {
+    estado.setorAtivo = resolverSetorAtivo(estado.gruposConfig, estado.dadosLocais.setorId);
+  }
   estado.grupoAtivo = encontrado;
   estado.precisaEscolherGrupo = false;
   atualizarCabecalhoGrupo();
 
-  let proximoDados = { ...estado.dadosLocais, grupoId: novoGrupoId };
+  let proximoDados = {
+    ...estado.dadosLocais,
+    setorId: estado.setorAtivo ? estado.setorAtivo.id : undefined,
+    grupoId: novoGrupoId,
+  };
   if (horariosIniciais) {
     proximoDados = {
       ...proximoDados,
@@ -647,6 +777,7 @@ function renderizarAbaAtiva(apenasAba = null) {
   if (deveRenderizar("config")) {
     renderConfig(paineisAbas.config.interno, {
       gruposConfig: estado.gruposConfig,
+      setor: estado.setorAtivo,
       grupo: estado.grupoAtivo,
       dadosLocais: estado.dadosLocais,
       dadosBloqueados: estado.dadosBloqueados,
@@ -657,6 +788,7 @@ function renderizarAbaAtiva(apenasAba = null) {
         estado.telaConfig = { ...estado.telaConfig, ...parcial };
         renderizarAbaAtiva("config");
       },
+      onTrocarSetor: trocarSetor,
       onTrocarGrupo: trocarGrupo,
       temaAtual: estado.temaPreferencia,
       onAlterarTema: (novoTema) => {
@@ -723,6 +855,7 @@ function renderizarAbaAtiva(apenasAba = null) {
           limparAlerta();
 
           const resGrupo = resolverGrupoSelecionado(estado.gruposConfig, estado.dadosLocais.grupoId);
+          estado.setorAtivo = resolverSetorAtivo(estado.gruposConfig, estado.dadosLocais.setorId);
           estado.grupoAtivo = resGrupo.grupo;
           estado.precisaEscolherGrupo = resGrupo.precisaEscolher;
           atualizarCabecalhoGrupo();
@@ -750,6 +883,7 @@ function renderizarAbaAtiva(apenasAba = null) {
           estado.dadosBloqueados = false;
           limparAlerta();
 
+          estado.setorAtivo = resolverSetorAtivo(estado.gruposConfig, null);
           estado.grupoAtivo = estado.gruposConfig.grupos[0];
           estado.precisaEscolherGrupo = false;
           atualizarCabecalhoGrupo();
@@ -872,10 +1006,13 @@ async function carregarDadosIniciais() {
 
   const resGrupo = resolverGrupoSelecionado(gruposJson, estado.dadosLocais.grupoId);
   if (!temEscolhaSalva && !leitura.bloqueado) {
-    // Primeiro acesso: solicita que o usuário escolha seu grupo
+    // Primeiro acesso: solicita que o usuário escolha setor e grupo em 2 etapas
+    estado.setorAtivo = null;
     estado.grupoAtivo = null;
+    estado.etapaEscolhaInicial = "setor";
     estado.precisaEscolherGrupo = true;
   } else {
+    estado.setorAtivo = resolverSetorAtivo(gruposJson, estado.dadosLocais.setorId);
     estado.grupoAtivo = resGrupo.grupo;
     estado.precisaEscolherGrupo = resGrupo.precisaEscolher;
     if (resGrupo.aviso && !leitura.erro) {

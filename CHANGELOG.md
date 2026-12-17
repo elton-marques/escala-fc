@@ -4,12 +4,14 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- Legenda do Calendário simplificada apenas com as cores/bordas das caixas (sem números dentro) e número em amarelo preservado nos domingos de folga.
-- Corrigida atualização do botão **Instalar app** em Configurações quando o evento `beforeinstallprompt` chega enquanto o usuário está em outra aba.
-- Exibido aviso claro em **Configurações → Instalar aplicativo** quando o app já está instalado no aparelho.
-- Destaque em amarelo no banner inicial de aviso não oficial para diferenciá-lo visualmente do banner verde de instalação.
-- Exceções atualizadas com os tipos **Folga de banco de horas** e **Folga de feriado**; opção **Trocar folga** mantida em standby fora da interface.
-- Seção de horários e escolha de turno mantidas em standby fora da interface (foco nos dias de trabalho e folga por grupo).
+- *(nenhuma alteração pendente)*
+
+## [1.3.0] - 2026-12-17
+
+- Seleção de setor em 2 etapas no primeiro acesso (Prevenção de Perdas disponível e outros setores em breve), também editável em Configurações.
+- Novos tipos em Exceções: **Folga de banco de horas** e **Folga de feriado**; opção **Trocar folga** e seção de horários/turno mantidas em standby fora da interface.
+- Legenda do Calendário simplificada apenas com as cores/bordas das caixas e número em amarelo preservado nos domingos de folga.
+- Aviso em **Configurações → Instalar aplicativo** quando o app já está instalado, correção do botão instalar ao receber `beforeinstallprompt` em qualquer aba e destaque amarelo no banner inicial de aviso não oficial.
 
 ## [1.2.0] - 2026-12-16
 

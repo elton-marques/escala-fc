@@ -55,6 +55,13 @@ export function validarDadosArmazenados(dados, gruposValidosIds = null) {
   if (typeof dados.grupoId !== "string" || !REGEX_ID_GRUPO.test(dados.grupoId)) {
     throw new Error(`Grupo selecionado inválido: "${String(dados.grupoId)}".`);
   }
+  if (
+    dados.setorId !== undefined &&
+    dados.setorId !== null &&
+    (typeof dados.setorId !== "string" || !REGEX_ID_GRUPO.test(dados.setorId))
+  ) {
+    throw new Error(`Setor selecionado inválido: "${String(dados.setorId)}".`);
+  }
   if (Array.isArray(gruposValidosIds) && !gruposValidosIds.includes(dados.grupoId)) {
     throw new Error(`Grupo "${dados.grupoId}" não existe na configuração atual.`);
   }

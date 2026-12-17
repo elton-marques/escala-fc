@@ -1,10 +1,23 @@
 {
   "versaoSchema": 1,
+  "setores": [
+    {
+      "id": "prevencao-de-perdas",
+      "nome": "Prevenção de Perdas",
+      "disponivel": true
+    },
+    {
+      "id": "outros-setores",
+      "nome": "Outros setores",
+      "disponivel": false
+    }
+  ],
   "grupos": [
     {
       "id": "d4",
       "nome": "D4",
       "categoria": "Masculino",
+      "setores": ["prevencao-de-perdas"],
       "escalas": [
         {
           "vigenteDesde": "2026-12-14",
@@ -23,11 +36,11 @@
     }
   ],
   "gruposEmBreve": [
-    { "id": "d1", "nome": "D1", "categoria": "Masculino" },
-    { "id": "d2", "nome": "D2", "categoria": "Masculino" },
-    { "id": "d3", "nome": "D3", "categoria": "Masculino" },
-    { "id": "hp1", "nome": "HP1", "categoria": "Feminino" },
-    { "id": "hp2", "nome": "HP2", "categoria": "Feminino" },
-    { "id": "i1", "nome": "I1", "categoria": "Feminino" }
+    { "id": "d1", "nome": "D1", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
+    { "id": "d2", "nome": "D2", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
+    { "id": "d3", "nome": "D3", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
+    { "id": "hp1", "nome": "HP1", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] },
+    { "id": "hp2", "nome": "HP2", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] },
+    { "id": "i1", "nome": "I1", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] }
   ]
 }
