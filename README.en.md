@@ -17,7 +17,7 @@ A free, offline-first, zero-dependency Progressive Web App (PWA) for Loss Preven
 
 | Home (dark theme) | Calendar (dark theme) | Settings (light theme) |
 | :---: | :---: | :---: |
-| <img src="./docs/screenshots/inicio-dark.png" alt="Home screen in dark theme" width="240" /> | <img src="./docs/screenshots/calendario-dark.png" alt="Monthly calendar in dark theme" width="240" /> | <img src="./docs/screenshots/config-light.png" alt="Settings screen in light theme" width="240" /> |
+| <img src="./docs/screenshots/inicio-dark.png?raw=true&v=1.2.0" alt="Home screen in dark theme" width="240" /> | <img src="./docs/screenshots/calendario-dark.png?raw=true&v=1.2.0" alt="Monthly calendar in dark theme" width="240" /> | <img src="./docs/screenshots/config-light.png?raw=true&v=1.2.0" alt="Settings screen in light theme" width="240" /> |
 
 ## Features (v1.2.0)
 

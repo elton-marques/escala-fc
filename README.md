@@ -17,7 +17,7 @@ PWA gratuita, offline-first e sem dependências externas para consulta de dias d
 
 | Início (tema escuro) | Calendário (tema escuro) | Configurações (tema claro) |
 | :---: | :---: | :---: |
-| <img src="./docs/screenshots/inicio-dark.png" alt="Tela Início no tema escuro" width="240" /> | <img src="./docs/screenshots/calendario-dark.png" alt="Calendário mensal no tema escuro" width="240" /> | <img src="./docs/screenshots/config-light.png" alt="Configurações no tema claro" width="240" /> |
+| <img src="./docs/screenshots/inicio-dark.png?raw=true&v=1.2.0" alt="Tela Início no tema escuro" width="240" /> | <img src="./docs/screenshots/calendario-dark.png?raw=true&v=1.2.0" alt="Calendário mensal no tema escuro" width="240" /> | <img src="./docs/screenshots/config-light.png?raw=true&v=1.2.0" alt="Configurações no tema claro" width="240" /> |
 
 ## Recursos da versão atual (v1.2.0)
 
