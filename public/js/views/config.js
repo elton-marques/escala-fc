@@ -352,6 +352,8 @@ export function renderConfig(container, contexto) {
     onImportarBackup,
     onApagarDados,
     podeInstalarPWA = false,
+    appInstalado = false,
+    emModoStandalone = false,
     onInstalarPWA = null,
   } = contexto;
 
@@ -832,7 +834,14 @@ export function renderConfig(container, contexto) {
   const filhosInstalar = [
     criarEl("h2", { className: "titulo-secao", text: "Instalar aplicativo" }),
   ];
-  if (podeInstalarPWA && typeof onInstalarPWA === "function") {
+  if (emModoStandalone) {
+    filhosInstalar.push(
+      criarEl("p", {
+        className: "texto-suave",
+        text: "O Escala FC já está instalado neste aparelho e pronto para uso offline.",
+      }),
+    );
+  } else if (podeInstalarPWA && typeof onInstalarPWA === "function") {
     const btnInstalar = criarEl("button", {
       className: "btn btn-primario",
       text: "Instalar app",
@@ -845,6 +854,17 @@ export function renderConfig(container, contexto) {
         text: "Instale na tela inicial do celular para acesso rápido.",
       }),
       criarEl("div", { className: "acoes-linha" }, [btnInstalar]),
+    );
+  } else if (appInstalado) {
+    filhosInstalar.push(
+      criarEl("p", {
+        className: "texto-suave",
+        text: "O Escala FC já está instalado neste aparelho. Você pode abri-lo direto pela tela inicial.",
+      }),
+      criarEl("p", {
+        className: "texto-suave",
+        text: "Caso tenha desinstalado, use o menu do navegador para instalar novamente.",
+      }),
     );
   } else {
     filhosInstalar.push(

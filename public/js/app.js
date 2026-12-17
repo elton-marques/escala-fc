@@ -25,6 +25,7 @@ import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/
 
 const VERSAO_APP = "1.2.0";
 const CHAVE_TEMA = "escala-fc:tema";
+const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
 const estado = {
@@ -761,6 +762,8 @@ function renderizarAbaAtiva(apenasAba = null) {
         renderizarAbaAtiva();
       },
       podeInstalarPWA: Boolean(estado.eventoInstalacaoPWA),
+      appInstalado: estaEmModoStandalone() || lerAppJaInstalado(),
+      emModoStandalone: estaEmModoStandalone(),
       onInstalarPWA: acionarInstalacaoPWA,
     });
   }
@@ -882,6 +885,26 @@ function estaEmModoStandalone() {
   );
 }
 
+function lerAppJaInstalado() {
+  try {
+    return window.localStorage.getItem(CHAVE_APP_INSTALADO) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function salvarAppJaInstalado(instalado) {
+  try {
+    if (instalado) {
+      window.localStorage.setItem(CHAVE_APP_INSTALADO, "1");
+    } else {
+      window.localStorage.removeItem(CHAVE_APP_INSTALADO);
+    }
+  } catch {
+    // Ignora indisponibilidade de localStorage
+  }
+}
+
 function ehDispositivoIOS() {
   const ua = navigator.userAgent || "";
   return /iPhone|iPad|iPod/i.test(ua) || (ua.includes("Mac") && "ontouchend" in document);
@@ -890,7 +913,11 @@ function ehDispositivoIOS() {
 function renderizarBannerInstalacao() {
   if (!elBannerInstalacao) return;
 
-  if (!estado.mostrarConviteInstalacao || estaEmModoStandalone()) {
+  if (
+    !estado.mostrarConviteInstalacao ||
+    estaEmModoStandalone() ||
+    (lerAppJaInstalado() && !estado.eventoInstalacaoPWA)
+  ) {
     elBannerInstalacao.replaceChildren();
     elBannerInstalacao.hidden = true;
     return;
@@ -967,8 +994,13 @@ async function acionarInstalacaoPWA() {
 }
 
 function configurarInstalacaoPWA() {
+  if (estaEmModoStandalone()) {
+    salvarAppJaInstalado(true);
+  }
+
   window.addEventListener("beforeinstallprompt", (evento) => {
     evento.preventDefault();
+    salvarAppJaInstalado(false);
     estado.eventoInstalacaoPWA = evento;
     renderizarBannerInstalacao();
     if (!estado.precisaEscolherGrupo && estado.grupoAtivo) {
@@ -977,6 +1009,7 @@ function configurarInstalacaoPWA() {
   });
 
   window.addEventListener("appinstalled", () => {
+    salvarAppJaInstalado(true);
     estado.eventoInstalacaoPWA = null;
     estado.mostrarConviteInstalacao = false;
     renderizarBannerInstalacao();
