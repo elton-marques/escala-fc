@@ -388,7 +388,11 @@ test("personalização de horários (padrão e domingos/feriados) aplica correta
 });
 
 test("resolverGrupoSelecionado preserva registros quando grupo salvo não existe mais", () => {
-  const res1 = resolverGrupoSelecionado(gruposConfig, "d1");
+  const umGrupo = {
+    versaoSchema: 1,
+    grupos: [grupoD4],
+  };
+  const res1 = resolverGrupoSelecionado(umGrupo, "grupo-inexistente");
   assert.equal(res1.grupo?.id, "d4");
   assert.equal(res1.precisaEscolher, false);
   assert.ok(res1.aviso);
@@ -397,7 +401,7 @@ test("resolverGrupoSelecionado preserva registros quando grupo salvo não existe
     versaoSchema: 1,
     grupos: [grupoD4, { ...grupoD4, id: "d2", nome: "D2" }],
   };
-  const res2 = resolverGrupoSelecionado(doisGrupos, "d1");
+  const res2 = resolverGrupoSelecionado(doisGrupos, "grupo-inexistente");
   assert.equal(res2.grupo, null);
   assert.equal(res2.precisaEscolher, true);
   assert.ok(res2.aviso);

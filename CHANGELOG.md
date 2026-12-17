@@ -4,6 +4,11 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- *(nenhuma alteração pendente)*
+
+## [1.4.0] - 2026-12-17
+
+- Adicionadas as escalas dos grupos **D1** (Masculino) e **HP1** (Feminino) em Prevenção de Perdas, vigentes a partir de 14/12/2026.
 - Exibida a data de lançamento ao lado de cada versão em **Configurações → Novidades da versão**.
 
 ## [1.3.0] - 2026-12-17

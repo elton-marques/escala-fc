@@ -37,10 +37,13 @@ test("arquivos reais grupos.json e feriados.json passam na validação", () => {
   assert.equal(validarGruposConfig(gruposConfig), true);
   assert.equal(validarFeriadosConfig(feriadosConfig), true);
   assert.ok(grupoD4, "Grupo D4 deve existir em grupos.json");
-  assert.equal(gruposConfig.grupos.length, 1, "v1 deve conter apenas D4 ativo");
+  assert.deepEqual(
+    gruposConfig.grupos.map((g) => g.nome),
+    ["D4", "D1", "HP1"],
+  );
   assert.deepEqual(
     gruposConfig.gruposEmBreve.map((g) => g.nome),
-    ["D1", "D2", "D3", "HP1", "HP2", "I1"],
+    ["D2", "D3", "HP2", "I1"],
   );
   assert.equal(Object.keys(feriadosConfig).length, 18, "1 feriado de 2026 + 17 de 2027");
 });
@@ -503,4 +506,45 @@ test("funções auxiliares de ciclo e dia da semana", () => {
   assert.ok(selecionarEscalaVigente("2026-12-14", grupoD4));
   const calc = calcularEscala("2026-12-16", grupoD4.escalas[0]);
   assert.deepEqual(calc, { folga: true, semana: 1, diaSemana: 3 });
+});
+
+test("ciclos completos dos grupos D1 e HP1 atendem às folgas definidas a partir de 14/12/2026", () => {
+  const grupoD1 = gruposConfig.grupos.find((g) => g.id === "d1");
+  const grupoHP1 = gruposConfig.grupos.find((g) => g.id === "hp1");
+  assert.ok(grupoD1, "Grupo D1 deve estar cadastrado");
+  assert.ok(grupoHP1, "Grupo HP1 deve estar cadastrado");
+
+  // D1: Sem1 Seg/Ter (14,15/12), Sem2 Ter/Qua (22,23/12), Sem3 Qua/Dom (30/12, 03/01), Sem4 Seg/Dom (04/01, 10/01)
+  const folgasD1 = [
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-30",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-10",
+  ];
+  for (const data of folgasD1) {
+    assert.equal(resolverDia(data, grupoD1, {}).situacao, "folga", `D1 deveria folgar em ${data}`);
+  }
+  assert.equal(resolverDia("2026-12-20", grupoD1, {}).domingoTrabalhado, true);
+  assert.equal(resolverDia("2026-12-27", grupoD1, {}).domingoTrabalhado, true);
+
+  // HP1: Sem1 Seg/Sáb (14,19/12), Sem2 Qui/Dom (24,27/12), Sem3 Seg/Sáb (28/12, 02/01), Sem4 Qui/Dom (07/01, 10/01)
+  const folgasHP1 = [
+    "2026-12-14",
+    "2026-12-19",
+    "2026-12-24",
+    "2026-12-27",
+    "2026-12-28",
+    "2027-01-02",
+    "2027-01-07",
+    "2027-01-10",
+  ];
+  for (const data of folgasHP1) {
+    assert.equal(resolverDia(data, grupoHP1, {}).situacao, "folga", `HP1 deveria folgar em ${data}`);
+  }
+  assert.equal(resolverDia("2026-12-20", grupoHP1, {}).domingoTrabalhado, true);
+  assert.equal(resolverDia("2027-01-03", grupoHP1, {}).domingoTrabalhado, true);
 });

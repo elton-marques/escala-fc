@@ -29,7 +29,7 @@ import {
   renderConfig,
 } from "./views/config.js";
 
-const VERSAO_APP = "1.3.0";
+const VERSAO_APP = "1.4.0";
 const CHAVE_TEMA = "escala-fc:tema";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
@@ -528,7 +528,12 @@ function renderizarSeletorGrupoObrigatorio() {
       renderizarBannerInstalacao();
     },
     onClicarEmBreve: (item) => {
-      estado.avisoEscolhaGrupo = `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Por enquanto, apenas o grupo D4 está disponível.`;
+      const disponiveis = estado.gruposConfig.grupos
+        .filter((g) => !setorAtual || !Array.isArray(g.setores) || g.setores.includes(setorAtual.id))
+        .map((g) => g.nome)
+        .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+      const listaDisp = disponiveis.join(", ");
+      estado.avisoEscolhaGrupo = `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Disponíveis no momento: ${listaDisp}.`;
       renderizarSeletorGrupoObrigatorio();
     },
   });

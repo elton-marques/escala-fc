@@ -33,13 +33,53 @@
           "intervalo": ["11:30", "13:00"]
         }
       ]
+    },
+    {
+      "id": "d1",
+      "nome": "D1",
+      "categoria": "Masculino",
+      "setores": ["prevencao-de-perdas"],
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [1, 2],
+            [2, 3],
+            [3, 7],
+            [1, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "hp1",
+      "nome": "HP1",
+      "categoria": "Feminino",
+      "setores": ["prevencao-de-perdas"],
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [1, 6],
+            [4, 7],
+            [1, 6],
+            [4, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
     }
   ],
   "gruposEmBreve": [
-    { "id": "d1", "nome": "D1", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
     { "id": "d2", "nome": "D2", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
     { "id": "d3", "nome": "D3", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
-    { "id": "hp1", "nome": "HP1", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] },
     { "id": "hp2", "nome": "HP2", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] },
     { "id": "i1", "nome": "I1", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] }
   ]

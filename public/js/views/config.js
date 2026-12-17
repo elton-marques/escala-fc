@@ -21,6 +21,14 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.4.0",
+    data: "17/12/2026",
+    itens: [
+      "Adicionadas as escalas dos grupos D1 (Masculino) e HP1 (Feminino) em Prevenção de Perdas, vigentes a partir de 14/12/2026.",
+      "Exibida a data de lançamento ao lado de cada versão neste histórico.",
+    ],
+  },
+  {
     versao: "1.3.0",
     data: "17/12/2026",
     itens: [
@@ -521,8 +529,12 @@ export function renderConfig(container, contexto) {
         });
       },
       onClicarEmBreve: (item) => {
+        const disponiveis = gruposConfig.grupos
+          .filter((g) => !setor || !Array.isArray(g.setores) || g.setores.includes(setor.id))
+          .map((g) => g.nome)
+          .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
         onAtualizarEstadoConfig({
-          mensagem: `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Por enquanto, apenas o grupo D4 está disponível.`,
+          mensagem: `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Disponíveis no momento: ${disponiveis.join(", ")}.`,
           tipoMensagem: "aviso",
         });
       },
