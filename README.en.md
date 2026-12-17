@@ -13,6 +13,12 @@ A free, offline-first, zero-dependency Progressive Web App (PWA) for Loss Preven
 
 ---
 
+## Screenshots
+
+| Home (dark theme) | Calendar (dark theme) | Settings (light theme) |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/inicio-dark.png" alt="Home screen in dark theme" width="240" /> | <img src="./docs/screenshots/calendario-dark.png" alt="Monthly calendar in dark theme" width="240" /> | <img src="./docs/screenshots/config-light.png" alt="Settings screen in light theme" width="240" /> |
+
 ## Features (v1.1.0)
 
 - **Guided first-run setup:** on first visit, users choose their primary shift (**Opening** or **Closing**) and group (**Men: D1–D4** and **Women: HP1, HP2, I1** — with **D4** active and the others listed as *Coming soon*), followed by a PWA install prompt.

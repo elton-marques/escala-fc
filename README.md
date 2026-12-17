@@ -13,6 +13,12 @@ PWA gratuita, offline-first e sem dependências externas para consulta de dias d
 
 ---
 
+## Capturas de tela
+
+| Início (tema escuro) | Calendário (tema escuro) | Configurações (tema claro) |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/inicio-dark.png" alt="Tela Início no tema escuro" width="240" /> | <img src="./docs/screenshots/calendario-dark.png" alt="Calendário mensal no tema escuro" width="240" /> | <img src="./docs/screenshots/config-light.png" alt="Configurações no tema claro" width="240" /> |
+
 ## Recursos da versão atual (v1.1.0)
 
 - **Configuração inicial guiada:** no primeiro acesso, a pessoa escolhe seu turno principal (**Abertura** ou **Fechamento**) e seu grupo (**Masculino: D1–D4** e **Feminino: HP1, HP2, I1** — com **D4** ativo e os demais exibidos como *Em breve*), seguida do convite de instalação do PWA.
