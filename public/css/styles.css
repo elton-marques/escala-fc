@@ -271,6 +271,7 @@ textarea {
   width: 100%;
   max-width: 100%;
   height: 100%;
+  contain: layout inline-size paint;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -2092,6 +2093,7 @@ textarea {
   min-width: 0;
   width: 100%;
   max-width: 100%;
+  contain: layout inline-size;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;

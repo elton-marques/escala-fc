@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.13",
+    itens: [
+      "Isolada a largura dos carrosséis com CSS containment e minimum-scale=1 para corrigir o zoom-out no app instalado no celular.",
+    ],
+  },
+  {
     versao: "1.1.12",
     itens: [
       "Corrigida largura do viewport no celular para impedir zoom-out e manter a barra inferior fixa na tela.",
