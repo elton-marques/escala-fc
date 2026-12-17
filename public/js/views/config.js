@@ -19,6 +19,44 @@ function criarEl(tag, opcoes = {}, filhos = []) {
   return el;
 }
 
+const HISTORICO_VERSOES = Object.freeze([
+  {
+    versao: "1.1.2",
+    itens: ["Adicionado histórico de novidades da versão em Configurações."],
+  },
+  {
+    versao: "1.1.1",
+    itens: ["Animação suave ao deslizar (swipe) ou trocar de mês/ano no Calendário."],
+  },
+  {
+    versao: "1.1.0",
+    itens: [
+      "Tema claro, escuro ou automático em Configurações.",
+      "Navegação por deslize lateral (swipe) no Calendário.",
+    ],
+  },
+  {
+    versao: "1.0.8",
+    itens: [
+      "Escolha de turno principal (Abertura ou Fechamento) no primeiro acesso e em Configurações.",
+      "Atalho de horário de Abertura para domingos e feriados trabalhados (08:45–18:19).",
+    ],
+  },
+  {
+    versao: "1.0.4",
+    itens: [
+      "Novo ícone do aplicativo e convite de instalação após escolher o grupo.",
+      "Lista de grupos Masculino (D1–D4) e Feminino (HP1, HP2, I1).",
+    ],
+  },
+  {
+    versao: "1.0.0",
+    itens: [
+      "Lançamento inicial com escala D4, calendário mensal/anual, feriados, exceções, troca de folga, backup JSON e modo offline.",
+    ],
+  },
+]);
+
 export const TURNOS_PADRAO_SEMANA = Object.freeze([
   {
     id: "abertura",
@@ -869,6 +907,24 @@ export function renderConfig(container, contexto) {
     ]),
   ]);
 
+  const detalhesNovidades = criarEl("details", { className: "acordeao-legal" }, [
+    criarEl("summary", { className: "acordeao-titulo", text: "Novidades da versão" }),
+    criarEl(
+      "div",
+      { className: "lista-changelog" },
+      HISTORICO_VERSOES.map((entrada) =>
+        criarEl("div", { className: "changelog-item" }, [
+          criarEl("span", { className: "changelog-versao", text: `v${entrada.versao}` }),
+          criarEl(
+            "ul",
+            { className: "lista-legal" },
+            entrada.itens.map((txt) => criarEl("li", { text: txt })),
+          ),
+        ]),
+      ),
+    ),
+  ]);
+
   const linkAutor = criarEl("a", {
     className: "link-discreto",
     text: "Elton Marques",
@@ -901,6 +957,7 @@ export function renderConfig(container, contexto) {
     }),
     detalhesTermos,
     detalhesPrivacidade,
+    detalhesNovidades,
     criarEl("div", { className: "bloco-creditos" }, [
       pCredito,
       criarEl("p", {
