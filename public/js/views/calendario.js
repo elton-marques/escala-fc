@@ -505,7 +505,7 @@ export function renderCalendario(container, contexto) {
     },
   });
   btnMensal.addEventListener("click", () => {
-    onAtualizarEstado({ modo: "mensal" });
+    onAtualizarEstado({ modo: "mensal", direcaoAnimacao: null });
   });
 
   const btnAnual = criarEl("button", {
@@ -517,7 +517,7 @@ export function renderCalendario(container, contexto) {
     },
   });
   btnAnual.addEventListener("click", () => {
-    onAtualizarEstado({ modo: "anual" });
+    onAtualizarEstado({ modo: "anual", direcaoAnimacao: null });
   });
 
   const btnHoje = criarEl("button", {
@@ -526,7 +526,7 @@ export function renderCalendario(container, contexto) {
     attrs: { type: "button" },
   });
   btnHoje.addEventListener("click", () => {
-    onAtualizarEstado({ ano: anoHoje, mes: mesHoje });
+    onAtualizarEstado({ ano: anoHoje, mes: mesHoje, direcaoAnimacao: null });
   });
 
   const btnAnterior = criarEl("button", {
@@ -540,12 +540,12 @@ export function renderCalendario(container, contexto) {
   btnAnterior.addEventListener("click", () => {
     if (estadoCalendario.modo === "mensal") {
       if (estadoCalendario.mes === 1) {
-        onAtualizarEstado({ ano: estadoCalendario.ano - 1, mes: 12 });
+        onAtualizarEstado({ ano: estadoCalendario.ano - 1, mes: 12, direcaoAnimacao: "voltar" });
       } else {
-        onAtualizarEstado({ mes: estadoCalendario.mes - 1 });
+        onAtualizarEstado({ mes: estadoCalendario.mes - 1, direcaoAnimacao: "voltar" });
       }
     } else {
-      onAtualizarEstado({ ano: estadoCalendario.ano - 1 });
+      onAtualizarEstado({ ano: estadoCalendario.ano - 1, direcaoAnimacao: "voltar" });
     }
   });
 
@@ -560,12 +560,12 @@ export function renderCalendario(container, contexto) {
   btnProximo.addEventListener("click", () => {
     if (estadoCalendario.modo === "mensal") {
       if (estadoCalendario.mes === 12) {
-        onAtualizarEstado({ ano: estadoCalendario.ano + 1, mes: 1 });
+        onAtualizarEstado({ ano: estadoCalendario.ano + 1, mes: 1, direcaoAnimacao: "avancar" });
       } else {
-        onAtualizarEstado({ mes: estadoCalendario.mes + 1 });
+        onAtualizarEstado({ mes: estadoCalendario.mes + 1, direcaoAnimacao: "avancar" });
       }
     } else {
-      onAtualizarEstado({ ano: estadoCalendario.ano + 1 });
+      onAtualizarEstado({ ano: estadoCalendario.ano + 1, direcaoAnimacao: "avancar" });
     }
   });
 
@@ -633,6 +633,15 @@ export function renderCalendario(container, contexto) {
     },
     { passive: true },
   );
+
+  const classeAnimacao =
+    estadoCalendario.direcaoAnimacao === "avancar"
+      ? "cal-conteudo-animado animar-avancar"
+      : estadoCalendario.direcaoAnimacao === "voltar"
+        ? "cal-conteudo-animado animar-voltar"
+        : "cal-conteudo-animado";
+
+  const corpoAnimado = criarEl("div", { className: classeAnimacao });
 
   if (estadoCalendario.modo === "mensal") {
     const grade = construirGradeMensal(
@@ -715,7 +724,7 @@ export function renderCalendario(container, contexto) {
       gradeEl.append(btnDia);
     }
 
-    cardCalendario.append(cabecalhoSemana, gradeEl);
+    corpoAnimado.append(cabecalhoSemana, gradeEl);
 
     if (grade.feriadosDoMes.length > 0) {
       const listaFeriados = criarEl(
@@ -732,7 +741,7 @@ export function renderCalendario(container, contexto) {
           ]);
         }),
       );
-      cardCalendario.append(listaFeriados);
+      corpoAnimado.append(listaFeriados);
     }
   } else {
     const gradeAnual = construirGradeAnual(
@@ -789,14 +798,15 @@ export function renderCalendario(container, contexto) {
       );
 
       btnMes.addEventListener("click", () => {
-        onAtualizarEstado({ modo: "mensal", ano: mesObj.ano, mes: mesObj.mes });
+        onAtualizarEstado({ modo: "mensal", ano: mesObj.ano, mes: mesObj.mes, direcaoAnimacao: null });
       });
 
       gradeAnualEl.append(btnMes);
     }
 
-    cardCalendario.append(gradeAnualEl);
+    corpoAnimado.append(gradeAnualEl);
   }
 
+  cardCalendario.append(corpoAnimado);
   container.append(cardCalendario, criarLegenda());
 }

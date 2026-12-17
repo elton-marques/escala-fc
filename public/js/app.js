@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.1.0";
+const VERSAO_APP = "1.1.1";
 const CHAVE_TEMA = "escala-fc:tema";
 
 const estado = {
@@ -342,6 +342,7 @@ function renderizarAbaAtiva() {
       onAtualizarEstado: (parcial) => {
         estado.calendario = { ...estado.calendario, ...parcial };
         renderizarAbaAtiva();
+        estado.calendario.direcaoAnimacao = null;
       },
       onAbrirExcecao: abrirTelaExcecaoNaData,
     });
