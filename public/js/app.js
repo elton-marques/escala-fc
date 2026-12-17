@@ -32,6 +32,12 @@ import {
 const VERSAO_APP = "1.4.0";
 const CHAVE_TEMA = "escala-fc:tema";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
+const CHAVE_NOVIDADE_VISTA = "escala-fc:novidade-vista";
+const NOVIDADE_ATUAL = Object.freeze({
+  id: "v1.4.0-grupos-d1-hp1",
+  titulo: "Novidade: grupos D1 e HP1 disponíveis!",
+  texto: "As escalas de D1 (Masculino) e HP1 (Feminino) já estão liberadas em Prevenção de Perdas.",
+});
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
 const estado = {
@@ -88,6 +94,7 @@ const elBtnFecharAviso = document.getElementById("btn-fechar-aviso");
 const elBannerAtualizacao = document.getElementById("banner-atualizacao");
 const elBtnAtualizarApp = document.getElementById("btn-atualizar-app");
 const elBannerInstalacao = document.getElementById("banner-instalacao");
+const elBannerNovidade = document.getElementById("banner-novidade");
 const elDialogoDetalhes = document.getElementById("modal-detalhes-dia");
 const botoesNav = Array.from(document.querySelectorAll(".nav-item[data-aba]"));
 
@@ -222,6 +229,82 @@ function obterStorageSeguro() {
   } catch {
     return null;
   }
+}
+
+function marcarNovidadeComoVista() {
+  if (!NOVIDADE_ATUAL) return;
+  try {
+    window.localStorage.setItem(CHAVE_NOVIDADE_VISTA, NOVIDADE_ATUAL.id);
+  } catch {
+    // Ignora indisponibilidade de localStorage
+  }
+}
+
+function renderizarBannerNovidade() {
+  if (!elBannerNovidade || !NOVIDADE_ATUAL) return;
+
+  // Não exibe durante a tela inicial de escolha de setor/grupo (onde os grupos já aparecem)
+  if (estado.precisaEscolherGrupo || !estado.grupoAtivo) {
+    elBannerNovidade.replaceChildren();
+    elBannerNovidade.hidden = true;
+    return;
+  }
+
+  let jaViu = false;
+  try {
+    jaViu = window.localStorage.getItem(CHAVE_NOVIDADE_VISTA) === NOVIDADE_ATUAL.id;
+  } catch {
+    jaViu = false;
+  }
+
+  if (jaViu) {
+    elBannerNovidade.replaceChildren();
+    elBannerNovidade.hidden = true;
+    return;
+  }
+
+  elBannerNovidade.replaceChildren();
+  const wrapper = document.createElement("div");
+  wrapper.className = "banner-instalacao-conteudo";
+
+  const blocoTexto = document.createElement("div");
+  blocoTexto.className = "banner-instalacao-texto";
+
+  const titulo = document.createElement("strong");
+  titulo.className = "banner-novidade-titulo";
+  titulo.textContent = NOVIDADE_ATUAL.titulo;
+
+  const desc = document.createElement("p");
+  desc.className = "banner-instalacao-desc";
+  desc.textContent = NOVIDADE_ATUAL.texto;
+
+  const acoes = document.createElement("div");
+  acoes.className = "banner-instalacao-acoes";
+
+  const btnVerGrupos = document.createElement("button");
+  btnVerGrupos.type = "button";
+  btnVerGrupos.className = "btn btn-secundario btn-compacto";
+  btnVerGrupos.textContent = "Ver grupos";
+  btnVerGrupos.addEventListener("click", () => {
+    marcarNovidadeComoVista();
+    elBannerNovidade.hidden = true;
+    navegarParaAba("config");
+  });
+
+  const btnFechar = document.createElement("button");
+  btnFechar.type = "button";
+  btnFechar.className = "btn btn-secundario btn-compacto";
+  btnFechar.textContent = "Entendi";
+  btnFechar.addEventListener("click", () => {
+    marcarNovidadeComoVista();
+    elBannerNovidade.hidden = true;
+  });
+
+  acoes.append(btnVerGrupos, btnFechar);
+  blocoTexto.append(titulo, desc);
+  wrapper.append(blocoTexto, acoes);
+  elBannerNovidade.append(wrapper);
+  elBannerNovidade.hidden = false;
 }
 
 function configurarAvisoPrimeiraAbertura() {
@@ -1319,6 +1402,7 @@ async function iniciar() {
     await carregarDadosIniciais();
     registrarObservadoresDeDia();
     renderizarAbaAtiva();
+    renderizarBannerNovidade();
   } catch (erro) {
     elSubtituloGrupo.textContent = "Erro ao carregar";
     mostrarAlerta(

@@ -1922,6 +1922,19 @@ textarea {
   border-bottom: 1px solid var(--verde-borda);
 }
 
+/* Aviso de novidade ao entrar no app (dispensável por ID) */
+.banner-novidade {
+  flex-shrink: 0;
+  background: var(--feriado-fundo);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.banner-novidade-titulo {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--feriado-texto);
+}
+
 .banner-instalacao-conteudo {
   max-width: var(--largura-max);
   margin: 0 auto;

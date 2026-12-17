@@ -4,7 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- *(nenhuma alteração pendente)*
+- Banner de novidade ao entrar no app avisando sobre a liberação dos novos grupos (D1 e HP1), com atalho direto para **Ver grupos** e dispensa salva por novidade.
 
 ## [1.4.0] - 2026-12-17
 
