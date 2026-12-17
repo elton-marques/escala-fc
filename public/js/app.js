@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.1.5";
+const VERSAO_APP = "1.1.6";
 const CHAVE_TEMA = "escala-fc:tema";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
@@ -964,10 +964,77 @@ function configurarTema() {
   }
 }
 
+function configurarSwipeEntreAbas() {
+  let inicioX = null;
+  let inicioY = null;
+  let alvoIgnorado = false;
+
+  elConteudo.addEventListener(
+    "touchstart",
+    (evento) => {
+      if (evento.touches.length !== 1 || estado.precisaEscolherGrupo || !estado.grupoAtivo) {
+        inicioX = null;
+        return;
+      }
+      const alvo = evento.target;
+      // Não conflita com swipe da grade do calendário nem com campos de formulário
+      alvoIgnorado = Boolean(
+        alvo &&
+          typeof alvo.closest === "function" &&
+          alvo.closest(".cal-controles, input, textarea, select"),
+      );
+      if (alvoIgnorado) {
+        inicioX = null;
+        return;
+      }
+      inicioX = evento.touches[0].clientX;
+      inicioY = evento.touches[0].clientY;
+    },
+    { passive: true },
+  );
+
+  elConteudo.addEventListener(
+    "touchend",
+    (evento) => {
+      if (
+        alvoIgnorado ||
+        inicioX === null ||
+        inicioY === null ||
+        evento.changedTouches.length !== 1
+      ) {
+        inicioX = null;
+        inicioY = null;
+        alvoIgnorado = false;
+        return;
+      }
+
+      const dx = evento.changedTouches[0].clientX - inicioX;
+      const dy = evento.changedTouches[0].clientY - inicioY;
+      inicioX = null;
+      inicioY = null;
+
+      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.5) {
+        return;
+      }
+
+      const idxAtual = ORDEM_ABAS.indexOf(estado.abaAtiva);
+      if (idxAtual === -1) return;
+
+      if (dx < 0 && idxAtual < ORDEM_ABAS.length - 1) {
+        navegarParaAba(ORDEM_ABAS[idxAtual + 1]);
+      } else if (dx > 0 && idxAtual > 0) {
+        navegarParaAba(ORDEM_ABAS[idxAtual - 1]);
+      }
+    },
+    { passive: true },
+  );
+}
+
 async function iniciar() {
   configurarTema();
   configurarAvisoPrimeiraAbertura();
   configurarDialogoBackdrop(elDialogoDetalhes);
+  configurarSwipeEntreAbas();
   configurarInstalacaoPWA();
   registrarServiceWorker();
 

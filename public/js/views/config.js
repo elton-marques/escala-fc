@@ -21,6 +21,13 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.6",
+    itens: [
+      "Navegação entre abas por deslize lateral (swipe) com animação mais suave.",
+      "Removida duplicidade de créditos no rodapé de Configurações.",
+    ],
+  },
+  {
     versao: "1.1.5",
     itens: [
       "Rótulos mais claros em Meus horários (Abertura, Intermédio, Fechamento ou Personalizado).",
@@ -1003,22 +1010,6 @@ export function renderConfig(container, contexto) {
     ),
   ]);
 
-  const linkAutor = criarEl("a", {
-    className: "link-discreto",
-    text: "Elton Marques",
-    attrs: {
-      href: "https://eltonmarques.com",
-      target: "_blank",
-      rel: "noopener noreferrer",
-    },
-  });
-
-  const pCredito = criarEl("p", { className: "texto-suave" }, [
-    "Desenvolvido por ",
-    linkAutor,
-    ".",
-  ]);
-
   const cardAvisos = criarEl("section", { className: "card" }, [
     criarEl("h2", { className: "titulo-secao", text: "Sobre, privacidade e termos" }),
     criarEl("p", {
@@ -1029,7 +1020,6 @@ export function renderConfig(container, contexto) {
     detalhesPrivacidade,
     detalhesNovidades,
     criarEl("div", { className: "bloco-creditos" }, [
-      pCredito,
       criarEl("p", {
         className: "campo-ajuda",
         text: `Versão ${versaoApp}`,
