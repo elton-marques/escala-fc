@@ -21,6 +21,13 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.3",
+    itens: [
+      "Configurações mais compactas com seletor de grupo recolhível.",
+      "Termos de uso e Política de privacidade (LGPD) reforçados.",
+    ],
+  },
+  {
     versao: "1.1.2",
     itens: ["Adicionado histórico de novidades da versão em Configurações."],
   },
@@ -375,12 +382,27 @@ export function renderConfig(container, contexto) {
     );
   }
 
-  // 1. Grupo selecionado (todos os grupos: Masculino D1-D4 e Feminino HP1, HP2, I1)
-  const cardGrupo = criarEl("section", { className: "card" }, [
-    criarEl("h2", { className: "titulo-secao", text: "Grupo da escala" }),
+  // 1. Grupo selecionado (resumo compacto + seletor recolhível)
+  const resumoGrupo = criarEl("div", { className: "resumo-horarios" }, [
+    criarEl("div", { className: "resumo-horario-linha" }, [
+      criarEl("div", {}, [
+        criarEl("span", { className: "resumo-horario-rotulo", text: "Grupo atual" }),
+        criarEl("span", {
+          className: "resumo-horario-valor",
+          text: grupo
+            ? `${grupo.nome}${grupo.categoria ? ` (${grupo.categoria})` : ""}`
+            : "Nenhum selecionado",
+        }),
+      ]),
+      criarEl("span", { className: "resumo-horario-tag personalizado", text: "Ativo" }),
+    ]),
+  ]);
+
+  const acordeaoGrupo = criarEl("details", { className: "acordeao-legal" }, [
+    criarEl("summary", { className: "acordeao-titulo", text: "Alterar grupo" }),
     criarEl("p", {
-      className: "texto-suave",
-      text: "Escolha seu grupo abaixo. Ao trocar entre grupos disponíveis, os registros dos outros grupos continuam preservados.",
+      className: "campo-ajuda",
+      text: "Ao trocar entre grupos disponíveis, os registros dos outros grupos continuam preservados.",
     }),
     criarSeletorGrupos({
       gruposConfig,
@@ -400,6 +422,12 @@ export function renderConfig(container, contexto) {
         });
       },
     }),
+  ]);
+
+  const cardGrupo = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Grupo da escala" }),
+    resumoGrupo,
+    acordeaoGrupo,
   ]);
 
   // 1.5. Aparência (Escuro / Claro / Automático)
@@ -870,18 +898,21 @@ export function renderConfig(container, contexto) {
     criarEl("div", { className: "acoes-linha" }, [btnCompartilhar]),
   ]);
 
-  // 7. Avisos obrigatórios, Termos de uso, Privacidade e Sobre (créditos)
+  // 7. Sobre, Termos de uso, Privacidade (LGPD) e Novidades
   const detalhesTermos = criarEl("details", { className: "acordeao-legal" }, [
     criarEl("summary", { className: "acordeao-titulo", text: "Termos de uso" }),
     criarEl("ul", { className: "lista-legal" }, [
       criarEl("li", {
-        text: "Uso gratuito e independente, sem vínculo oficial com a Ferreira Costa.",
+        text: "Uso gratuito e independente, sem vínculo, patrocínio ou endosso oficial da Ferreira Costa. Eventuais menções à empresa têm caráter meramente informativo e descritivo.",
       }),
       criarEl("li", {
         text: "As informações têm caráter meramente informativo e previsto. Em caso de dúvida ou divergência, vale sempre a escala oficial da empresa e a orientação da liderança.",
       }),
       criarEl("li", {
-        text: "A ferramenta é fornecida no estado em que se encontra, sem garantia de atualização imediata quando houver mudanças de escala, horários ou convenção coletiva.",
+        text: "O desenvolvedor não se responsabiliza por faltas, atrasos, trocas não autorizadas ou quaisquer prejuízos decorrentes de decisões tomadas com base exclusiva neste aplicativo.",
+      }),
+      criarEl("li", {
+        text: "A ferramenta é fornecida no estado em que se encontra e pode ser alterada, atualizada ou descontinuada a qualquer momento, sem aviso prévio e sem garantia de atualização imediata em mudanças de escala ou convenção coletiva.",
       }),
       criarEl("li", {
         text: "Cabe ao usuário manter backups em JSON caso deseje preservar suas exceções e horários personalizados ao trocar de aparelho ou limpar o navegador.",
@@ -890,19 +921,25 @@ export function renderConfig(container, contexto) {
   ]);
 
   const detalhesPrivacidade = criarEl("details", { className: "acordeao-legal" }, [
-    criarEl("summary", { className: "acordeao-titulo", text: "Política de privacidade" }),
+    criarEl("summary", { className: "acordeao-titulo", text: "Política de privacidade (LGPD)" }),
     criarEl("ul", { className: "lista-legal" }, [
       criarEl("li", {
-        text: "O aplicativo não solicita, não coleta e não envia nome, matrícula, telefone ou outros dados pessoais para nenhum servidor.",
+        text: "O aplicativo não solicita, não coleta e não envia nome, matrícula, telefone ou outros dados pessoais para nenhum servidor, e não utiliza cookies de rastreamento, anúncios ou analytics.",
       }),
       criarEl("li", {
-        text: "Não há cookies de rastreamento, anúncios nem scripts de analytics de terceiros.",
+        text: "Exceções, trocas de folga e horários personalizados ficam salvos apenas no armazenamento local (localStorage) deste navegador, sem sincronização entre aparelhos. Limpar os dados do navegador pode apagar esses registros, e pessoas usando o mesmo perfil do mesmo navegador verão os mesmos dados.",
       }),
       criarEl("li", {
-        text: "Exceções, trocas de folga e horários personalizados ficam salvos apenas no armazenamento local (localStorage) do navegador utilizado.",
+        text: "Evite registrar diagnósticos médicos, CID, documentos ou outros dados pessoais sensíveis no campo de observação, especialmente em aparelhos ou navegadores compartilhados.",
+      }),
+      criarEl("li", {
+        text: "Você tem controle direto sobre seus registros (LGPD, Art. 18): pode consultar, exportar em JSON (portabilidade) ou excluir tudo a qualquer momento em Configurações → Backup e Apagar meus dados.",
       }),
       criarEl("li", {
         text: "A hospedagem estática (Cloudflare) processa apenas metadados técnicos mínimos de rede necessários para entregar os arquivos do aplicativo.",
+      }),
+      criarEl("li", {
+        text: "Responsável pelo aplicativo: Elton Marques — canal de contato disponível em eltonmarques.com para dúvidas ou solicitações.",
       }),
     ]),
   ]);
@@ -945,15 +982,7 @@ export function renderConfig(container, contexto) {
     criarEl("h2", { className: "titulo-secao", text: "Sobre, privacidade e termos" }),
     criarEl("p", {
       className: "texto-suave",
-      text: "Este aplicativo é independente e não oficial. As datas exibidas são uma previsão — em caso de dúvida, confirme sempre na escala oficial da empresa.",
-    }),
-    criarEl("p", {
-      className: "texto-suave",
-      text: "Limpar os dados do navegador, trocar de perfil ou usar outro aparelho pode fazer as exceções não aparecerem ou serem apagadas.",
-    }),
-    criarEl("p", {
-      className: "texto-suave",
-      text: "Os dados ficam salvos apenas neste aparelho, não sincronizam entre aparelhos e não são separados por funcionário quando mais de uma pessoa usa o mesmo perfil do mesmo navegador.",
+      text: "Aplicativo independente e não oficial. Em caso de dúvida, confirme sempre na escala oficial da empresa.",
     }),
     detalhesTermos,
     detalhesPrivacidade,
