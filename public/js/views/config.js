@@ -21,6 +21,12 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.10",
+    itens: [
+      "Ocultada a barra de rolagem vertical visual nos painéis para um visual mais limpo ao deslizar entre abas.",
+    ],
+  },
+  {
     versao: "1.1.9",
     itens: [
       "Corrigida exibição da barra de navegação inferior em todos os navegadores e tamanhos de tela.",

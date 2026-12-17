@@ -233,7 +233,12 @@ textarea {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.conteudo-simples::-webkit-scrollbar {
+  display: none;
 }
 
 .conteudo-simples-interno,
@@ -281,7 +286,12 @@ textarea {
   overscroll-behavior-y: contain;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.aba-painel::-webkit-scrollbar {
+  display: none;
 }
 
 /* Superfície base (sem empilhar bordas pesadas) */
