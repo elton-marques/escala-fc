@@ -962,14 +962,9 @@ textarea {
   font-weight: 800;
 }
 
-/* Hierarquia de cor do número: Domingo < Feriado < Folga */
+/* Hierarquia de cor do número: Domingo < Folga < Feriado */
 .cal-celula.eh-domingo:not(.situacao-sem_escala) .cal-numero {
   color: var(--domingo-texto);
-}
-
-.cal-celula.com-feriado .cal-numero {
-  color: var(--feriado-texto);
-  font-weight: 700;
 }
 
 .cal-celula.situacao-folga .cal-numero {
@@ -982,6 +977,11 @@ textarea {
 
 .cal-celula.situacao-afastamento .cal-numero {
   color: var(--afastamento-texto);
+}
+
+.cal-celula.com-feriado .cal-numero {
+  color: var(--feriado-texto);
+  font-weight: 700;
 }
 
 .cal-marcadores {

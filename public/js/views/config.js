@@ -21,9 +21,9 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
-    versao: "1.2.2",
+    versao: "1.2.3",
     itens: [
-      "Calendário mais limpo: removidas as letras das células e da legenda, usando cor da caixa e do número com hierarquia visual (Domingo → Feriado → Folga).",
+      "Calendário mais limpo: removidas as letras das células e da legenda, usando cor da caixa e do número (folgas em verde, domingos em amarelo e número em azul nos feriados).",
     ],
   },
   {
