@@ -23,8 +23,9 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.1.4";
+const VERSAO_APP = "1.1.5";
 const CHAVE_TEMA = "escala-fc:tema";
+const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
 const estado = {
   abaAtiva: "inicio",
@@ -150,6 +151,24 @@ function atualizarCabecalhoGrupo() {
   }
 }
 
+function navegarParaAba(novaAba) {
+  if (novaAba === estado.abaAtiva) return;
+  const idxAtual = ORDEM_ABAS.indexOf(estado.abaAtiva);
+  const idxNovo = ORDEM_ABAS.indexOf(novaAba);
+  const classeAnim = idxNovo > idxAtual ? "aba-animar-avancar" : "aba-animar-voltar";
+
+  estado.abaAtiva = novaAba;
+  elConteudo.classList.remove("aba-animar-avancar", "aba-animar-voltar");
+  renderizarAbaAtiva();
+  // Força reinício da animação de transição de aba
+  void elConteudo.offsetWidth;
+  elConteudo.classList.add(classeAnim);
+
+  if (typeof window.scrollTo === "function") {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+}
+
 function abrirTelaExcecaoNaData(dataISO) {
   const excecoesGrupo = (estado.dadosLocais.excecoes && estado.dadosLocais.excecoes[estado.grupoAtivo.id]) || {};
   const existente = excecoesGrupo[dataISO];
@@ -188,8 +207,7 @@ function abrirTelaExcecaoNaData(dataISO) {
     };
   }
 
-  estado.abaAtiva = "excecoes";
-  renderizarAbaAtiva();
+  navegarParaAba("excecoes");
 }
 
 function renderizarSeletorGrupoObrigatorio() {
@@ -356,8 +374,7 @@ function renderizarAbaAtiva() {
       dialogoDetalhes: elDialogoDetalhes,
       onAbrirExcecao: abrirTelaExcecaoNaData,
       onIrParaCalendario: () => {
-        estado.abaAtiva = "calendario";
-        renderizarAbaAtiva();
+        navegarParaAba("calendario");
       },
     });
   } else if (estado.abaAtiva === "excecoes") {
@@ -956,8 +973,7 @@ async function iniciar() {
 
   for (const botao of botoesNav) {
     botao.addEventListener("click", () => {
-      estado.abaAtiva = botao.dataset.aba;
-      renderizarAbaAtiva();
+      navegarParaAba(botao.dataset.aba);
     });
   }
 

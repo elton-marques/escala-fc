@@ -21,6 +21,13 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.1.5",
+    itens: [
+      "Rótulos mais claros em Meus horários (Abertura, Intermédio, Fechamento ou Personalizado).",
+      "Animação suave de transição ao trocar entre abas e nova ordem em Configurações.",
+    ],
+  },
+  {
     versao: "1.1.4",
     itens: [
       "Reorganização da tela de Configurações (Grupo e Meus horários juntos e compactos).",
@@ -487,6 +494,34 @@ export function renderConfig(container, contexto) {
     intervalo: escalaBase.intervalo,
   };
 
+  function identificarTurnoSemana(h) {
+    if (!h) return `Padrão ${grupo.nome}`;
+    const encontrado = TURNOS_PADRAO_SEMANA.find(
+      (t) =>
+        t.entrada === h.entrada &&
+        t.saida === h.saida &&
+        t.intervalo[0] === h.intervalo[0] &&
+        t.intervalo[1] === h.intervalo[1],
+    );
+    return encontrado ? encontrado.nome : "Personalizado";
+  }
+
+  function identificarTurnoDomingo(h) {
+    if (!h) return "Igual à semana";
+    const encontrado = TURNOS_PADRAO_DOMINGO.find(
+      (t) =>
+        t.disponivel &&
+        t.entrada === h.entrada &&
+        t.saida === h.saida &&
+        t.intervalo[0] === h.intervalo[0] &&
+        t.intervalo[1] === h.intervalo[1],
+    );
+    return encontrado ? encontrado.nome : "Personalizado";
+  }
+
+  const tagSemana = identificarTurnoSemana(horarioPadraoAtivo);
+  const tagDomingo = identificarTurnoDomingo(horariosAtuais.domingoFeriado || null);
+
   const resumoHorarios = criarEl("div", { className: "resumo-horarios" }, [
     criarEl("div", { className: "resumo-horario-linha" }, [
       criarEl("div", {}, [
@@ -497,8 +532,8 @@ export function renderConfig(container, contexto) {
         }),
       ]),
       criarEl("span", {
-        className: horariosAtuais.padrao ? "resumo-horario-tag personalizado" : "resumo-horario-tag",
-        text: horariosAtuais.padrao ? "Personalizado" : `Padrão ${grupo.nome}`,
+        className: "resumo-horario-tag personalizado",
+        text: tagSemana,
       }),
     ]),
     criarEl("div", { className: "resumo-horario-linha" }, [
@@ -508,14 +543,14 @@ export function renderConfig(container, contexto) {
           className: "resumo-horario-valor",
           text: horariosAtuais.domingoFeriado
             ? `${horariosAtuais.domingoFeriado.entrada} às ${horariosAtuais.domingoFeriado.saida} · intervalo ${horariosAtuais.domingoFeriado.intervalo[0]}–${horariosAtuais.domingoFeriado.intervalo[1]}`
-            : "Mesmo horário padrão",
+            : "Mesmo horário da semana",
         }),
       ]),
       criarEl("span", {
         className: horariosAtuais.domingoFeriado
           ? "resumo-horario-tag personalizado"
           : "resumo-horario-tag",
-        text: horariosAtuais.domingoFeriado ? "Personalizado" : "Padrão",
+        text: tagDomingo,
       }),
     ]),
   ]);
@@ -1006,10 +1041,10 @@ export function renderConfig(container, contexto) {
     cardGrupo,
     cardHorarios,
     cardAparencia,
-    cardBackup,
-    cardApagar,
     cardInstalar,
     cardCompartilhar,
+    cardBackup,
+    cardApagar,
     cardAvisos,
   );
 }

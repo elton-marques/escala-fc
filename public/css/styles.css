@@ -2067,3 +2067,23 @@ textarea {
   color: var(--verde-texto);
   font-variant-numeric: tabular-nums;
 }
+
+/* Animação suave ao trocar de aba */
+.conteudo-principal {
+  overflow-x: clip;
+}
+
+.conteudo-principal.aba-animar-avancar {
+  animation: calDeslizarAvancar 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.conteudo-principal.aba-animar-voltar {
+  animation: calDeslizarVoltar 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conteudo-principal.aba-animar-avancar,
+  .conteudo-principal.aba-animar-voltar {
+    animation: none;
+  }
+}
