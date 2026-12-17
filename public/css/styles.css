@@ -954,6 +954,12 @@ textarea {
   font-weight: 800;
 }
 
+/* Número em destaque azul nos dias de feriado */
+.cal-celula.com-feriado .cal-numero {
+  color: var(--feriado-texto);
+  font-weight: 700;
+}
+
 .cal-marcadores {
   display: flex;
   align-items: center;
@@ -1001,6 +1007,11 @@ textarea {
   color: var(--feriado-texto);
   background: rgba(56, 189, 248, 0.12);
   font-size: 0.6rem;
+}
+
+.cal-badge-feriado-info.previsto {
+  background: transparent;
+  border: 1px dashed var(--feriado);
 }
 
 .cal-badge-ferias {

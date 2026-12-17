@@ -130,7 +130,7 @@ export function descreverVisualDia(infoDia, dataHojeISO) {
 
   if (infoDia.feriadoTrabalhado) {
     marcadores.push({
-      codigo: infoDia.feriadoTrabalhadoPrevisto ? "T*" : "T",
+      codigo: "T",
       classe: infoDia.feriadoTrabalhadoPrevisto ? "cal-badge-t-previsto" : "cal-badge-t",
       descricao: infoDia.feriadoTrabalhadoPrevisto
         ? "Feriado trabalhado (previsto)"
@@ -138,8 +138,8 @@ export function descreverVisualDia(infoDia, dataHojeISO) {
     });
   } else if (infoDia.feriado) {
     marcadores.push({
-      codigo: infoDia.feriado.previsto ? "Fer*" : "Fer",
-      classe: "cal-badge-feriado-info",
+      codigo: "Fer",
+      classe: infoDia.feriado.previsto ? "cal-badge-feriado-info previsto" : "cal-badge-feriado-info",
       descricao: `${infoDia.feriado.nome} — ${infoDia.rotuloFeriado}`,
     });
   }
@@ -163,6 +163,7 @@ export function descreverVisualDia(infoDia, dataHojeISO) {
   return {
     ehHoje,
     classeSituacao,
+    comFeriado: Boolean(infoDia.feriado),
     comBordaFeriado: infoDia.feriadoTrabalhado,
     comExcecao: Boolean(infoDia.excecao),
     marcadores,
@@ -274,8 +275,8 @@ function criarLegenda() {
     { classe: "folga", simbolo: "F", rotulo: "Folga" },
     { classe: "", simbolo: "", rotulo: "Trabalho" },
     { classe: "domingo", simbolo: "D", rotulo: "Domingo trabalhado" },
-    { classe: "feriado-trab", simbolo: "T", rotulo: "Feriado trabalhado (T* se previsto)" },
-    { classe: "feriado-info", simbolo: "Fer", rotulo: "Feriado informativo / previsto" },
+    { classe: "feriado-trab", simbolo: "T", rotulo: "Feriado trabalhado" },
+    { classe: "feriado-info", simbolo: "Fer", rotulo: "Feriado (tracejado = previsto)" },
     { classe: "excecao", simbolo: "", rotulo: "Exceção pessoal" },
     { classe: "hoje", simbolo: "16", rotulo: "Hoje" },
     { classe: "sem-escala", simbolo: "", rotulo: "Sem escala (antes do início)" },
@@ -588,6 +589,7 @@ export function renderCalendario(container, contexto) {
 
       const { dia, info, visual } = celula;
       const classes = ["cal-celula", visual.classeSituacao];
+      if (visual.comFeriado) classes.push("com-feriado");
       if (visual.comBordaFeriado) classes.push("com-borda-feriado");
       if (visual.comExcecao) classes.push("com-excecao");
       if (visual.ehHoje) classes.push("eh-hoje");

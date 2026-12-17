@@ -21,11 +21,11 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
-    versao: "1.1.16",
+    versao: "1.1.17",
     itens: [
       "Deslize horizontal interativo nas abas e no Calendário, com espaçamento entre meses.",
-      "Novo destaque visual para o dia atual alinhado ao estilo dos cards e feriados exibidos acima da legenda.",
-      "Indicação de contagem parcial no Início quando a escala começa no meio do mês.",
+      "Novo destaque para o dia atual e números de feriados em azul (previstos com contorno tracejado, sem asterisco).",
+      "Card de feriados acima da legenda e indicação de contagem parcial no Início quando a escala inicia no meio do mês.",
     ],
   },
   {

@@ -72,13 +72,14 @@ test("marcadores visuais seguem legenda acessível da seção 7.2", () => {
   assert.equal(domTrab.classeSituacao, "situacao-domingo-trabalhado");
   assert.ok(domTrab.marcadores.some((m) => m.codigo === "D"));
 
-  // Feriado trabalhado previsto (21/04/2027)
+  // Feriado trabalhado previsto (21/04/2027) -> badge T com estilo tracejado (previsto), sem asterisco
   const tiradentes = descreverVisualDia(
     resolverDia("2027-04-21", grupoD4, feriadosConfig, {}),
     "2026-12-16",
   );
+  assert.equal(tiradentes.comFeriado, true);
   assert.equal(tiradentes.comBordaFeriado, true);
-  assert.ok(tiradentes.marcadores.some((m) => m.codigo === "T*"));
+  assert.ok(tiradentes.marcadores.some((m) => m.codigo === "T" && m.classe === "cal-badge-t-previsto"));
   assert.match(tiradentes.ariaLabel, /Feriado trabalhado \(previsto\)/);
 
   // Feriado trabalhado previsto em dia de folga (07/09/2027) -> mantém F e marcador informativo, sem T
@@ -87,9 +88,10 @@ test("marcadores visuais seguem legenda acessível da seção 7.2", () => {
     "2026-12-16",
   );
   assert.equal(independencia.classeSituacao, "situacao-folga");
+  assert.equal(independencia.comFeriado, true);
   assert.equal(independencia.comBordaFeriado, false);
   assert.ok(independencia.marcadores.some((m) => m.codigo === "F"));
-  assert.ok(independencia.marcadores.some((m) => m.codigo === "Fer*"));
+  assert.ok(independencia.marcadores.some((m) => m.codigo === "Fer" && m.classe.includes("previsto")));
   assert.equal(independencia.marcadores.some((m) => m.codigo.startsWith("T")), false);
 
   // Feriado previsto de loja fechada (25/12/2027) -> mantém trabalho (não fica verde), apenas marcador
@@ -98,8 +100,9 @@ test("marcadores visuais seguem legenda acessível da seção 7.2", () => {
     "2026-12-16",
   );
   assert.equal(natalPrevisto.classeSituacao, "situacao-trabalho");
+  assert.equal(natalPrevisto.comFeriado, true);
   assert.equal(natalPrevisto.marcadores.some((m) => m.codigo === "F"), false);
-  assert.ok(natalPrevisto.marcadores.some((m) => m.codigo === "Fer*"));
+  assert.ok(natalPrevisto.marcadores.some((m) => m.codigo === "Fer" && m.classe.includes("previsto")));
 });
 
 test("domingo trabalhado + feriado trabalhado simultâneos exibem D e T sem ocultar um ao outro", () => {
