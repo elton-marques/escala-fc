@@ -879,11 +879,6 @@ textarea {
   transform: scale(0.95);
 }
 
-.cal-celula.situacao-folga {
-  background: var(--verde-fundo);
-  border-color: var(--verde-borda);
-}
-
 .cal-celula.situacao-trabalho {
   background: var(--trabalho-fundo);
   border-color: var(--trabalho-borda);
@@ -892,6 +887,21 @@ textarea {
 .cal-celula.situacao-domingo-trabalhado {
   background: var(--domingo-fundo);
   border-color: var(--domingo-borda);
+}
+
+/* Hierarquia de borda: Domingo < Feriado < Folga */
+.cal-celula.com-borda-feriado {
+  border-color: var(--feriado);
+  border-width: 1.5px;
+}
+
+.cal-celula.com-borda-feriado-previsto {
+  border: 1.5px dashed var(--feriado);
+}
+
+.cal-celula.situacao-folga {
+  background: var(--verde-fundo);
+  border: 1px solid var(--verde-borda);
 }
 
 .cal-celula.situacao-ferias {
@@ -909,16 +919,6 @@ textarea {
   border-color: transparent;
   color: var(--texto-fraco);
   opacity: 0.45;
-}
-
-/* Borda própria de feriado (sólida = confirmado, tracejada = previsto) */
-.cal-celula.com-borda-feriado {
-  border-color: var(--feriado);
-  border-width: 1.5px;
-}
-
-.cal-celula.com-borda-feriado-previsto {
-  border: 1.5px dashed var(--feriado);
 }
 
 /* Exceção pessoal: contorno destacado e ponto */
@@ -962,7 +962,16 @@ textarea {
   font-weight: 800;
 }
 
-/* Cor do número acompanhando a situação da célula */
+/* Hierarquia de cor do número: Domingo < Feriado < Folga */
+.cal-celula.eh-domingo:not(.situacao-sem_escala) .cal-numero {
+  color: var(--domingo-texto);
+}
+
+.cal-celula.com-feriado .cal-numero {
+  color: var(--feriado-texto);
+  font-weight: 700;
+}
+
 .cal-celula.situacao-folga .cal-numero {
   color: var(--verde-texto);
 }
@@ -973,17 +982,6 @@ textarea {
 
 .cal-celula.situacao-afastamento .cal-numero {
   color: var(--afastamento-texto);
-}
-
-/* Número em amarelo nos domingos (alinhado ao cabeçalho "Dom") */
-.cal-celula.eh-domingo:not(.situacao-sem_escala) .cal-numero {
-  color: var(--domingo-texto);
-}
-
-/* Número em destaque azul nos dias de feriado */
-.cal-celula.com-feriado .cal-numero {
-  color: var(--feriado-texto);
-  font-weight: 700;
 }
 
 .cal-marcadores {
