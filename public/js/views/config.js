@@ -640,7 +640,7 @@ export function renderConfig(container, contexto) {
     criarEl("h2", { className: "titulo-secao", text: "Sobre, privacidade e termos" }),
     criarEl("p", {
       className: "texto-suave",
-      text: "Ferramenta independente e não oficial. Escala prevista. Em caso de dúvida, vale a escala oficial da empresa.",
+      text: "Este aplicativo é independente e não oficial. As datas exibidas são uma previsão — em caso de dúvida, confirme sempre na escala oficial da empresa.",
     }),
     criarEl("p", {
       className: "texto-suave",

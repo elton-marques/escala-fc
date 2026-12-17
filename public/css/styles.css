@@ -1760,12 +1760,24 @@ textarea {
 .banner-instalacao-texto {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  flex: 1 1 220px;
+  gap: 4px;
+  flex: 1 1 240px;
 }
 
 .banner-instalacao-titulo {
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--verde-texto);
+}
+
+.banner-instalacao-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+}
+
+.banner-instalacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

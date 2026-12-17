@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.0.4";
+const VERSAO_APP = "1.0.5";
 
 const estado = {
   abaAtiva: "inicio",
@@ -691,10 +691,10 @@ function renderizarBannerInstalacao() {
   titulo.textContent = "Instale o Escala FC no seu celular";
 
   const desc = document.createElement("p");
-  desc.className = "banner-aviso-texto";
+  desc.className = "banner-instalacao-desc";
 
   const acoes = document.createElement("div");
-  acoes.className = "acoes-linha";
+  acoes.className = "banner-instalacao-acoes";
 
   if (estado.eventoInstalacaoPWA) {
     desc.textContent =
