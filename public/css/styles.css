@@ -954,6 +954,11 @@ textarea {
   font-weight: 800;
 }
 
+/* Número em amarelo nos domingos (alinhado ao cabeçalho "Dom") */
+.cal-celula.eh-domingo:not(.situacao-sem_escala) .cal-numero {
+  color: var(--domingo-texto);
+}
+
 /* Número em destaque azul nos dias de feriado */
 .cal-celula.com-feriado .cal-numero {
   color: var(--feriado-texto);

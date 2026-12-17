@@ -589,6 +589,7 @@ export function renderCalendario(container, contexto) {
 
       const { dia, info, visual } = celula;
       const classes = ["cal-celula", visual.classeSituacao];
+      if (info.diaSemana === 7) classes.push("eh-domingo");
       if (visual.comFeriado) classes.push("com-feriado");
       if (visual.comBordaFeriado) classes.push("com-borda-feriado");
       if (visual.comExcecao) classes.push("com-excecao");
