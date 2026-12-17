@@ -2198,9 +2198,22 @@ textarea {
   gap: 2px;
 }
 
+.changelog-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .changelog-versao {
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--verde-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.changelog-data {
+  font-size: 0.74rem;
+  color: var(--texto-fraco);
   font-variant-numeric: tabular-nums;
 }

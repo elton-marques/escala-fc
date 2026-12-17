@@ -4,7 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- *(nenhuma alteração pendente)*
+- Exibida a data de lançamento ao lado de cada versão em **Configurações → Novidades da versão**.
 
 ## [1.3.0] - 2026-12-17
 
