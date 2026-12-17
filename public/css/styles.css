@@ -1824,3 +1824,47 @@ textarea {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Atalhos de turnos padrão (Abertura / Intermédio / Fechamento) */
+.turnos-atalhos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.turno-chip {
+  min-height: 48px;
+  padding: 7px 8px;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-2);
+  color: var(--texto);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.turno-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--verde-borda);
+}
+
+.turno-chip:active {
+  transform: scale(0.97);
+}
+
+.turno-chip-nome {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.turno-chip-hora {
+  font-size: 0.7rem;
+  color: var(--texto-secundario);
+  font-variant-numeric: tabular-nums;
+}

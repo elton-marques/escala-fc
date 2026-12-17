@@ -19,7 +19,31 @@ function criarEl(tag, opcoes = {}, filhos = []) {
   return el;
 }
 
-function criarBlocoHorario(prefixo, titulo, descricao, valorAtual) {
+const TURNOS_PADRAO_SEMANA = Object.freeze([
+  {
+    id: "abertura",
+    nome: "Abertura",
+    entrada: "07:45",
+    saida: "17:39",
+    intervalo: ["11:30", "13:00"],
+  },
+  {
+    id: "intermedio",
+    nome: "Intermédio",
+    entrada: "09:00",
+    saida: "18:54",
+    intervalo: ["13:30", "15:00"],
+  },
+  {
+    id: "fechamento",
+    nome: "Fechamento",
+    entrada: "11:00",
+    saida: "20:54",
+    intervalo: ["15:00", "16:30"],
+  },
+]);
+
+function criarBlocoHorario(prefixo, titulo, descricao, valorAtual, atalhos = []) {
   const entrada = valorAtual?.entrada || "";
   const saida = valorAtual?.saida || "";
   const intInicio = valorAtual?.intervalo?.[0] || "";
@@ -42,9 +66,41 @@ function criarBlocoHorario(prefixo, titulo, descricao, valorAtual) {
     attrs: { id: `${prefixo}-int-fim`, type: "time", value: intFim },
   });
 
+  let blocoAtalhos = null;
+  if (atalhos.length > 0) {
+    blocoAtalhos = criarEl(
+      "div",
+      { className: "turnos-atalhos", attrs: { role: "group", "aria-label": "Turnos padrão" } },
+      atalhos.map((turno) => {
+        const btn = criarEl(
+          "button",
+          {
+            className: "turno-chip",
+            attrs: { type: "button" },
+          },
+          [
+            criarEl("span", { className: "turno-chip-nome", text: turno.nome }),
+            criarEl("span", {
+              className: "turno-chip-hora",
+              text: `${turno.entrada}–${turno.saida}`,
+            }),
+          ],
+        );
+        btn.addEventListener("click", () => {
+          inputEntrada.value = turno.entrada;
+          inputSaida.value = turno.saida;
+          inputIntInicio.value = turno.intervalo[0];
+          inputIntFim.value = turno.intervalo[1];
+        });
+        return btn;
+      }),
+    );
+  }
+
   const bloco = criarEl("fieldset", { className: "fieldset-horario" }, [
     criarEl("legend", { className: "fieldset-titulo", text: titulo }),
     criarEl("p", { className: "campo-ajuda", text: descricao }),
+    blocoAtalhos,
     criarEl("div", { className: "grade-horarios" }, [
       criarEl("div", { className: "campo-grupo" }, [
         criarEl("label", { className: "campo-rotulo", text: "Entrada", attrs: { for: `${prefixo}-entrada` } }),
@@ -303,8 +359,9 @@ export function renderConfig(container, contexto) {
   const blocoPadrao = criarBlocoHorario(
     "cfg-hor-padrao",
     "1. Dias normais (segunda a sábado)",
-    `Deixe em branco para manter o padrão do grupo ${grupo.nome} (${escalaBase.entrada}–${escalaBase.saida}).`,
+    `Escolha um turno padrão ou ajuste manualmente. Padrão do grupo ${grupo.nome}: ${escalaBase.entrada}–${escalaBase.saida}.`,
     horariosAtuais.padrao || null,
+    TURNOS_PADRAO_SEMANA,
   );
 
   const blocoEspecial = criarBlocoHorario(
