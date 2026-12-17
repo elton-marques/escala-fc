@@ -103,6 +103,17 @@ export function construirDadosInicio(
   );
 
   const resumoMes = calcularResumoMensal(anoHoje, mesHoje, grupo, feriados, excecoesGrupo);
+  const mesParcial =
+    resumoMes.totalSemEscala > 0 && resumoMes.totalSemEscala < resumoMes.totalDias;
+  let notaParcial = null;
+
+  if (mesParcial) {
+    const primeiroDiaComEscala = String(resumoMes.totalSemEscala + 1).padStart(2, "0");
+    const mesFormatado = String(mesHoje).padStart(2, "0");
+    notaParcial = `Contagem parcial a partir de ${primeiroDiaComEscala}/${mesFormatado} (início da escala).`;
+  } else if (resumoMes.totalSemEscala === resumoMes.totalDias) {
+    notaParcial = "Nenhuma escala vigente neste mês.";
+  }
 
   return {
     dataHojeISO,
@@ -128,6 +139,8 @@ export function construirDadosInicio(
     resumoMes: {
       ...resumoMes,
       nomeMes: `${NOMES_MESES[mesHoje - 1]} de ${anoHoje}`,
+      parcial: mesParcial,
+      notaParcial,
     },
   };
 }
@@ -260,37 +273,51 @@ export function renderInicio(container, contexto) {
     filhosProximaFolga,
   );
 
+  const filhosResumoMes = [
+    criarEl("h2", { className: "titulo-secao", text: dados.resumoMes.nomeMes }),
+    criarEl("div", { className: "kpi-par" }, [
+      criarEl("div", { className: "kpi-item" }, [
+        criarEl("span", {
+          className: "kpi-numero kpi-verde",
+          text: String(dados.resumoMes.totalFolgas),
+        }),
+        criarEl("span", {
+          className: "kpi-rotulo",
+          text: dados.resumoMes.parcial
+            ? dados.resumoMes.totalFolgas === 1
+              ? "Folga no período"
+              : "Folgas no período"
+            : dados.resumoMes.totalFolgas === 1
+              ? "Folga no mês"
+              : "Folgas no mês",
+        }),
+      ]),
+      criarEl("div", { className: "kpi-item" }, [
+        criarEl("span", {
+          className: "kpi-numero kpi-amarelo",
+          text: String(dados.resumoMes.totalDomingosTrabalhados),
+        }),
+        criarEl("span", {
+          className: "kpi-rotulo",
+          text:
+            dados.resumoMes.totalDomingosTrabalhados === 1
+              ? "Domingo trabalhado"
+              : "Domingos trabalhados",
+        }),
+      ]),
+    ]),
+  ];
+
+  if (dados.resumoMes.notaParcial) {
+    filhosResumoMes.push(
+      criarEl("p", { className: "inicio-nota", text: dados.resumoMes.notaParcial }),
+    );
+  }
+
   const cardResumoMes = criarEl(
     "section",
     { className: "card inicio-card-kpi", attrs: { "aria-label": `Indicadores de ${dados.resumoMes.nomeMes}` } },
-    [
-      criarEl("h2", { className: "titulo-secao", text: dados.resumoMes.nomeMes }),
-      criarEl("div", { className: "kpi-par" }, [
-        criarEl("div", { className: "kpi-item" }, [
-          criarEl("span", {
-            className: "kpi-numero kpi-verde",
-            text: String(dados.resumoMes.totalFolgas),
-          }),
-          criarEl("span", {
-            className: "kpi-rotulo",
-            text: dados.resumoMes.totalFolgas === 1 ? "Folga no mês" : "Folgas no mês",
-          }),
-        ]),
-        criarEl("div", { className: "kpi-item" }, [
-          criarEl("span", {
-            className: "kpi-numero kpi-amarelo",
-            text: String(dados.resumoMes.totalDomingosTrabalhados),
-          }),
-          criarEl("span", {
-            className: "kpi-rotulo",
-            text:
-              dados.resumoMes.totalDomingosTrabalhados === 1
-                ? "Domingo trabalhado"
-                : "Domingos trabalhados",
-          }),
-        ]),
-      ]),
-    ],
+    filhosResumoMes,
   );
 
   const gradeIndicadores = criarEl("div", { className: "inicio-grade-kpis" }, [

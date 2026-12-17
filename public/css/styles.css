@@ -940,11 +940,18 @@ textarea {
   line-height: 1;
 }
 
-/* Hoje: anel em volta do número */
+/* Hoje: destaque no mesmo formato arredondado das células */
+.cal-celula.eh-hoje {
+  box-shadow: 0 0 0 2px var(--texto);
+}
+
+.cal-celula.eh-hoje.com-excecao {
+  box-shadow: inset 0 0 0 1.5px var(--excecao), 0 0 0 2px var(--texto);
+}
+
 .cal-celula.eh-hoje .cal-numero {
-  box-shadow: 0 0 0 2px var(--verde-texto);
-  color: #ffffff;
-  font-weight: 700;
+  color: var(--texto);
+  font-weight: 800;
 }
 
 .cal-marcadores {
@@ -1221,10 +1228,10 @@ textarea {
 }
 
 .legenda-amostra.hoje {
-  border-radius: 999px;
-  border: 2px solid var(--verde-texto);
-  background: transparent;
-  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 0 0 1.5px var(--texto);
+  background: var(--trabalho-fundo);
+  color: var(--texto);
 }
 
 .legenda-amostra.sem-escala {
@@ -2068,11 +2075,6 @@ textarea {
   color: #991b1b;
 }
 
-:root[data-tema="claro"] .cal-celula.eh-hoje .cal-numero,
-:root[data-tema="claro"] .legenda-amostra.hoje {
-  color: var(--texto);
-}
-
 :root[data-tema="claro"] .cal-badge-t,
 :root[data-tema="claro"] .legenda-amostra.feriado-trab,
 :root[data-tema="claro"] .inicio-faixa-tag {
@@ -2097,6 +2099,7 @@ textarea {
 
 .cal-trilho {
   display: flex;
+  gap: 16px;
   min-width: 0;
   width: 100%;
   max-width: 100%;

@@ -825,20 +825,40 @@ export function renderCalendario(container, contexto) {
   let pronto = false;
   let jaConfirmouTroca = false;
   let timerAssentar = null;
+  const slides = Array.from(calTrilho.children);
+
+  function obterPosicaoSlide(indice) {
+    const slide = slides[indice];
+    if (slide && slide.offsetLeft > 0) return slide.offsetLeft;
+    return indice * calTrilho.clientWidth;
+  }
+
+  function obterIndiceMaisProximo() {
+    const atual = calTrilho.scrollLeft;
+    let melhorIdx = 1;
+    let menorDist = Infinity;
+    for (let i = 0; i < slides.length; i += 1) {
+      const dist = Math.abs(atual - obterPosicaoSlide(i));
+      if (dist < menorDist) {
+        menorDist = dist;
+        melhorIdx = i;
+      }
+    }
+    return melhorIdx;
+  }
 
   function centralizarNoAtual() {
-    const largura = calTrilho.clientWidth;
-    if (largura > 0) {
-      calTrilho.scrollLeft = largura;
+    const pos = obterPosicaoSlide(1);
+    if (pos > 0) {
+      calTrilho.scrollLeft = pos;
     }
   }
 
   function confirmarSlideSeMudou() {
     if (!pronto || jaConfirmouTroca) return;
-    const largura = calTrilho.clientWidth;
-    if (largura <= 0) return;
+    if (calTrilho.clientWidth <= 0) return;
 
-    const idx = Math.round(calTrilho.scrollLeft / largura);
+    const idx = obterIndiceMaisProximo();
     if (idx === 0) {
       jaConfirmouTroca = true;
       onAtualizarEstado(
@@ -867,7 +887,7 @@ export function renderCalendario(container, contexto) {
       );
       return;
     }
-    calTrilho.scrollTo({ left: indice * largura, behavior: "smooth" });
+    calTrilho.scrollTo({ left: obterPosicaoSlide(indice), behavior: "smooth" });
   }
 
   btnAnterior.addEventListener("click", () => deslizarParaSlide(0));
@@ -877,10 +897,9 @@ export function renderCalendario(container, contexto) {
     "scroll",
     () => {
       if (!pronto || jaConfirmouTroca) return;
-      const largura = calTrilho.clientWidth;
-      if (largura <= 0) return;
+      if (calTrilho.clientWidth <= 0) return;
 
-      const idx = Math.max(0, Math.min(2, Math.round(calTrilho.scrollLeft / largura)));
+      const idx = obterIndiceMaisProximo();
       elTituloPeriodo.textContent = tituloDoPeriodo(periodos[idx]);
       atualizarCardFeriados(idx);
 

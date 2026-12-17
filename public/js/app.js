@@ -23,7 +23,7 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import { criarSeletorGrupos, obterHorariosDoTurno, renderConfig } from "./views/config.js";
 
-const VERSAO_APP = "1.1.15";
+const VERSAO_APP = "1.1.16";
 const CHAVE_TEMA = "escala-fc:tema";
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
@@ -1104,8 +1104,13 @@ function configurarRedimensionamentoTrilhos() {
   window.addEventListener("resize", () => {
     alinharTrilhoNaAbaAtiva(false);
     const calTrilho = elConteudo.querySelector(".cal-trilho");
-    if (calTrilho && calTrilho.clientWidth > 0) {
-      calTrilho.scrollLeft = calTrilho.clientWidth;
+    if (calTrilho) {
+      const segundoSlide = calTrilho.children[1];
+      if (segundoSlide && segundoSlide.offsetLeft > 0) {
+        calTrilho.scrollLeft = segundoSlide.offsetLeft;
+      } else if (calTrilho.clientWidth > 0) {
+        calTrilho.scrollLeft = calTrilho.clientWidth;
+      }
     }
   });
 }
