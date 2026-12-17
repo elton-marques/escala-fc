@@ -19,11 +19,11 @@ A free, offline-first, zero-dependency Progressive Web App (PWA) for Loss Preven
 | :---: | :---: | :---: |
 | <img src="./docs/screenshots/inicio-dark.png" alt="Home screen in dark theme" width="240" /> | <img src="./docs/screenshots/calendario-dark.png" alt="Monthly calendar in dark theme" width="240" /> | <img src="./docs/screenshots/config-light.png" alt="Settings screen in light theme" width="240" /> |
 
-## Features (v1.1.0)
+## Features (v1.2.0)
 
 - **Guided first-run setup:** on first visit, users choose their primary shift (**Opening** or **Closing**) and group (**Men: D1–D4** and **Women: HP1, HP2, I1** — with **D4** active and the others listed as *Coming soon*), followed by a PWA install prompt.
-- **Home dashboard:** today's status (with shift and break hours on workdays), selected group and current cycle week (1–4), next day off, upcoming 7 days (including holidays), and current month counters (total days off and worked Sundays).
-- **Monthly & annual calendar:** Monday-first monthly grid with horizontal **swipe** gestures on mobile to switch months/years, previous/next/Today controls, monthly holiday list, clickable 12-month annual overview, accessible legend (`F`, `D`, `T`/`T*`, `Fer`/`Fer*`, personal exception, Today, and pre-schedule dates), and day details dialog.
+- **Home dashboard:** today's status (with shift and break hours on workdays), selected group and current cycle week (1–4), next day off, upcoming 7 days (including holidays), and current month counters (total days off and worked Sundays, with a partial-month note when the schedule starts mid-month).
+- **Monthly & annual calendar:** Monday-first monthly grid with interactive horizontal **swipe** gestures across tabs and calendar views, previous/next/Today controls, clean color-coded cells without abbreviations (box and number colors distinguish days off, Sundays, confirmed/forecast/day-off holidays, personal exceptions, and Today), monthly holiday card above the legend, clickable 12-month annual overview, and day details dialog.
 - **Appearance selector:** choose between **Dark** (default), **Light**, or **Auto** (follows device system theme).
 - **Exceptions & day-off swaps:** register `folga_extra` (extra day off), `trabalho_extra` (extra workday), `ferias` (vacation), or `afastamento` (leave) for a single date or date range, with conflict detection and explicit confirmation, plus atomic linked day-off swaps (`trocaId`) with paired editing and deletion.
 - **Custom shift hours:** under **Settings → My hours**, one-tap switch between **Opening** (`07:45–17:39`, Sundays/holidays `08:45–18:19` with `12:00–13:10` break) and **Closing** (`11:00–20:54`), plus a preset for **Mid-shift** (`09:00–18:54`) and manual editing of start, end, and break times.
@@ -63,6 +63,7 @@ escala-fc/
     pwa.test.js
   package.json
   wrangler.jsonc
+  CHANGELOG.md
   README.md
   README.en.md
 ```

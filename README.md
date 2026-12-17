@@ -19,11 +19,11 @@ PWA gratuita, offline-first e sem dependências externas para consulta de dias d
 | :---: | :---: | :---: |
 | <img src="./docs/screenshots/inicio-dark.png" alt="Tela Início no tema escuro" width="240" /> | <img src="./docs/screenshots/calendario-dark.png" alt="Calendário mensal no tema escuro" width="240" /> | <img src="./docs/screenshots/config-light.png" alt="Configurações no tema claro" width="240" /> |
 
-## Recursos da versão atual (v1.1.0)
+## Recursos da versão atual (v1.2.0)
 
 - **Configuração inicial guiada:** no primeiro acesso, a pessoa escolhe seu turno principal (**Abertura** ou **Fechamento**) e seu grupo (**Masculino: D1–D4** e **Feminino: HP1, HP2, I1** — com **D4** ativo e os demais exibidos como *Em breve*), seguida do convite de instalação do PWA.
-- **Início:** situação de hoje (com horário e intervalo em dias de trabalho), grupo e semana atual do ciclo (1 a 4), próxima folga, próximos 7 dias (com feriados quando houver) e indicadores do mês atual (folgas e domingos trabalhados).
-- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, gesto de deslizar (**swipe**) no celular para mudar de mês/ano, botões anterior/próximo/Hoje, lista de feriados do mês, visão anual com os 12 meses clicáveis, legenda acessível (`F`, `D`, `T`/`T*`, `Fer`/`Fer*`, exceção pessoal, Hoje e sem escala) e modal de detalhes do dia.
+- **Início:** situação de hoje (com horário e intervalo em dias de trabalho), grupo e semana atual do ciclo (1 a 4), próxima folga, próximos 7 dias (com feriados quando houver) e indicadores do mês atual (folgas e domingos trabalhados, com indicação de contagem parcial quando a escala começa no meio do mês).
+- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, deslize horizontal interativo (**swipe** estilo app nativo) nas abas e no calendário, botões anterior/próximo/Hoje, visual limpo sem siglas nas células (usando cores da caixa e do número para folgas, domingos, feriados confirmados/previstos/com folga, exceções pessoais e Hoje), card de feriados do mês acima da legenda, visão anual com os 12 meses clicáveis e modal de detalhes do dia.
 - **Aparência configurável:** tema **Escuro** (padrão), **Claro** ou **Automático** seguindo o sistema do celular.
 - **Exceções e troca de folga:** cadastro de `folga_extra`, `trabalho_extra`, `ferias` e `afastamento` por data única ou período, detecção de conflitos com confirmação explícita e troca de folga atômica vinculada por `trocaId` (com edição em par e remoção conjunta).
 - **Horários personalizados:** em **Configurações → Meus horários**, troca rápida entre **Abertura** (`07:45–17:39`, dom/feriado `08:45–18:19` com intervalo `12:00–13:10`) e **Fechamento** (`11:00–20:54`), além de atalho para **Intermédio** (`09:00–18:54`) e edição livre de entrada, saída e intervalo.
@@ -63,6 +63,7 @@ escala-fc/
     pwa.test.js
   package.json
   wrangler.jsonc
+  CHANGELOG.md
   README.md
   README.en.md
 ```
