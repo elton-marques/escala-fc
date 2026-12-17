@@ -64,6 +64,8 @@ const ROTULOS_SITUACAO = Object.freeze({
 });
 
 const ROTULOS_EXCECAO = Object.freeze({
+  folga_banco_horas: "Folga de banco de horas",
+  folga_feriado: "Folga de feriado",
   folga_extra: "Folga extra",
   trabalho_extra: "Trabalho extra",
   ferias: "Férias",

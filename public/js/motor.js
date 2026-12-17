@@ -10,6 +10,8 @@ export const VERSAO_SCHEMA_GRUPOS = 1;
 export const STATUS_FERIADO_VALIDOS = Object.freeze(["trabalhado", "loja_fechada"]);
 
 export const TIPOS_EXCECAO_VALIDOS = Object.freeze([
+  "folga_banco_horas",
+  "folga_feriado",
   "folga_extra",
   "trabalho_extra",
   "ferias",
@@ -17,6 +19,8 @@ export const TIPOS_EXCECAO_VALIDOS = Object.freeze([
 ]);
 
 const MAPA_SITUACAO_EXCECAO = Object.freeze({
+  folga_banco_horas: "folga",
+  folga_feriado: "folga",
   folga_extra: "folga",
   trabalho_extra: "trabalho",
   ferias: "ferias",

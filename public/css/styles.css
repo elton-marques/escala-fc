@@ -1637,6 +1637,8 @@ textarea {
   color: var(--excecao);
 }
 
+.excecao-tag.tipo-folga_banco_horas,
+.excecao-tag.tipo-folga_feriado,
 .excecao-tag.tipo-folga_extra {
   background: var(--verde-fundo);
   color: var(--verde-texto);

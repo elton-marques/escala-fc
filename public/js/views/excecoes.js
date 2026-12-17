@@ -6,7 +6,11 @@ import {
 } from "../storage.js";
 import { formatarDataBR } from "./calendario.js";
 
+const TROCA_FOLGA_ATIVA = false;
+
 const OPCOES_TIPO = Object.freeze([
+  { valor: "folga_banco_horas", rotulo: "Folga de banco de horas" },
+  { valor: "folga_feriado", rotulo: "Folga de feriado" },
   { valor: "folga_extra", rotulo: "Folga extra" },
   { valor: "trabalho_extra", rotulo: "Trabalho extra" },
   { valor: "ferias", rotulo: "Férias" },
@@ -14,6 +18,8 @@ const OPCOES_TIPO = Object.freeze([
 ]);
 
 const ROTULOS_TIPO = Object.freeze({
+  folga_banco_horas: "Folga de banco de horas",
+  folga_feriado: "Folga de feriado",
   folga_extra: "Folga extra",
   trabalho_extra: "Trabalho extra",
   ferias: "Férias",
@@ -78,7 +84,7 @@ export function renderExcecoes(container, contexto) {
   container.replaceChildren();
 
   const excecoesGrupo = (dadosLocais.excecoes && dadosLocais.excecoes[grupo.id]) || {};
-  const modo = estadoTela.modo || "excecao"; // "excecao" | "troca"
+  const modo = TROCA_FOLGA_ATIVA ? estadoTela.modo || "excecao" : "excecao";
 
   // Bloqueio por dados corrompidos
   if (dadosBloqueados) {
@@ -147,13 +153,15 @@ export function renderExcecoes(container, contexto) {
   });
 
   const cardFormulario = criarEl("section", { className: "card form-card" });
-  cardFormulario.append(
-    criarEl(
-      "div",
-      { className: "cal-alternador alternador-cheio", attrs: { role: "group", "aria-label": "Tipo de cadastro" } },
-      [btnModoExcecao, btnModoTroca],
-    ),
-  );
+  if (TROCA_FOLGA_ATIVA) {
+    cardFormulario.append(
+      criarEl(
+        "div",
+        { className: "cal-alternador alternador-cheio", attrs: { role: "group", "aria-label": "Tipo de cadastro" } },
+        [btnModoExcecao, btnModoTroca],
+      ),
+    );
+  }
 
   if (modo === "excecao") {
     renderFormularioExcecao(cardFormulario, {
