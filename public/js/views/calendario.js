@@ -633,29 +633,7 @@ export function renderCalendario(container, contexto) {
     }
 
     slide.append(cabecalhoSemana, gradeEl);
-
-    if (grade.feriadosDoMes.length > 0) {
-      const listaFeriados = criarEl(
-        "ul",
-        { className: "lista-feriados-mes", attrs: { "aria-label": "Feriados deste mês" } },
-        grade.feriadosDoMes.map((info) => {
-          const [, , diaStr] = info.data.split("-");
-          return criarEl("li", { className: "item-feriado-mes" }, [
-            criarEl("span", {}, [
-              criarEl("span", {
-                className: "item-feriado-data",
-                text: `${diaStr}/${String(grade.mes).padStart(2, "0")}`,
-              }),
-              criarEl("span", { text: info.feriado.nome }),
-            ]),
-            criarEl("span", { className: "item-feriado-status", text: info.rotuloFeriado }),
-          ]);
-        }),
-      );
-      slide.append(listaFeriados);
-    }
-
-    return slide;
+    return { slide, grade };
   }
 
   function montarSlideAnual(ano) {
@@ -786,16 +764,63 @@ export function renderCalendario(container, contexto) {
     attrs: { "aria-live": "polite" },
   });
 
+  const gradesMensais = [];
+
   for (const p of periodos) {
-    const slide =
-      estadoCalendario.modo === "mensal"
-        ? montarSlideMensal(p.ano, p.mes)
-        : montarSlideAnual(p.ano);
-    calTrilho.append(slide);
+    if (estadoCalendario.modo === "mensal") {
+      const { slide, grade } = montarSlideMensal(p.ano, p.mes);
+      gradesMensais.push(grade);
+      calTrilho.append(slide);
+    } else {
+      calTrilho.append(montarSlideAnual(p.ano));
+    }
   }
 
+  const cardFeriados = criarEl("section", {
+    className: "card",
+    attrs: { "aria-label": "Feriados do mês" },
+  });
+
+  function atualizarCardFeriados(idx) {
+    if (estadoCalendario.modo !== "mensal") {
+      cardFeriados.hidden = true;
+      return;
+    }
+    const grade = gradesMensais[idx];
+    if (!grade || grade.feriadosDoMes.length === 0) {
+      cardFeriados.hidden = true;
+      cardFeriados.replaceChildren();
+      return;
+    }
+    cardFeriados.hidden = false;
+    const titulo = criarEl("h2", {
+      className: "titulo-secao",
+      text: `Feriados de ${NOMES_MESES[grade.mes - 1]}`,
+    });
+    const lista = criarEl(
+      "ul",
+      { className: "lista-feriados-mes lista-feriados-card", attrs: { "aria-label": "Feriados deste mês" } },
+      grade.feriadosDoMes.map((info) => {
+        const [, , diaStr] = info.data.split("-");
+        return criarEl("li", { className: "item-feriado-mes" }, [
+          criarEl("span", {}, [
+            criarEl("span", {
+              className: "item-feriado-data",
+              text: `${diaStr}/${String(grade.mes).padStart(2, "0")}`,
+            }),
+            criarEl("span", { text: info.feriado.nome }),
+          ]),
+          criarEl("span", { className: "item-feriado-status", text: info.rotuloFeriado }),
+        ]);
+      }),
+    );
+    cardFeriados.replaceChildren(titulo, lista);
+  }
+
+  atualizarCardFeriados(1);
+
   cardCalendario.append(calTrilho);
-  container.append(cardCalendario, criarLegenda());
+  container.append(cardCalendario, criarLegenda(), cardFeriados);
 
   let pronto = false;
   let jaConfirmouTroca = false;
@@ -857,6 +882,7 @@ export function renderCalendario(container, contexto) {
 
       const idx = Math.max(0, Math.min(2, Math.round(calTrilho.scrollLeft / largura)));
       elTituloPeriodo.textContent = tituloDoPeriodo(periodos[idx]);
+      atualizarCardFeriados(idx);
 
       if (timerAssentar !== null) {
         clearTimeout(timerAssentar);

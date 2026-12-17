@@ -21,46 +21,11 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
-    versao: "1.1.13",
+    versao: "1.1.14",
     itens: [
-      "Isolada a largura dos carrosséis com CSS containment e minimum-scale=1 para corrigir o zoom-out no app instalado no celular.",
-    ],
-  },
-  {
-    versao: "1.1.12",
-    itens: [
-      "Corrigida largura do viewport no celular para impedir zoom-out e manter a barra inferior fixa na tela.",
-    ],
-  },
-  {
-    versao: "1.1.11",
-    itens: [
-      "Corrigido bug de renderização da barra inferior no app instalado (PWA) no celular.",
-    ],
-  },
-  {
-    versao: "1.1.10",
-    itens: [
-      "Ocultada a barra de rolagem vertical visual nos painéis para um visual mais limpo ao deslizar entre abas.",
-    ],
-  },
-  {
-    versao: "1.1.9",
-    itens: [
-      "Corrigida exibição da barra de navegação inferior em todos os navegadores e tamanhos de tela.",
-    ],
-  },
-  {
-    versao: "1.1.8",
-    itens: [
-      "Deslize horizontal interativo (scroll-snap) nas abas e no Calendário: o conteúdo agora acompanha o dedo 1:1 com física nativa.",
-      "Rolagem vertical independente em cada aba, mantendo cabeçalho e barra inferior sempre fixos.",
-    ],
-  },
-  {
-    versao: "1.1.7",
-    itens: [
-      "Corrigido salto da barra inferior durante a animação de troca de aba.",
+      "Deslize horizontal interativo (estilo app nativo) nas abas e no Calendário, acompanhando o toque.",
+      "Legenda do Calendário em posição fixa ao navegar entre meses, com os feriados do mês exibidos logo abaixo.",
+      "Rolagem independente em cada aba e ajustes de estabilidade da barra inferior no app instalado.",
     ],
   },
   {

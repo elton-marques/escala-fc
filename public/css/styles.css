@@ -826,13 +826,19 @@ textarea {
 .cal-grade-mes {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-content: start;
   gap: 5px;
+  min-height: calc(6 * 56px + 5 * 5px);
 }
 
 @media (min-width: 600px) {
   .cal-cabecalho-semana,
   .cal-grade-mes {
     gap: 7px;
+  }
+
+  .cal-grade-mes {
+    min-height: calc(6 * 68px + 5 * 7px);
   }
 }
 
@@ -1014,6 +1020,12 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.lista-feriados-mes.lista-feriados-card {
+  margin: 0;
+  padding: 0;
+  border-top: none;
 }
 
 .item-feriado-mes {
