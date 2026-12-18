@@ -2231,3 +2231,99 @@ textarea {
   color: var(--texto-fraco);
   font-variant-numeric: tabular-nums;
 }
+
+/* =========================================================
+   TELA DE ABERTURA (SPLASH ANIMADA POR SESSÃO)
+   ========================================================= */
+.splash-abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #2dd46a 0%, #22c55e 58%, #16a34a 100%);
+  color: #05160b;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1), transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.splash-abertura[hidden] {
+  display: none;
+}
+
+.splash-abertura.saindo {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.splash-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px;
+}
+
+.splash-icone {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(4, 24, 12, 0.28);
+  animation: splashEntrarIcone 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.splash-titulo {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #05160b;
+  animation: splashEntrarTexto 460ms 90ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.splash-subtitulo {
+  margin: -8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(5, 22, 11, 0.68);
+  animation: splashEntrarTexto 460ms 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes splashEntrarIcone {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes splashEntrarTexto {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-abertura,
+  .splash-icone,
+  .splash-titulo,
+  .splash-subtitulo {
+    animation: none;
+    transition: none;
+  }
+}

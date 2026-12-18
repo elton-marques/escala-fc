@@ -34,6 +34,9 @@ const VERSAO_APP = "1.6.0";
 const CHAVE_TEMA = "escala-fc:tema";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const CHAVE_NOVIDADE_VISTA = "escala-fc:novidade-vista";
+const CHAVE_ULTIMA_SESSAO = "escala-fc:ultima-sessao";
+const DURACAO_SESSAO_MS = 30 * 60 * 1000; // 30 minutos
+const DURACAO_SPLASH_MS = 850;
 const NOVIDADE_ATUAL = Object.freeze({
   id: "v1.5.0-30-grupos",
   titulo: "Novidade: 30 grupos disponíveis!",
@@ -97,6 +100,7 @@ const elBannerAtualizacao = document.getElementById("banner-atualizacao");
 const elBtnAtualizarApp = document.getElementById("btn-atualizar-app");
 const elBannerInstalacao = document.getElementById("banner-instalacao");
 const elBannerNovidade = document.getElementById("banner-novidade");
+const elSplashAbertura = document.getElementById("splash-abertura");
 const elDialogoDetalhes = document.getElementById("modal-detalhes-dia");
 const botoesNav = Array.from(document.querySelectorAll(".nav-item[data-aba]"));
 
@@ -1401,8 +1405,83 @@ function configurarRedimensionamentoTrilhos() {
   });
 }
 
+function registrarAtividadeSessao() {
+  try {
+    window.localStorage.setItem(CHAVE_ULTIMA_SESSAO, String(Date.now()));
+  } catch {
+    // Ignora indisponibilidade de localStorage
+  }
+}
+
+function verificarNovaSessao() {
+  try {
+    const salvo = window.localStorage.getItem(CHAVE_ULTIMA_SESSAO);
+    if (!salvo) return true;
+    const ultimoTS = Number(salvo);
+    if (!Number.isFinite(ultimoTS)) return true;
+    return Date.now() - ultimoTS >= DURACAO_SESSAO_MS;
+  } catch {
+    return false;
+  }
+}
+
+function exibirSplashAnimada() {
+  if (!elSplashAbertura || prefereMovimentoReduzido()) {
+    return () => {};
+  }
+
+  elSplashAbertura.classList.remove("saindo");
+  elSplashAbertura.hidden = false;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", "#22c55e");
+  }
+
+  const inicioTS = Date.now();
+
+  return () => {
+    const decorrido = Date.now() - inicioTS;
+    const restante = Math.max(0, DURACAO_SPLASH_MS - decorrido);
+
+    setTimeout(() => {
+      aplicarTema(estado.temaPreferencia);
+      elSplashAbertura.classList.add("saindo");
+      setTimeout(() => {
+        elSplashAbertura.hidden = true;
+        elSplashAbertura.classList.remove("saindo");
+      }, 340);
+    }, restante);
+  };
+}
+
+function iniciarSplashSeNovaSessao() {
+  const novaSessao = verificarNovaSessao();
+  registrarAtividadeSessao();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      registrarAtividadeSessao();
+    } else if (document.visibilityState === "visible") {
+      if (verificarNovaSessao()) {
+        registrarAtividadeSessao();
+        const encerrar = exibirSplashAnimada();
+        encerrar();
+      } else {
+        registrarAtividadeSessao();
+      }
+    }
+  });
+
+  if (!novaSessao) {
+    return () => {};
+  }
+
+  return exibirSplashAnimada();
+}
+
 async function iniciar() {
   configurarTema();
+  const encerrarSplash = iniciarSplashSeNovaSessao();
   configurarAvisoPrimeiraAbertura();
   configurarDialogoBackdrop(elDialogoDetalhes);
   configurarRedimensionamentoTrilhos();
@@ -1421,7 +1500,9 @@ async function iniciar() {
     registrarObservadoresDeDia();
     renderizarAbaAtiva();
     renderizarBannerNovidade();
+    encerrarSplash();
   } catch (erro) {
+    encerrarSplash();
     elSubtituloGrupo.textContent = "Erro ao carregar";
     mostrarAlerta(
       erro instanceof Error ? erro.message : "Erro inesperado ao carregar o app.",

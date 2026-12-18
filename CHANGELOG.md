@@ -5,6 +5,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 ## [Em preparação]
 
 - Otimizada a fluidez do deslize no Calendário (cache das posições dos slides e atualização do título/feriados apenas quando o mês muda, reduzindo travamentos em aparelhos mais simples).
+- Tela de abertura animada em verde com logo e título em preto, exibida apenas ao iniciar uma nova sessão (após 30 minutos de inatividade).
 
 ## [1.6.0] - 2026-12-18
 
