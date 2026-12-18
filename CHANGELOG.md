@@ -4,6 +4,11 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- *(nenhuma alteração pendente)*
+
+## [1.6.0] - 2026-12-18
+
+- Adicionada exportação de folgas para a agenda do celular (`.ics`) em **Configurações → Exportar para agenda** (próximos 30 ou 90 dias), com lembrete automático na véspera às 19:00.
 - Atualizados metadados (`index.html`, `manifest.webmanifest`, `package.json`) e documentação (`README.md` e `README.en.md`) para refletir os 30 grupos ativos e remover referências antigas a "apenas D4" ou "apenas Prevenção de Perdas".
 
 ## [1.5.0] - 2026-12-18

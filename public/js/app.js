@@ -30,7 +30,7 @@ import {
   renderConfig,
 } from "./views/config.js";
 
-const VERSAO_APP = "1.5.0";
+const VERSAO_APP = "1.6.0";
 const CHAVE_TEMA = "escala-fc:tema";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const CHAVE_NOVIDADE_VISTA = "escala-fc:novidade-vista";
@@ -884,6 +884,7 @@ function renderizarAbaAtiva(apenasAba = null) {
       gruposConfig: estado.gruposConfig,
       setor: estado.setorAtivo,
       grupo: estado.grupoAtivo,
+      feriados: estado.feriados,
       dadosLocais: estado.dadosLocais,
       dadosBloqueados: estado.dadosBloqueados,
       dataHojeISO: estado.dataHojeISO,

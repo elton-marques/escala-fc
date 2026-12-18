@@ -1,4 +1,5 @@
 import { analisarBackupJSON, exportarBackupJSON } from "../storage.js";
+import { gerarCalendarioICS } from "../ics.js";
 
 function criarEl(tag, opcoes = {}, filhos = []) {
   const el = document.createElement(tag);
@@ -20,6 +21,13 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 }
 
 const HISTORICO_VERSOES = Object.freeze([
+  {
+    versao: "1.6.0",
+    data: "18/12/2026",
+    itens: [
+      "Exportação de folgas para a agenda do celular (.ics) para os próximos 30 ou 90 dias, já com lembrete automático na véspera às 19:00.",
+    ],
+  },
   {
     versao: "1.5.0",
     data: "18/12/2026",
@@ -488,6 +496,7 @@ export function renderConfig(container, contexto) {
     gruposConfig,
     setor = null,
     grupo,
+    feriados = {},
     dadosLocais,
     dadosBloqueados,
     dataHojeISO,
@@ -869,6 +878,74 @@ export function renderConfig(container, contexto) {
     acordeaoHorarios,
   ]);
 
+  // 2.5. Exportar folgas para a agenda do celular (.ics)
+  function baixarFolgasICS(dias) {
+    if (!grupo) return;
+    try {
+      const excecoesGrupo = (dadosLocais.excecoes && dadosLocais.excecoes[grupo.id]) || {};
+      const resultado = gerarCalendarioICS({
+        grupo,
+        feriados,
+        excecoesGrupo,
+        dataInicioISO: dataHojeISO,
+        dias,
+      });
+
+      if (resultado.totalFolgas === 0) {
+        onAtualizarEstadoConfig({
+          mensagem: `Nenhuma folga cadastrada nos próximos ${dias} dias para o grupo ${grupo.nome}.`,
+          tipoMensagem: "aviso",
+        });
+        return;
+      }
+
+      const blob = new Blob([resultado.conteudo], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `escala-fc-folgas-${grupo.id}-${dias}d.ics`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      const palavraFolga = resultado.totalFolgas === 1 ? "folga exportada" : "folgas exportadas";
+      onAtualizarEstadoConfig({
+        mensagem: `${resultado.totalFolgas} ${palavraFolga} (próximos ${dias} dias) com lembrete às 19:00 da véspera.`,
+        tipoMensagem: "sucesso",
+      });
+    } catch (erro) {
+      onAtualizarEstadoConfig({
+        mensagem:
+          erro instanceof Error ? erro.message : "Não foi possível exportar as folgas para a agenda.",
+        tipoMensagem: "erro",
+      });
+    }
+  }
+
+  const btnExportar30 = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "Próximos 30 dias (.ics)",
+    attrs: { type: "button" },
+  });
+  btnExportar30.addEventListener("click", () => baixarFolgasICS(30));
+
+  const btnExportar90 = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "Próximos 90 dias (.ics)",
+    attrs: { type: "button" },
+  });
+  btnExportar90.addEventListener("click", () => baixarFolgasICS(90));
+
+  const cardAgenda = criarEl("section", { className: "card" }, [
+    criarEl("h2", { className: "titulo-secao", text: "Exportar para agenda" }),
+    criarEl("p", {
+      className: "texto-suave",
+      text: "Baixe suas próximas folgas para abrir no Google Agenda ou Calendário do iPhone, já com aviso automático na véspera às 19:00.",
+    }),
+    criarEl("div", { className: "acoes-linha" }, [btnExportar30, btnExportar90]),
+  ]);
+
   // 3. Backup (Exportar e Importar JSON)
   const btnExportar = criarEl("button", {
     className: "btn btn-secundario",
@@ -1245,6 +1322,7 @@ export function renderConfig(container, contexto) {
   }
   cards.push(
     cardAparencia,
+    cardAgenda,
     cardInstalar,
     cardCompartilhar,
     cardBackup,
