@@ -4,7 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- *(nenhuma alteração pendente)*
+- Refinado o bloco **Comparar folga em comum** no Calendário: reposicionado abaixo da legenda, substituído o `<select>` nativo pelo seletor visual em grade com busca rápida e ajustado o texto para citar apenas outro grupo.
 
 ## [1.7.0] - 2026-12-18
 

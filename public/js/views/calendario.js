@@ -4,7 +4,7 @@ import {
   obterDiaSemanaISO,
   resolverDia,
 } from "../motor.js";
-import { HORARIOS_ATIVOS } from "./config.js";
+import { HORARIOS_ATIVOS, criarSeletorGrupos } from "./config.js";
 
 export const NOMES_MESES = Object.freeze([
   "Janeiro",
@@ -955,44 +955,60 @@ export function renderCalendario(container, contexto) {
     attrs: { "aria-label": "Feriados do mês" },
   });
 
-  // Card compacto para comparar folga em comum com outro grupo
+  // Card compacto para comparar folga em comum com outro grupo (abaixo da legenda)
   const elComparacaoResultado = criarEl("div", { className: "comparacao-resultado" });
   let cardComparacao = null;
 
   if (outrosGrupos.length > 0) {
-    const selectComparacao = criarEl("select", {
-      className: "campo-input",
-      attrs: {
-        id: "cal-comparar-grupo",
-        "aria-label": "Escolher grupo para comparar folgas",
-      },
-    });
-    selectComparacao.append(criarEl("option", { text: "Nenhum grupo", attrs: { value: "" } }));
-    for (const g of outrosGrupos) {
-      const opt = criarEl("option", { text: `Grupo ${g.nome}`, attrs: { value: g.id } });
-      if (grupoComparacao && grupoComparacao.id === g.id) {
-        opt.selected = true;
-      }
-      selectComparacao.append(opt);
-    }
-    selectComparacao.addEventListener("change", () => {
-      onAtualizarEstado({
-        grupoComparacaoId: selectComparacao.value || null,
-      });
-    });
+    const linhasResumoComp = [
+      criarEl("div", { className: "resumo-horario-linha" }, [
+        criarEl("div", {}, [
+          criarEl("span", { className: "resumo-horario-rotulo", text: "Grupo comparado" }),
+          criarEl("span", {
+            className: "resumo-horario-valor",
+            text: grupoComparacao ? `Grupo ${grupoComparacao.nome}` : "Nenhum selecionado",
+          }),
+        ]),
+        grupoComparacao
+          ? (() => {
+              const btnLimparComp = criarEl("button", {
+                className: "btn btn-secundario btn-compacto",
+                text: "Limpar",
+                attrs: { type: "button" },
+              });
+              btnLimparComp.addEventListener("click", () => {
+                onAtualizarEstado({ grupoComparacaoId: null });
+              });
+              return btnLimparComp;
+            })()
+          : null,
+      ]),
+    ];
 
-    const linhaControle = criarEl("div", { className: "comparacao-linha" }, [selectComparacao]);
-    if (grupoComparacao) {
-      const btnLimparComp = criarEl("button", {
-        className: "btn btn-secundario btn-compacto",
-        text: "Limpar",
-        attrs: { type: "button" },
-      });
-      btnLimparComp.addEventListener("click", () => {
-        onAtualizarEstado({ grupoComparacaoId: null });
-      });
-      linhaControle.append(btnLimparComp);
-    }
+    const resumoComparacao = criarEl("div", { className: "resumo-horarios" }, linhasResumoComp);
+
+    const configOutros = {
+      grupos: outrosGrupos,
+      gruposEmBreve: [],
+    };
+
+    const acordeaoComparar = criarEl("details", { className: "acordeao-legal" }, [
+      criarEl("summary", {
+        className: "acordeao-titulo",
+        text: grupoComparacao ? "Trocar grupo comparado" : "Escolher grupo",
+      }),
+      criarEl("p", {
+        className: "campo-ajuda",
+        text: "Selecione outro grupo para destacar os dias de folga em comum no calendário.",
+      }),
+      criarSeletorGrupos({
+        gruposConfig: configOutros,
+        grupoAtivoId: grupoComparacao ? grupoComparacao.id : null,
+        onSelecionarGrupo: (novoId) => {
+          onAtualizarEstado({ grupoComparacaoId: novoId });
+        },
+      }),
+    ]);
 
     cardComparacao = criarEl(
       "section",
@@ -1001,10 +1017,11 @@ export function renderCalendario(container, contexto) {
         criarEl("h2", { className: "titulo-secao", text: "Comparar folga em comum" }),
         criarEl("p", {
           className: "texto-suave",
-          text: "Escolha o grupo de um colega ou familiar para destacar os dias em que vocês folgam juntos.",
+          text: "Compare sua escala com outro grupo para ver os dias de folga em comum.",
         }),
-        linhaControle,
+        resumoComparacao,
         elComparacaoResultado,
+        acordeaoComparar,
       ],
     );
   }
@@ -1108,9 +1125,8 @@ export function renderCalendario(container, contexto) {
   atualizarDetalhesSlide(1);
 
   cardCalendario.append(calTrilho);
-  const elementosTela = [cardCalendario];
+  const elementosTela = [cardCalendario, cardFeriados, criarLegenda(grupoComparacao)];
   if (cardComparacao) elementosTela.push(cardComparacao);
-  elementosTela.push(cardFeriados, criarLegenda(grupoComparacao));
   container.append(...elementosTela);
 
   let pronto = false;
