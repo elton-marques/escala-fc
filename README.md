@@ -7,7 +7,7 @@
 
 > **Aviso:** Este aplicativo é independente e não oficial. As datas exibidas são uma previsão — em caso de dúvida, confirme sempre na escala oficial da empresa.
 
-PWA gratuita, offline-first e sem dependências externas para consulta de dias de trabalho e folga da Prevenção de Perdas.
+PWA gratuita, offline-first e sem dependências externas para consulta de dias de trabalho, folgas, feriados e exceções pessoais na escala 5×2.
 
 **Acesso ao aplicativo:** https://escala.eltonmarques.com
 
@@ -19,16 +19,17 @@ PWA gratuita, offline-first e sem dependências externas para consulta de dias d
 | :---: | :---: | :---: |
 | <img src="./docs/screenshots/inicio-dark.png?raw=true&v=1.2.0" alt="Tela Início no tema escuro" width="240" /> | <img src="./docs/screenshots/calendario-dark.png?raw=true&v=1.2.0" alt="Calendário mensal no tema escuro" width="240" /> | <img src="./docs/screenshots/config-light.png?raw=true&v=1.2.0" alt="Configurações no tema claro" width="240" /> |
 
-## Recursos da versão atual (v1.2.0)
+## Recursos da versão atual (v1.5.0)
 
-- **Configuração inicial guiada:** no primeiro acesso, a pessoa escolhe seu turno principal (**Abertura** ou **Fechamento**) e seu grupo (**Masculino: D1–D4** e **Feminino: HP1, HP2, I1** — com **D4** ativo e os demais exibidos como *Em breve*), seguida do convite de instalação do PWA.
-- **Início:** situação de hoje (com horário e intervalo em dias de trabalho), grupo e semana atual do ciclo (1 a 4), próxima folga, próximos 7 dias (com feriados quando houver) e indicadores do mês atual (folgas e domingos trabalhados, com indicação de contagem parcial quando a escala começa no meio do mês).
-- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, deslize horizontal interativo (**swipe** estilo app nativo) nas abas e no calendário, botões anterior/próximo/Hoje, visual limpo sem siglas nas células (usando cores da caixa e do número para folgas, domingos, feriados confirmados/previstos/com folga, exceções pessoais e Hoje), card de feriados do mês acima da legenda, visão anual com os 12 meses clicáveis e modal de detalhes do dia.
+- **30 grupos cadastrados com busca rápida:** no primeiro acesso e em **Configurações → Grupo da escala**, o usuário escolhe entre os 30 grupos disponíveis (`D1–D4`, `HP1`, `HP2`, `I1`, `N1–N7`, `Q1–Q4`, `QE1–QE4`, `S`, `W1–W4`, `X`, `Y` e `Z`), com campo de busca instantânea.
+  - **14 grupos completos para o ano inteiro:** `D1`, `D4`, `HP1` (4 semanas), `S` e `N7` (folga fixa), `X`, `Y`, `Z` (3 semanas) e `N1–N6` (6 semanas).
+  - **16 grupos com 3 semanas confirmadas (`14/12/2026` a `03/01/2027`):** `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4` e `W1–W4`, limitados por `vigenteAte` até a confirmação da 4ª semana do ciclo (sem projeção fictícia).
+- **Início:** situação de hoje (**Trabalho** / **Folga**), grupo e semana atual do ciclo (ou *Folga fixa*), próxima folga, próximos 7 dias (com feriados quando houver) e indicadores do mês atual (folgas e domingos trabalhados, com indicação de contagem parcial quando o mês tem dias sem escala cadastrada).
+- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, deslize horizontal interativo (**swipe** estilo app nativo) nas abas e no calendário, botões anterior/próximo/Hoje, visual limpo sem siglas nas células (cores da caixa e do número destacam folgas, domingos, feriados confirmados/previstos/com folga, exceções pessoais e Hoje), card de feriados do mês acima da legenda, visão anual com os 12 meses clicáveis e modal de detalhes do dia.
 - **Aparência configurável:** tema **Escuro** (padrão), **Claro** ou **Automático** seguindo o sistema do celular.
-- **Exceções e troca de folga:** cadastro de `folga_extra`, `trabalho_extra`, `ferias` e `afastamento` por data única ou período, detecção de conflitos com confirmação explícita e troca de folga atômica vinculada por `trocaId` (com edição em par e remoção conjunta).
-- **Horários personalizados:** em **Configurações → Meus horários**, troca rápida entre **Abertura** (`07:45–17:39`, dom/feriado `08:45–18:19` com intervalo `12:00–13:10`) e **Fechamento** (`11:00–20:54`), além de atalho para **Intermédio** (`09:00–18:54`) e edição livre de entrada, saída e intervalo.
+- **Exceções pessoais:** cadastro de **Folga de banco de horas**, **Folga de feriado**, **Folga extra**, **Trabalho extra**, **Férias** e **Afastamento** por data única ou período, com detecção de conflitos e confirmação explícita. *(Recursos de troca de folga, horários personalizados e setores permanecem em standby no código para ativação futura.)*
 - **Backup e privacidade:** sem login, sem backend, sem cookies de rastreamento e sem analytics; todos os dados ficam apenas no `localStorage` do navegador (`escala-fc:dados`), com exportação e importação atômica em JSON com prévia.
-- **PWA offline e atualização controlada:** ícones próprios (`192×192`, `512×512`, `maskable` e `apple-touch-icon` `180×180`), funcionamento offline após o primeiro cache completo e atualização controlada pelo banner **“Atualização disponível”** sem apagar dados locais.
+- **PWA offline e atualização controlada:** ícones próprios (`192×192`, `512×512`, `maskable` e `apple-touch-icon` `180×180`), funcionamento offline após o primeiro cache completo, indicador em Configurações quando o app já está instalado e atualização controlada pelo banner **“Atualização disponível”** sem apagar dados locais.
 
 ## Arquitetura e estrutura
 
@@ -73,7 +74,7 @@ escala-fc/
 Requisitos: **Node.js 20+** (testado em Node 24). Não há dependências externas (`npm install` não é necessário).
 
 ```bash
-# Rodar toda a suíte de testes (39 testes com node --test)
+# Rodar toda a suíte de testes (41 testes com node --test)
 npm test
 ```
 
@@ -118,8 +119,8 @@ Os grupos ficam configurados em `public/data/grupos.json`, sem necessidade de al
 
 2. Regras de validação obrigatórias:
    - `id`: único, minúsculo e simples (ex.: `d1`, `d4`, `hp1`, `i1`).
-   - `vigenteDesde` e `ancora`: datas válidas `AAAA-MM-DD`; `ancora` **deve ser uma segunda-feira** e não pode ser posterior a `vigenteDesde`.
-   - `semanas`: exatamente 4 semanas; cada semana lista os dias de folga entre `1` (segunda) e `7` (domingo), sem duplicatas.
+   - `vigenteDesde` e `ancora`: datas válidas `AAAA-MM-DD`; `ancora` **deve ser uma segunda-feira** e não pode ser posterior a `vigenteDesde`. Opcionalmente, `vigenteAte` limita o fim de uma escala parcial.
+   - `semanas`: entre 1 e 12 semanas (ex.: 1 para folga fixa, 3, 4 ou 6 para ciclos rotativos); cada semana lista os dias de folga entre `1` (segunda) e `7` (domingo), sem duplicatas.
    - `entrada`, `saida` e `intervalo`: formato `HH:mm` com `entrada < intervalo[0] < intervalo[1] < saida`.
    - Para alterar uma escala no futuro **sem mudar o histórico**, adicione uma nova versão em `escalas` com `vigenteDesde` posterior (ordenadas de forma crescente), podendo manter a `ancora` anterior para preservar a fase do ciclo.
 
@@ -161,17 +162,17 @@ npx wrangler deploy
 
 ## Checklist de validação em celular
 
-- **Android (Chrome):** abrir a URL HTTPS, escolher turno e grupo, instalar pelo botão **Instalar app**, ativar o modo avião e confirmar o uso offline em todas as abas.
+- **Android (Chrome):** abrir a URL HTTPS, escolher o grupo, instalar pelo botão **Instalar app**, ativar o modo avião e confirmar o uso offline em todas as abas.
 - **iPhone (Safari):** abrir a URL HTTPS, usar **Compartilhar → Adicionar à Tela de Início**, abrir pelo ícone e testar no modo avião.
 - **Atualização controlada:** ao publicar nova versão, validar que aparece **“Atualização disponível”**, que tocar em **Atualizar** recarrega uma única vez e que as exceções salvas no `localStorage` permanecem intactas.
 
 ## Planos futuros (roadmap)
 
-1. **Novos grupos confirmados:** cadastrar as escalas oficiais de **D1–D3** (Masculino) e **HP1, HP2, I1** (Feminino) em `public/data/grupos.json`, além do horário padrão de **Fechamento** nos domingos e feriados.
-2. **Gestão ampliada de escalas e horários individuais:** evoluir o cadastro de turnos conforme as particularidades de cada grupo/setor.
+1. **Completar a 4ª semana dos grupos parciais:** assim que sair a 4ª semana oficial de `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4` e `W1–W4`, remover o limite `vigenteAte` para liberar o cálculo do ano inteiro.
+2. **Organização por setores e horários (opcional):** reativar filtros por setor e horários individuais quando os turnos e vínculos de cada filial/setor forem mapeados.
 3. **Demandas e atividades por dia:** permitir registrar tarefas/demandas em datas específicas, integradas ao calendário e ao resumo do dia.
 4. **Exportação `.ics` (Google Agenda):** gerar arquivo de calendário com as folgas do ciclo para lembretes nativos.
-5. **Refino visual e de experiência:** nova rodada dedicada de design após o uso inicial pela equipe.
+5. **Refino visual e de experiência:** ajustes contínuos com base no uso real pela equipe.
 
 ## Licença
 

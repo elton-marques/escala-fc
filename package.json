@@ -1,7 +1,7 @@
 {
   "name": "escala-fc",
-  "version": "1.2.0",
-  "description": "PWA independente para consulta da escala de trabalho e folgas da Prevenção de Perdas (grupo D4).",
+  "version": "1.5.0",
+  "description": "PWA independente e offline-first para consulta de escalas 5×2, folgas, feriados e exceções pessoais.",
   "private": true,
   "type": "module",
   "scripts": {

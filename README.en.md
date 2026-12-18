@@ -7,7 +7,7 @@
 
 > **Disclaimer:** This is an independent, unofficial tool. Displayed dates are a forecast — when in doubt, always confirm with the company's official schedule.
 
-A free, offline-first, zero-dependency Progressive Web App (PWA) for Loss Prevention team members to check workdays, days off, holidays, and personal schedule exceptions directly from their phones.
+A free, offline-first, zero-dependency Progressive Web App (PWA) for checking 5×2 workdays, days off, holidays, and personal schedule exceptions directly from your phone.
 
 **Live app:** https://escala.eltonmarques.com
 
@@ -19,16 +19,17 @@ A free, offline-first, zero-dependency Progressive Web App (PWA) for Loss Preven
 | :---: | :---: | :---: |
 | <img src="./docs/screenshots/inicio-dark.png?raw=true&v=1.2.0" alt="Home screen in dark theme" width="240" /> | <img src="./docs/screenshots/calendario-dark.png?raw=true&v=1.2.0" alt="Monthly calendar in dark theme" width="240" /> | <img src="./docs/screenshots/config-light.png?raw=true&v=1.2.0" alt="Settings screen in light theme" width="240" /> |
 
-## Features (v1.2.0)
+## Features (v1.5.0)
 
-- **Guided first-run setup:** on first visit, users choose their primary shift (**Opening** or **Closing**) and group (**Men: D1–D4** and **Women: HP1, HP2, I1** — with **D4** active and the others listed as *Coming soon*), followed by a PWA install prompt.
-- **Home dashboard:** today's status (with shift and break hours on workdays), selected group and current cycle week (1–4), next day off, upcoming 7 days (including holidays), and current month counters (total days off and worked Sundays, with a partial-month note when the schedule starts mid-month).
+- **30 groups with instant search:** on first visit and under **Settings → Group**, users choose from 30 available groups (`D1–D4`, `HP1`, `HP2`, `I1`, `N1–N7`, `Q1–Q4`, `QE1–QE4`, `S`, `W1–W4`, `X`, `Y`, and `Z`) with an instant search filter.
+  - **14 full-year cycles:** `D1`, `D4`, `HP1` (4-week), `S` & `N7` (fixed days off), `X`, `Y`, `Z` (3-week), and `N1–N6` (6-week).
+  - **16 partial 3-week schedules (`2026-12-14` through `2027-01-03`):** `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4`, and `W1–W4`, capped via `vigenteAte` until week 4 is confirmed (zero fabricated projections).
+- **Home dashboard:** today's status (**Work** / **Day off**), selected group and current cycle week (or *Fixed days off*), next day off, upcoming 7 days (including holidays), and current month counters (total days off and worked Sundays, with a partial-month note whenever days lack a registered schedule).
 - **Monthly & annual calendar:** Monday-first monthly grid with interactive horizontal **swipe** gestures across tabs and calendar views, previous/next/Today controls, clean color-coded cells without abbreviations (box and number colors distinguish days off, Sundays, confirmed/forecast/day-off holidays, personal exceptions, and Today), monthly holiday card above the legend, clickable 12-month annual overview, and day details dialog.
 - **Appearance selector:** choose between **Dark** (default), **Light**, or **Auto** (follows device system theme).
-- **Exceptions & day-off swaps:** register `folga_extra` (extra day off), `trabalho_extra` (extra workday), `ferias` (vacation), or `afastamento` (leave) for a single date or date range, with conflict detection and explicit confirmation, plus atomic linked day-off swaps (`trocaId`) with paired editing and deletion.
-- **Custom shift hours:** under **Settings → My hours**, one-tap switch between **Opening** (`07:45–17:39`, Sundays/holidays `08:45–18:19` with `12:00–13:10` break) and **Closing** (`11:00–20:54`), plus a preset for **Mid-shift** (`09:00–18:54`) and manual editing of start, end, and break times.
+- **Personal exceptions:** register **Comp time off** (`folga_banco_horas`), **Holiday off** (`folga_feriado`), **Extra day off** (`folga_extra`), **Extra workday** (`trabalho_extra`), **Vacation** (`ferias`), or **Leave** (`afastamento`) for a single date or date range, with conflict detection and explicit confirmation. *(Day-off swaps, custom shift hours, and department filters remain in standby in the codebase for future activation.)*
 - **Backup & privacy:** no login, no backend, no tracking cookies, and no third-party analytics. All user data stays locally in the browser's `localStorage` (`escala-fc:dados`), with atomic JSON backup export and validated import preview.
-- **Offline PWA & controlled updates:** custom app icons (`192×192`, `512×512`, `maskable`, and `180×180` Apple touch icon), full offline support after initial precache, and user-controlled updates via an **"Update available"** banner that never wipes local data.
+- **Offline PWA & controlled updates:** custom app icons (`192×192`, `512×512`, `maskable`, and `180×180` Apple touch icon), full offline support after initial precache, installed-app status indicator in Settings, and user-controlled updates via an **"Update available"** banner that never wipes local data.
 
 ## Architecture & project structure
 
@@ -73,7 +74,7 @@ escala-fc/
 Requirements: **Node.js 20+** (tested on Node 24). No `npm install` needed.
 
 ```bash
-# Run the full test suite (39 tests via node --test)
+# Run the full test suite (41 tests via node --test)
 npm test
 ```
 
@@ -118,8 +119,8 @@ Groups are configured declaratively in `public/data/grupos.json` — no changes 
 
 2. Required validation rules:
    - `id`: unique, lowercase identifier (e.g., `d1`, `d4`, `hp1`, `i1`).
-   - `vigenteDesde` and `ancora`: valid `YYYY-MM-DD` dates; `ancora` **must be a Monday** and cannot be later than `vigenteDesde`.
-   - `semanas`: exactly 4 weeks; each week lists day-off numbers from `1` (Monday) to `7` (Sunday), with no duplicates.
+   - `vigenteDesde` and `ancora`: valid `YYYY-MM-DD` dates; `ancora` **must be a Monday** and cannot be later than `vigenteDesde`. Optional `vigenteAte` caps the end date of a partial schedule.
+   - `semanas`: between 1 and 12 weeks (e.g., 1 for fixed days off, or 3, 4, 6 for rotating cycles); each week lists day-off numbers from `1` (Monday) to `7` (Sunday), with no duplicates.
    - `entrada`, `saida`, and `intervalo`: `HH:mm` format with `entrada < intervalo[0] < intervalo[1] < saida`.
    - To update a group's schedule in the future **without altering historical dates**, append a new version to `escalas` with a later `vigenteDesde` (sorted ascending). You may keep the previous `ancora` to preserve cycle phase.
 
@@ -161,17 +162,17 @@ npx wrangler deploy
 
 ## Mobile validation checklist
 
-- **Android (Chrome):** open the HTTPS URL, select shift and group, install via **Install app**, enable airplane mode, and verify full offline navigation across all tabs.
+- **Android (Chrome):** open the HTTPS URL, select a group, install via **Install app**, enable airplane mode, and verify full offline navigation across all tabs.
 - **iPhone (Safari):** open the HTTPS URL, tap **Share → Add to Home Screen**, launch from the home icon, and verify offline usage.
 - **Controlled updates:** after publishing a new version, confirm the **"Update available"** banner appears, reloads once when tapped, and preserves all saved `localStorage` exceptions.
 
 ## Roadmap
 
-1. **Additional confirmed groups:** add official schedules for **D1–D3** (Men) and **HP1, HP2, I1** (Women) in `public/data/grupos.json`, plus confirmed Sunday/holiday **Closing** hours.
-2. **Expanded individual schedule management:** evolve shift and schedule options for different team/department needs.
+1. **Complete week 4 for partial groups:** once week 4 is confirmed for `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4`, and `W1–W4`, remove `vigenteAte` to unlock full-year calculations.
+2. **Department & shift-hour options (optional):** re-enable department filtering and custom shift hours once store/department mappings are confirmed.
 3. **Daily tasks & demands:** allow users to record tasks or responsibilities for specific dates, integrated into the calendar and daily summary.
 4. **`.ics` export (Google Calendar):** export cycle days off as an `.ics` file for native calendar reminders.
-5. **Further UI/UX refinement:** dedicated visual polish pass based on real team feedback.
+5. **Further UI/UX refinement:** ongoing polish based on real team feedback.
 
 ## License
 

@@ -4,7 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- *(nenhuma alteração pendente)*
+- Atualizados metadados (`index.html`, `manifest.webmanifest`, `package.json`) e documentação (`README.md` e `README.en.md`) para refletir os 30 grupos ativos e remover referências antigas a "apenas D4" ou "apenas Prevenção de Perdas".
 
 ## [1.5.0] - 2026-12-18
 

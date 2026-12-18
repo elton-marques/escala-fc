@@ -1,7 +1,7 @@
 {
   "name": "Escala FC",
   "short_name": "Escala FC",
-  "description": "Consulta independente e não oficial de dias de trabalho e folga da escala de Prevenção de Perdas.",
+  "description": "Consulta independente e não oficial de dias de trabalho e folga da escala 5×2.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
