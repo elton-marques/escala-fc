@@ -2193,6 +2193,7 @@ textarea {
   max-width: 100%;
   width: 100%;
   padding: 0;
+  contain: layout style;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }

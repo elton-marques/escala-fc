@@ -4,7 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- *(nenhuma alteração pendente)*
+- Otimizada a fluidez do deslize no Calendário (cache das posições dos slides e atualização do título/feriados apenas quando o mês muda, reduzindo travamentos em aparelhos mais simples).
 
 ## [1.6.0] - 2026-12-18
 

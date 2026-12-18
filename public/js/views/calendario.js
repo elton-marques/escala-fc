@@ -834,20 +834,31 @@ export function renderCalendario(container, contexto) {
   let pronto = false;
   let jaConfirmouTroca = false;
   let timerAssentar = null;
+  let ultimoIdxExibido = 1;
+  let larguraCache = 0;
+  let posicoesSlides = [0, 0, 0];
   const slides = Array.from(calTrilho.children);
 
+  function atualizarMedidasSlides() {
+    larguraCache = calTrilho.clientWidth;
+    posicoesSlides = slides.map((slide, indice) =>
+      slide && slide.offsetLeft > 0 ? slide.offsetLeft : indice * larguraCache,
+    );
+  }
+
   function obterPosicaoSlide(indice) {
-    const slide = slides[indice];
-    if (slide && slide.offsetLeft > 0) return slide.offsetLeft;
-    return indice * calTrilho.clientWidth;
+    if (larguraCache === 0) {
+      atualizarMedidasSlides();
+    }
+    return posicoesSlides[indice] || 0;
   }
 
   function obterIndiceMaisProximo() {
     const atual = calTrilho.scrollLeft;
     let melhorIdx = 1;
     let menorDist = Infinity;
-    for (let i = 0; i < slides.length; i += 1) {
-      const dist = Math.abs(atual - obterPosicaoSlide(i));
+    for (let i = 0; i < posicoesSlides.length; i += 1) {
+      const dist = Math.abs(atual - posicoesSlides[i]);
       if (dist < menorDist) {
         menorDist = dist;
         melhorIdx = i;
@@ -857,6 +868,7 @@ export function renderCalendario(container, contexto) {
   }
 
   function centralizarNoAtual() {
+    atualizarMedidasSlides();
     const pos = obterPosicaoSlide(1);
     if (pos > 0) {
       calTrilho.scrollLeft = pos;
@@ -864,8 +876,7 @@ export function renderCalendario(container, contexto) {
   }
 
   function confirmarSlideSeMudou() {
-    if (!pronto || jaConfirmouTroca) return;
-    if (calTrilho.clientWidth <= 0) return;
+    if (!pronto || jaConfirmouTroca || larguraCache <= 0) return;
 
     const idx = obterIndiceMaisProximo();
     if (idx === 0) {
@@ -887,8 +898,10 @@ export function renderCalendario(container, contexto) {
 
   function deslizarParaSlide(indice) {
     if (jaConfirmouTroca) return;
-    const largura = calTrilho.clientWidth;
-    if (largura <= 0 || prefereMovimentoReduzido()) {
+    if (larguraCache === 0) {
+      atualizarMedidasSlides();
+    }
+    if (larguraCache <= 0 || prefereMovimentoReduzido()) {
       const alvo = indice === 0 ? periodoAnterior : periodoProximo;
       jaConfirmouTroca = true;
       onAtualizarEstado(
@@ -903,14 +916,26 @@ export function renderCalendario(container, contexto) {
   btnProximo.addEventListener("click", () => deslizarParaSlide(2));
 
   calTrilho.addEventListener(
+    "touchstart",
+    () => {
+      if (pronto && !jaConfirmouTroca) {
+        atualizarMedidasSlides();
+      }
+    },
+    { passive: true },
+  );
+
+  calTrilho.addEventListener(
     "scroll",
     () => {
-      if (!pronto || jaConfirmouTroca) return;
-      if (calTrilho.clientWidth <= 0) return;
+      if (!pronto || jaConfirmouTroca || larguraCache <= 0) return;
 
       const idx = obterIndiceMaisProximo();
-      elTituloPeriodo.textContent = tituloDoPeriodo(periodos[idx]);
-      atualizarCardFeriados(idx);
+      if (idx !== ultimoIdxExibido) {
+        ultimoIdxExibido = idx;
+        elTituloPeriodo.textContent = tituloDoPeriodo(periodos[idx]);
+        atualizarCardFeriados(idx);
+      }
 
       if (timerAssentar !== null) {
         clearTimeout(timerAssentar);
