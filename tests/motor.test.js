@@ -37,14 +37,8 @@ test("arquivos reais grupos.json e feriados.json passam na validação", () => {
   assert.equal(validarGruposConfig(gruposConfig), true);
   assert.equal(validarFeriadosConfig(feriadosConfig), true);
   assert.ok(grupoD4, "Grupo D4 deve existir em grupos.json");
-  assert.deepEqual(
-    gruposConfig.grupos.map((g) => g.nome),
-    ["D4", "D1", "HP1"],
-  );
-  assert.deepEqual(
-    gruposConfig.gruposEmBreve.map((g) => g.nome),
-    ["D2", "D3", "HP2", "I1"],
-  );
+  assert.equal(gruposConfig.grupos.length, 30, "Deve conter os 30 grupos cadastrados");
+  assert.equal(gruposConfig.gruposEmBreve.length, 0);
   assert.equal(Object.keys(feriadosConfig).length, 18, "1 feriado de 2026 + 17 de 2027");
 });
 
@@ -547,4 +541,37 @@ test("ciclos completos dos grupos D1 e HP1 atendem às folgas definidas a partir
   }
   assert.equal(resolverDia("2026-12-20", grupoHP1, {}).domingoTrabalhado, true);
   assert.equal(resolverDia("2027-01-03", grupoHP1, {}).domingoTrabalhado, true);
+});
+
+test("ciclos fixos (S, N7), 3 semanas (X, Y, Z), 6 semanas (N1-N6) e grupos parciais (vigenteAte)", () => {
+  const porId = (id) => gruposConfig.grupos.find((g) => g.id === id);
+
+  // S: folga fixa Sáb/Dom
+  assert.equal(resolverDia("2026-12-19", porId("s"), {}).situacao, "folga");
+  assert.equal(resolverDia("2026-12-20", porId("s"), {}).situacao, "folga");
+  assert.equal(resolverDia("2027-02-01", porId("s"), {}).situacao, "trabalho");
+
+  // N7: folga fixa Seg/Dom
+  assert.equal(resolverDia("2026-12-14", porId("n7"), {}).situacao, "folga");
+  assert.equal(resolverDia("2026-12-20", porId("n7"), {}).situacao, "folga");
+  assert.equal(resolverDia("2026-12-19", porId("n7"), {}).situacao, "trabalho");
+
+  // X: ciclo de 3 semanas (Sem 1 Ter/Sex, Sem 2 Qua/Dom, Sem 3 Seg/Qui -> Sem 4 repete Ter/Sex em 05/01/2027)
+  assert.equal(resolverDia("2026-12-15", porId("x"), {}).situacao, "folga");
+  assert.equal(resolverDia("2026-12-27", porId("x"), {}).situacao, "folga");
+  assert.equal(resolverDia("2026-12-31", porId("x"), {}).situacao, "folga");
+  assert.equal(resolverDia("2027-01-05", porId("x"), {}).situacao, "folga");
+
+  // N5: ciclo de 6 semanas (Sem 1 Sex/Dom, Sem 2 Sáb/Dom, Sem 3 Seg/Dom, Sem 4 Ter/Dom)
+  assert.equal(resolverDia("2026-12-18", porId("n5"), {}).situacao, "folga");
+  assert.equal(resolverDia("2026-12-26", porId("n5"), {}).situacao, "folga");
+  assert.equal(resolverDia("2026-12-28", porId("n5"), {}).situacao, "folga");
+  assert.equal(resolverDia("2027-01-05", porId("n5"), {}).situacao, "folga");
+
+  // Grupos parciais (vigenteAte: 2027-01-03) -> funcionam até 03/01/2027 e retornam sem_escala em 04/01/2027
+  for (const idParcial of ["d2", "d3", "hp2", "i1", "q1", "qe1", "w1"]) {
+    const g = porId(idParcial);
+    assert.notEqual(resolverDia("2027-01-03", g, {}).situacao, "sem_escala", `${idParcial} ativo em 03/01`);
+    assert.equal(resolverDia("2027-01-04", g, {}).situacao, "sem_escala", `${idParcial} sem_escala em 04/01`);
+  }
 });

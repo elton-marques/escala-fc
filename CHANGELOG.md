@@ -4,7 +4,14 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- Banner de novidade ao entrar no app avisando sobre a liberação dos novos grupos (D1 e HP1), com atalho direto para **Ver grupos** e dispensa salva por novidade.
+- *(nenhuma alteração pendente)*
+
+## [1.5.0] - 2026-12-18
+
+- Adicionados 27 novos grupos em `grupos.json` (total de 30 grupos: `D1–D4`, `HP1`, `HP2`, `I1`, `N1–N7`, `Q1–Q4`, `QE1–QE4`, `S`, `W1–W4`, `X`, `Y` e `Z`).
+- Motor atualizado com suporte a ciclos de 1 a 12 semanas e limite opcional `vigenteAte` para grupos com apenas 3 semanas confirmadas (`14/12/2026` a `03/01/2027`).
+- Adicionada busca rápida de grupos no seletor e remoção temporária de filtro por setor/categoria (em standby).
+- Banner de novidade atualizado para anunciar todos os novos grupos disponíveis.
 
 ## [1.4.0] - 2026-12-17
 

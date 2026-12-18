@@ -20,7 +20,7 @@ const ROTULOS_SITUACAO = Object.freeze({
   folga: "Folga",
   ferias: "Férias",
   afastamento: "Afastamento",
-  sem_escala: "Antes do início da escala",
+  sem_escala: "Sem escala cadastrada",
 });
 
 function criarEl(tag, opcoes = {}, filhos = []) {
@@ -126,7 +126,13 @@ export function construirDadosInicio(
       situacaoTexto: visualHoje.situacaoTexto,
       semanaTexto:
         hoje.semanaCiclo !== null
-          ? `Semana ${hoje.semanaCiclo} de ${hoje.escalaVigente.semanas.length}`
+          ? hoje.escalaVigente.semanas.length === 1
+            ? "Folga fixa"
+            : `Semana ${hoje.semanaCiclo} de ${hoje.escalaVigente.semanas.length}`
+          : null,
+      notaVigenciaParcial:
+        hoje.escalaVigente && hoje.escalaVigente.vigenteAte
+          ? `Escala confirmada até ${formatarDataBR(hoje.escalaVigente.vigenteAte)}. A continuação do ciclo será adicionada em breve.`
           : null,
       horarioTexto: hoje.horario ? `${hoje.horario.entrada} às ${hoje.horario.saida}` : null,
       intervaloTexto: hoje.horario
@@ -212,6 +218,12 @@ export function renderInicio(container, contexto) {
         ? criarEl("p", {
             className: "inicio-nota",
             text: "Definido por exceção pessoal cadastrada neste aparelho.",
+          })
+        : null,
+      dados.hoje.notaVigenciaParcial
+        ? criarEl("p", {
+            className: "inicio-nota",
+            text: dados.hoje.notaVigenciaParcial,
           })
         : null,
     ]),

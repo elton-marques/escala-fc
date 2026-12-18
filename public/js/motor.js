@@ -313,6 +313,15 @@ export function validarGruposConfig(config) {
       const vigenciaTS = paraTimestampUTC(escala.vigenteDesde);
       const ancoraTS = paraTimestampUTC(escala.ancora);
 
+      if (escala.vigenteAte !== undefined && escala.vigenteAte !== null) {
+        const ateTS = paraTimestampUTC(escala.vigenteAte);
+        if (ateTS < vigenciaTS) {
+          throw new Error(
+            `vigenteAte "${escala.vigenteAte}" não pode ser anterior a vigenteDesde "${escala.vigenteDesde}" no grupo "${grupo.id}"`,
+          );
+        }
+      }
+
       if (obterDiaSemanaISO(escala.ancora) !== 1) {
         throw new Error(
           `Âncora "${escala.ancora}" no grupo "${grupo.id}" deve ser uma segunda-feira`,
@@ -337,9 +346,9 @@ export function validarGruposConfig(config) {
       }
       vigenciaAnteriorTS = vigenciaTS;
 
-      if (!Array.isArray(escala.semanas) || escala.semanas.length !== 4) {
+      if (!Array.isArray(escala.semanas) || escala.semanas.length < 1 || escala.semanas.length > 12) {
         throw new Error(
-          `Escala vigente em "${escala.vigenteDesde}" do grupo "${grupo.id}" deve conter exatamente 4 semanas`,
+          `Escala vigente em "${escala.vigenteDesde}" do grupo "${grupo.id}" deve conter entre 1 e 12 semanas`,
         );
       }
 
@@ -459,6 +468,12 @@ export function selecionarEscalaVigente(dataISO, grupo) {
 
   for (const escala of grupo.escalas) {
     const vigenciaTS = paraTimestampUTC(escala.vigenteDesde);
+    if (escala.vigenteAte !== undefined && escala.vigenteAte !== null) {
+      const ateTS = paraTimestampUTC(escala.vigenteAte);
+      if (dataTS > ateTS) {
+        continue;
+      }
+    }
     if (vigenciaTS <= dataTS && vigenciaTS > selecionadaTS) {
       selecionada = escala;
       selecionadaTS = vigenciaTS;

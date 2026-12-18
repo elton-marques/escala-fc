@@ -61,7 +61,7 @@ const ROTULOS_SITUACAO = Object.freeze({
   folga: "Folga",
   ferias: "Férias",
   afastamento: "Afastamento",
-  sem_escala: "Antes do início da escala",
+  sem_escala: "Sem escala cadastrada",
 });
 
 const ROTULOS_EXCECAO = Object.freeze({
@@ -319,9 +319,17 @@ export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
   // Bloco de situação final
   const notasSituacao = [];
   if (info.semanaCiclo !== null) {
-    notasSituacao.push(`Grupo ${grupo.nome} · Semana ${info.semanaCiclo} do ciclo`);
+    if (info.escalaVigente && info.escalaVigente.semanas.length === 1) {
+      notasSituacao.push(`Grupo ${grupo.nome} · Folga fixa`);
+    } else if (info.escalaVigente && info.escalaVigente.vigenteAte) {
+      notasSituacao.push(
+        `Grupo ${grupo.nome} · Confirmada até ${formatarDataBR(info.escalaVigente.vigenteAte)}`,
+      );
+    } else {
+      notasSituacao.push(`Grupo ${grupo.nome} · Semana ${info.semanaCiclo} do ciclo`);
+    }
   } else if (info.situacao === "sem_escala") {
-    notasSituacao.push("Antes do início da escala vigente.");
+    notasSituacao.push("Sem escala cadastrada para esta data.");
   }
 
   if (info.origem === "feriado_loja_fechada") {

@@ -23,20 +23,22 @@ import { renderInicio } from "./views/inicio.js";
 import { renderExcecoes } from "./views/excecoes.js";
 import {
   HORARIOS_ATIVOS,
+  SETORES_ATIVOS,
   criarSeletorGrupos,
   criarSeletorSetores,
   obterHorariosDoTurno,
   renderConfig,
 } from "./views/config.js";
 
-const VERSAO_APP = "1.4.0";
+const VERSAO_APP = "1.5.0";
 const CHAVE_TEMA = "escala-fc:tema";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const CHAVE_NOVIDADE_VISTA = "escala-fc:novidade-vista";
 const NOVIDADE_ATUAL = Object.freeze({
-  id: "v1.4.0-grupos-d1-hp1",
-  titulo: "Novidade: grupos D1 e HP1 disponíveis!",
-  texto: "As escalas de D1 (Masculino) e HP1 (Feminino) já estão liberadas em Prevenção de Perdas.",
+  id: "v1.5.0-30-grupos",
+  titulo: "Novidade: 30 grupos disponíveis!",
+  texto:
+    "Novas escalas liberadas: D1–D4, HP1, HP2, I1, N1–N7, Q1–Q4, QE1–QE4, S, W1–W4 e X–Z.",
 });
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
@@ -357,14 +359,18 @@ function resolverSetorAtivo(gruposConfig, setorIdSalvo) {
 
 function atualizarCabecalhoGrupo() {
   if (estado.grupoAtivo) {
-    const nomeSetor = estado.setorAtivo ? estado.setorAtivo.nome : "Prevenção de Perdas";
-    elSubtituloGrupo.textContent = `Grupo ${estado.grupoAtivo.nome} · ${nomeSetor}`;
-  } else if (estado.etapaEscolhaInicial === "setor") {
+    if (SETORES_ATIVOS && estado.setorAtivo) {
+      elSubtituloGrupo.textContent = `Grupo ${estado.grupoAtivo.nome} · ${estado.setorAtivo.nome}`;
+    } else {
+      elSubtituloGrupo.textContent = `Grupo ${estado.grupoAtivo.nome}`;
+    }
+  } else if (SETORES_ATIVOS && estado.etapaEscolhaInicial === "setor") {
     elSubtituloGrupo.textContent = "Selecione seu setor";
   } else {
-    elSubtituloGrupo.textContent = estado.setorAtivo
-      ? `${estado.setorAtivo.nome} · Selecione seu grupo`
-      : "Selecione seu grupo";
+    elSubtituloGrupo.textContent =
+      SETORES_ATIVOS && estado.setorAtivo
+        ? `${estado.setorAtivo.nome} · Selecione seu grupo`
+        : "Selecione seu grupo";
   }
 }
 
@@ -449,7 +455,7 @@ function renderizarSeletorGrupoObrigatorio() {
   const card = document.createElement("section");
   card.className = "card";
 
-  if (estado.etapaEscolhaInicial === "setor") {
+  if (SETORES_ATIVOS && estado.etapaEscolhaInicial === "setor") {
     const indicador = document.createElement("div");
     indicador.className = "etapa-cabecalho";
     const spanEtapa = document.createElement("span");
@@ -504,28 +510,35 @@ function renderizarSeletorGrupoObrigatorio() {
     return;
   }
 
-  // Etapa 2: Escolha do grupo dentro do setor selecionado
-  const setorAtual = estado.setorAtivo || resolverSetorAtivo(estado.gruposConfig, null);
-  estado.setorAtivo = setorAtual;
+  // Etapa de escolha do grupo (única etapa quando setores estão em standby)
+  const setorAtual = SETORES_ATIVOS
+    ? estado.setorAtivo || resolverSetorAtivo(estado.gruposConfig, null)
+    : null;
+  if (SETORES_ATIVOS) {
+    estado.setorAtivo = setorAtual;
+  }
 
-  const cabecalhoEtapa = document.createElement("div");
-  cabecalhoEtapa.className = "etapa-cabecalho";
+  let cabecalhoEtapa = null;
+  if (SETORES_ATIVOS) {
+    cabecalhoEtapa = document.createElement("div");
+    cabecalhoEtapa.className = "etapa-cabecalho";
 
-  const btnVoltarSetor = document.createElement("button");
-  btnVoltarSetor.type = "button";
-  btnVoltarSetor.className = "btn btn-secundario btn-compacto";
-  btnVoltarSetor.textContent = "← Trocar setor";
-  btnVoltarSetor.addEventListener("click", () => {
-    estado.etapaEscolhaInicial = "setor";
-    estado.avisoEscolhaGrupo = null;
-    renderizarSeletorGrupoObrigatorio();
-  });
+    const btnVoltarSetor = document.createElement("button");
+    btnVoltarSetor.type = "button";
+    btnVoltarSetor.className = "btn btn-secundario btn-compacto";
+    btnVoltarSetor.textContent = "← Trocar setor";
+    btnVoltarSetor.addEventListener("click", () => {
+      estado.etapaEscolhaInicial = "setor";
+      estado.avisoEscolhaGrupo = null;
+      renderizarSeletorGrupoObrigatorio();
+    });
 
-  const spanEtapa = document.createElement("span");
-  spanEtapa.className = "etapa-indicador";
-  spanEtapa.textContent = setorAtual ? `Etapa 2 de 2 · ${setorAtual.nome}` : "Etapa 2 de 2";
+    const spanEtapa = document.createElement("span");
+    spanEtapa.className = "etapa-indicador";
+    spanEtapa.textContent = setorAtual ? `Etapa 2 de 2 · ${setorAtual.nome}` : "Etapa 2 de 2";
 
-  cabecalhoEtapa.append(btnVoltarSetor, spanEtapa);
+    cabecalhoEtapa.append(btnVoltarSetor, spanEtapa);
+  }
 
   const titulo = document.createElement("h2");
   titulo.className = "titulo-secao";
@@ -584,9 +597,11 @@ function renderizarSeletorGrupoObrigatorio() {
     tituloGrupo.className = "seletor-grupos-cat-titulo bloco-turno-inicial";
     tituloGrupo.textContent = "2. Seu grupo";
 
-    card.append(cabecalhoEtapa, titulo, desc, blocoTurno, tituloGrupo);
+    if (cabecalhoEtapa) card.append(cabecalhoEtapa);
+    card.append(titulo, desc, blocoTurno, tituloGrupo);
   } else {
-    card.append(cabecalhoEtapa, titulo, desc);
+    if (cabecalhoEtapa) card.append(cabecalhoEtapa);
+    card.append(titulo, desc);
   }
 
   if (estado.avisoEscolhaGrupo) {
@@ -612,11 +627,13 @@ function renderizarSeletorGrupoObrigatorio() {
     },
     onClicarEmBreve: (item) => {
       const disponiveis = estado.gruposConfig.grupos
-        .filter((g) => !setorAtual || !Array.isArray(g.setores) || g.setores.includes(setorAtual.id))
+        .filter(
+          (g) => !SETORES_ATIVOS || !setorAtual || !Array.isArray(g.setores) || g.setores.includes(setorAtual.id),
+        )
         .map((g) => g.nome)
         .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
       const listaDisp = disponiveis.join(", ");
-      estado.avisoEscolhaGrupo = `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Disponíveis no momento: ${listaDisp}.`;
+      estado.avisoEscolhaGrupo = `O grupo ${item.nome} será cadastrado em breve. Disponíveis no momento: ${listaDisp}.`;
       renderizarSeletorGrupoObrigatorio();
     },
   });

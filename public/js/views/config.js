@@ -21,6 +21,15 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.5.0",
+    data: "18/12/2026",
+    itens: [
+      "Adicionados 27 novos grupos (total de 30 grupos: D1–D4, HP1, HP2, I1, N1–N7, Q1–Q4, QE1–QE4, S, W1–W4 e X–Z).",
+      "Suporte a ciclos de 1, 3, 4 e 6 semanas e limite de vigência para grupos com 3 semanas confirmadas (até 03/01/2027).",
+      "Busca rápida de grupo no seletor e remoção temporária de filtro por setor/categoria para facilitar o acesso a todos os grupos.",
+    ],
+  },
+  {
     versao: "1.4.0",
     data: "17/12/2026",
     itens: [
@@ -80,6 +89,8 @@ const HISTORICO_VERSOES = Object.freeze([
 ]);
 
 export const HORARIOS_ATIVOS = false;
+export const SETORES_ATIVOS = false;
+export const CATEGORIAS_ATIVAS = false;
 
 export const TURNOS_PADRAO_SEMANA = Object.freeze([
   {
@@ -326,42 +337,30 @@ export function criarSeletorGrupos({
   onClicarEmBreve,
 }) {
   const pertenceAoSetor = (g) =>
-    !setorAtivoId || !Array.isArray(g.setores) || g.setores.includes(setorAtivoId);
+    !SETORES_ATIVOS || !setorAtivoId || !Array.isArray(g.setores) || g.setores.includes(setorAtivoId);
 
   const todos = [
-    ...gruposConfig.grupos.filter(pertenceAoSetor).map((g) => ({
-      id: g.id,
-      nome: g.nome,
-      categoria: g.categoria || "Grupos",
-      disponivel: true,
-    })),
+    ...gruposConfig.grupos.filter(pertenceAoSetor).map((g) => {
+      const ultimaEscala = Array.isArray(g.escalas) ? g.escalas[g.escalas.length - 1] : null;
+      return {
+        id: g.id,
+        nome: g.nome,
+        categoria: CATEGORIAS_ATIVAS ? g.categoria || "Grupos" : null,
+        disponivel: true,
+        parcialAte: ultimaEscala && ultimaEscala.vigenteAte ? ultimaEscala.vigenteAte : null,
+      };
+    }),
     ...(gruposConfig.gruposEmBreve || []).filter(pertenceAoSetor).map((g) => ({
       id: g.id,
       nome: g.nome,
-      categoria: g.categoria || "Outros",
+      categoria: CATEGORIAS_ATIVAS ? g.categoria || "Outros" : null,
       disponivel: false,
+      parcialAte: null,
     })),
   ];
 
-  // Agrupa mantendo ordem natural dentro de cada categoria (D1..D4, HP1, HP2, I1)
-  const ordemCategorias = [];
-  const porCategoria = new Map();
-  for (const item of todos) {
-    if (!porCategoria.has(item.categoria)) {
-      ordemCategorias.push(item.categoria);
-      porCategoria.set(item.categoria, []);
-    }
-    porCategoria.get(item.categoria).push(item);
-  }
-
-  const wrapper = criarEl("div", { className: "seletor-grupos" });
-
-  for (const categoria of ordemCategorias) {
-    const itens = porCategoria.get(categoria).sort((a, b) =>
-      a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }),
-    );
-
-    const grade = criarEl(
+  const montarGrade = (itens) =>
+    criarEl(
       "div",
       { className: "seletor-grupos-grade" },
       itens.map((item) => {
@@ -370,11 +369,17 @@ export function criarSeletorGrupos({
         if (selecionado) classes.push("selecionado");
         if (!item.disponivel) classes.push("em-breve");
 
-        const subTexto = selecionado
-          ? "Selecionado"
-          : item.disponivel
-            ? "Disponível"
-            : "Em breve";
+        let subTexto = "Em breve";
+        if (selecionado) {
+          subTexto = "Selecionado";
+        } else if (item.disponivel) {
+          if (item.parcialAte) {
+            const [, mm, dd] = item.parcialAte.split("-");
+            subTexto = `Até ${dd}/${mm}`;
+          } else {
+            subTexto = "Disponível";
+          }
+        }
 
         const btn = criarEl(
           "button",
@@ -384,8 +389,8 @@ export function criarSeletorGrupos({
               type: "button",
               "aria-pressed": selecionado ? "true" : "false",
               "aria-label": item.disponivel
-                ? `Grupo ${item.nome} (${categoria}) — ${subTexto}`
-                : `Grupo ${item.nome} (${categoria}) — será cadastrado em breve`,
+                ? `Grupo ${item.nome} — ${subTexto}`
+                : `Grupo ${item.nome} — será cadastrado em breve`,
             },
           },
           [
@@ -408,10 +413,66 @@ export function criarSeletorGrupos({
       }),
     );
 
+  const wrapper = criarEl("div", { className: "seletor-grupos" });
+
+  if (!CATEGORIAS_ATIVAS) {
+    const ordenados = [...todos].sort((a, b) =>
+      a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }),
+    );
+    const areaGrade = criarEl("div");
+    areaGrade.append(montarGrade(ordenados));
+
+    if (ordenados.length > 8) {
+      const inputBusca = criarEl("input", {
+        className: "campo-input",
+        attrs: {
+          type: "search",
+          placeholder: "Buscar grupo (ex.: D4, HP1, N1, QE2)...",
+          "aria-label": "Buscar grupo",
+        },
+      });
+      inputBusca.addEventListener("input", () => {
+        const termo = inputBusca.value.trim().toLowerCase();
+        const filtrados = termo
+          ? ordenados.filter((item) => item.nome.toLowerCase().includes(termo))
+          : ordenados;
+        areaGrade.replaceChildren(
+          filtrados.length > 0
+            ? montarGrade(filtrados)
+            : criarEl("p", {
+                className: "texto-suave",
+                text: `Nenhum grupo encontrado para "${inputBusca.value.trim()}".`,
+              }),
+        );
+      });
+      wrapper.append(inputBusca);
+    }
+
+    wrapper.append(areaGrade);
+    return wrapper;
+  }
+
+  // Agrupa mantendo ordem natural dentro de cada categoria (D1..D4, HP1, HP2, I1)
+  const ordemCategorias = [];
+  const porCategoria = new Map();
+  for (const item of todos) {
+    const cat = item.categoria || "Grupos";
+    if (!porCategoria.has(cat)) {
+      ordemCategorias.push(cat);
+      porCategoria.set(cat, []);
+    }
+    porCategoria.get(cat).push(item);
+  }
+
+  for (const categoria of ordemCategorias) {
+    const itens = porCategoria.get(categoria).sort((a, b) =>
+      a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }),
+    );
+
     wrapper.append(
       criarEl("div", { className: "seletor-grupos-cat" }, [
         criarEl("h3", { className: "seletor-grupos-cat-titulo", text: categoria }),
-        grade,
+        montarGrade(itens),
       ]),
     );
   }
@@ -467,58 +528,78 @@ export function renderConfig(container, contexto) {
     );
   }
 
-  // 1. Setor e grupo selecionados (resumo compacto + seletor recolhível)
-  const resumoGrupo = criarEl("div", { className: "resumo-horarios" }, [
-    criarEl("div", { className: "resumo-horario-linha" }, [
-      criarEl("div", {}, [
-        criarEl("span", { className: "resumo-horario-rotulo", text: "Setor atual" }),
-        criarEl("span", {
-          className: "resumo-horario-valor",
-          text: setor ? setor.nome : "Prevenção de Perdas",
-        }),
+  // 1. Setor e/ou grupo selecionados (resumo compacto + seletor recolhível)
+  const linhasResumoGrupo = [];
+  if (SETORES_ATIVOS) {
+    linhasResumoGrupo.push(
+      criarEl("div", { className: "resumo-horario-linha" }, [
+        criarEl("div", {}, [
+          criarEl("span", { className: "resumo-horario-rotulo", text: "Setor atual" }),
+          criarEl("span", {
+            className: "resumo-horario-valor",
+            text: setor ? setor.nome : "Prevenção de Perdas",
+          }),
+        ]),
       ]),
-    ]),
+    );
+  }
+
+  linhasResumoGrupo.push(
     criarEl("div", { className: "resumo-horario-linha" }, [
       criarEl("div", {}, [
         criarEl("span", { className: "resumo-horario-rotulo", text: "Grupo atual" }),
         criarEl("span", {
           className: "resumo-horario-valor",
           text: grupo
-            ? `${grupo.nome}${grupo.categoria ? ` (${grupo.categoria})` : ""}`
+            ? `${grupo.nome}${CATEGORIAS_ATIVAS && grupo.categoria ? ` (${grupo.categoria})` : ""}`
             : "Nenhum selecionado",
         }),
       ]),
       criarEl("span", { className: "resumo-horario-tag personalizado", text: "Ativo" }),
     ]),
-  ]);
+  );
 
-  const acordeaoGrupo = criarEl("details", { className: "acordeao-legal" }, [
-    criarEl("summary", { className: "acordeao-titulo", text: "Alterar setor ou grupo" }),
+  const resumoGrupo = criarEl("div", { className: "resumo-horarios" }, linhasResumoGrupo);
+
+  const filhosAcordeaoGrupo = [
+    criarEl("summary", {
+      className: "acordeao-titulo",
+      text: SETORES_ATIVOS ? "Alterar setor ou grupo" : "Alterar grupo",
+    }),
     criarEl("p", {
       className: "campo-ajuda",
-      text: "Ao trocar entre setores ou grupos disponíveis, os registros dos outros grupos continuam preservados.",
+      text: "Ao trocar entre grupos disponíveis, os registros dos outros grupos continuam preservados.",
     }),
-    criarEl("h3", { className: "seletor-grupos-cat-titulo bloco-turno-inicial", text: "Setor" }),
-    criarSeletorSetores({
-      gruposConfig,
-      setorAtivoId: setor ? setor.id : null,
-      onSelecionarSetor: (novoSetorId) => {
-        if (setor && novoSetorId === setor.id) return;
-        if (typeof onTrocarSetor === "function") {
-          onTrocarSetor(novoSetorId);
-        }
-      },
-      onClicarEmBreve: () => {
-        onAtualizarEstadoConfig({
-          mensagem: "Novos setores serão cadastrados em breve. Por enquanto, apenas Prevenção de Perdas está disponível.",
-          tipoMensagem: "aviso",
-        });
-      },
-    }),
-    criarEl("h3", { className: "seletor-grupos-cat-titulo bloco-turno-inicial", text: "Grupo" }),
+  ];
+
+  if (SETORES_ATIVOS) {
+    filhosAcordeaoGrupo.push(
+      criarEl("h3", { className: "seletor-grupos-cat-titulo bloco-turno-inicial", text: "Setor" }),
+      criarSeletorSetores({
+        gruposConfig,
+        setorAtivoId: setor ? setor.id : null,
+        onSelecionarSetor: (novoSetorId) => {
+          if (setor && novoSetorId === setor.id) return;
+          if (typeof onTrocarSetor === "function") {
+            onTrocarSetor(novoSetorId);
+          }
+        },
+        onClicarEmBreve: () => {
+          onAtualizarEstadoConfig({
+            mensagem:
+              "Novos setores serão cadastrados em breve. Por enquanto, apenas Prevenção de Perdas está disponível.",
+            tipoMensagem: "aviso",
+          });
+        },
+      }),
+      criarEl("h3", { className: "seletor-grupos-cat-titulo bloco-turno-inicial", text: "Grupo" }),
+    );
+  }
+
+  filhosAcordeaoGrupo.push(
     criarSeletorGrupos({
       gruposConfig,
-      setorAtivoId: setor ? setor.id : null,
+      setorAtivoId: SETORES_ATIVOS && setor ? setor.id : null,
       grupoAtivoId: grupo ? grupo.id : null,
       onSelecionarGrupo: (novoId) => {
         if (grupo && novoId === grupo.id) return;
@@ -530,19 +611,26 @@ export function renderConfig(container, contexto) {
       },
       onClicarEmBreve: (item) => {
         const disponiveis = gruposConfig.grupos
-          .filter((g) => !setor || !Array.isArray(g.setores) || g.setores.includes(setor.id))
+          .filter(
+            (g) => !SETORES_ATIVOS || !setor || !Array.isArray(g.setores) || g.setores.includes(setor.id),
+          )
           .map((g) => g.nome)
           .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
         onAtualizarEstadoConfig({
-          mensagem: `O grupo ${item.nome} (${item.categoria}) será cadastrado em breve. Disponíveis no momento: ${disponiveis.join(", ")}.`,
+          mensagem: `O grupo ${item.nome} será cadastrado em breve. Disponíveis no momento: ${disponiveis.join(", ")}.`,
           tipoMensagem: "aviso",
         });
       },
     }),
-  ]);
+  );
+
+  const acordeaoGrupo = criarEl("details", { className: "acordeao-legal" }, filhosAcordeaoGrupo);
 
   const cardGrupo = criarEl("section", { className: "card" }, [
-    criarEl("h2", { className: "titulo-secao", text: "Setor e grupo" }),
+    criarEl("h2", {
+      className: "titulo-secao",
+      text: SETORES_ATIVOS ? "Setor e grupo" : "Grupo da escala",
+    }),
     resumoGrupo,
     acordeaoGrupo,
   ]);

@@ -56,6 +56,48 @@
       ]
     },
     {
+      "id": "d2",
+      "nome": "D2",
+      "categoria": "Masculino",
+      "setores": ["prevencao-de-perdas"],
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [5, 6],
+            [5, 6],
+            [6, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "d3",
+      "nome": "D3",
+      "categoria": "Masculino",
+      "setores": ["prevencao-de-perdas"],
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [4, 7],
+            [4, 7],
+            [1, 5]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
       "id": "hp1",
       "nome": "HP1",
       "categoria": "Feminino",
@@ -75,12 +117,489 @@
           "intervalo": ["11:30", "13:00"]
         }
       ]
+    },
+    {
+      "id": "hp2",
+      "nome": "HP2",
+      "categoria": "Feminino",
+      "setores": ["prevencao-de-perdas"],
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [4, 5],
+            [1, 7],
+            [3, 4]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "i1",
+      "nome": "I1",
+      "categoria": "Feminino",
+      "setores": ["prevencao-de-perdas"],
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [3, 7],
+            [5, 6],
+            [5, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "n1",
+      "nome": "N1",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [1, 7],
+            [2, 7],
+            [3, 7],
+            [4, 7],
+            [5, 7],
+            [6, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "nome": "N2",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [2, 7],
+            [3, 7],
+            [4, 7],
+            [5, 7],
+            [6, 7],
+            [1, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "nome": "N3",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [3, 7],
+            [4, 7],
+            [5, 7],
+            [6, 7],
+            [1, 7],
+            [2, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "nome": "N4",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [4, 7],
+            [5, 7],
+            [6, 7],
+            [1, 7],
+            [2, 7],
+            [3, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "nome": "N5",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [5, 7],
+            [6, 7],
+            [1, 7],
+            [2, 7],
+            [3, 7],
+            [4, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "nome": "N6",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [6, 7],
+            [1, 7],
+            [2, 7],
+            [3, 7],
+            [4, 7],
+            [5, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "n7",
+      "nome": "N7",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [1, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "nome": "Q1",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [6, 7],
+            [2, 5],
+            [4, 6]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "nome": "Q2",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [2, 5],
+            [4, 6],
+            [6, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "nome": "Q3",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [4, 6],
+            [6, 7],
+            [6, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "nome": "Q4",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [6, 7],
+            [6, 7],
+            [2, 5]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "qe1",
+      "nome": "QE1",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [6, 7],
+            [5, 7],
+            [1, 3]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "qe2",
+      "nome": "QE2",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [5, 7],
+            [1, 3],
+            [2, 6]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "qe3",
+      "nome": "QE3",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [1, 3],
+            [2, 6],
+            [6, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "qe4",
+      "nome": "QE4",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [2, 6],
+            [6, 7],
+            [5, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "s",
+      "nome": "S",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [6, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "w1",
+      "nome": "W1",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [2, 7],
+            [4, 5],
+            [3, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "nome": "W2",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [4, 5],
+            [3, 7],
+            [1, 4]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "nome": "W3",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [3, 7],
+            [1, 4],
+            [2, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "nome": "W4",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "vigenteAte": "2027-01-03",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [1, 4],
+            [2, 7],
+            [4, 5]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "x",
+      "nome": "X",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [2, 5],
+            [3, 7],
+            [1, 4]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "nome": "Y",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [3, 7],
+            [1, 4],
+            [2, 5]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "nome": "Z",
+      "escalas": [
+        {
+          "vigenteDesde": "2026-12-14",
+          "ancora": "2026-12-14",
+          "semanas": [
+            [1, 4],
+            [2, 5],
+            [3, 7]
+          ],
+          "entrada": "07:45",
+          "saida": "17:39",
+          "intervalo": ["11:30", "13:00"]
+        }
+      ]
     }
   ],
-  "gruposEmBreve": [
-    { "id": "d2", "nome": "D2", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
-    { "id": "d3", "nome": "D3", "categoria": "Masculino", "setores": ["prevencao-de-perdas"] },
-    { "id": "hp2", "nome": "HP2", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] },
-    { "id": "i1", "nome": "I1", "categoria": "Feminino", "setores": ["prevencao-de-perdas"] }
-  ]
+  "gruposEmBreve": []
 }
