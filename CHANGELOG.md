@@ -4,8 +4,14 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- Otimizada a fluidez do deslize no Calendário (cache das posições dos slides e atualização do título/feriados apenas quando o mês muda, reduzindo travamentos em aparelhos mais simples).
-- Tela de abertura animada em verde com logo e título em preto, exibida apenas ao iniciar uma nova sessão (após 30 minutos de inatividade).
+- *(nenhuma alteração pendente)*
+
+## [1.7.0] - 2026-12-18
+
+- Resumo do período diretamente no Calendário (folgas e domingos trabalhados no mês ou no ano), atualizado ao deslizar.
+- Comparação de folga em comum: seletor para escolher outro grupo e destacar os dias de folga juntos (com lista de datas no mês, contagem anual, marcador na legenda e detalhe no modal do dia).
+- Tela de abertura animada em verde ao iniciar nova sessão (após 30 minutos de inatividade).
+- Otimizada a fluidez do deslize no Calendário (cache de posições dos slides e atualização sob demanda).
 
 ## [1.6.0] - 2026-12-18
 

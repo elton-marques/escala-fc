@@ -177,8 +177,36 @@ export function descreverVisualDia(infoDia, dataHojeISO) {
 }
 
 /**
+ * Formata uma linha discreta de resumo (folgas, domingos trabalhados e folgas em comum).
+ */
+export function formatarTextoResumoPeriodo(resumo, nomeGrupoComparacao = null) {
+  if (!resumo || resumo.totalSemEscala === resumo.totalDias) {
+    return "Sem escala cadastrada";
+  }
+
+  const f = resumo.totalFolgas;
+  const d = resumo.totalDomingosTrabalhados;
+  const folgasTxt = f === 1 ? "1 folga" : `${f} folgas`;
+  const domingosTxt = d === 1 ? "1 domingo trabalhado" : `${d} domingos trabalhados`;
+  const parcialTxt = resumo.totalSemEscala > 0 ? " (parcial)" : "";
+  let texto = `${folgasTxt} · ${domingosTxt}${parcialTxt}`;
+
+  if (nomeGrupoComparacao) {
+    const c =
+      typeof resumo.totalFolgasEmComum === "number"
+        ? resumo.totalFolgasEmComum
+        : Array.isArray(resumo.diasFolgaEmComum)
+          ? resumo.diasFolgaEmComum.length
+          : 0;
+    texto += ` · ${c} em comum`;
+  }
+
+  return texto;
+}
+
+/**
  * Monta os dados da grade mensal (semana começando na segunda-feira).
- * Retorna células de preenchimento (null) + células de cada dia do mês.
+ * Retorna células de preenchimento (null) + células de cada dia do mês e resumo do mês.
  */
 export function construirGradeMensal(
   ano,
@@ -188,6 +216,7 @@ export function construirGradeMensal(
   excecoesGrupo,
   dataHojeISO,
   horariosPersonalizados = null,
+  grupoComparacao = null,
 ) {
   const totalDias = diasNoMes(ano, mes);
   const primeiroDiaISO = formatarDataISO(ano, mes, 1);
@@ -199,15 +228,36 @@ export function construirGradeMensal(
   }
 
   const feriadosDoMes = [];
+  const diasFolgaEmComum = [];
+  let totalFolgas = 0;
+  let totalDomingosTrabalhados = 0;
+  let totalSemEscala = 0;
 
   for (let dia = 1; dia <= totalDias; dia += 1) {
     const dataISO = formatarDataISO(ano, mes, dia);
     const info = resolverDia(dataISO, grupo, feriados, excecoesGrupo, horariosPersonalizados);
     const visual = descreverVisualDia(info, dataHojeISO);
 
+    let infoComparacao = null;
+    let folgaEmComum = false;
+    if (grupoComparacao) {
+      infoComparacao = resolverDia(dataISO, grupoComparacao, feriados, {});
+      folgaEmComum = info.situacao === "folga" && infoComparacao.situacao === "folga";
+      if (folgaEmComum) {
+        visual.ariaLabel = `${visual.ariaLabel}. Folga em comum com ${grupoComparacao.nome}`;
+        diasFolgaEmComum.push({ dia, data: dataISO });
+      }
+    }
+
+    if (info.situacao === "folga") totalFolgas += 1;
+    else if (info.situacao === "sem_escala") totalSemEscala += 1;
+    if (info.domingoTrabalhado) totalDomingosTrabalhados += 1;
+
     celulas.push({
       dia,
       info,
+      infoComparacao,
+      folgaEmComum,
       visual,
     });
 
@@ -222,37 +272,75 @@ export function construirGradeMensal(
     titulo: `${NOMES_MESES[mes - 1]} de ${ano}`,
     celulas,
     feriadosDoMes,
+    resumo: {
+      totalFolgas,
+      totalDomingosTrabalhados,
+      totalSemEscala,
+      totalDias,
+      diasFolgaEmComum,
+      totalFolgasEmComum: diasFolgaEmComum.length,
+    },
   };
 }
 
 /**
  * Monta os 12 meses de um ano para a visão anual.
  */
-export function construirGradeAnual(ano, grupo, feriados, excecoesGrupo, dataHojeISO) {
+export function construirGradeAnual(
+  ano,
+  grupo,
+  feriados,
+  excecoesGrupo,
+  dataHojeISO,
+  grupoComparacao = null,
+) {
   const meses = [];
-  for (let mes = 1; mes <= 12; mes += 1) {
-    const gradeMes = construirGradeMensal(ano, mes, grupo, feriados, excecoesGrupo, dataHojeISO);
-    let totalFolgas = 0;
-    let totalDomingosTrabalhados = 0;
+  let totalFolgasAno = 0;
+  let totalDomingosAno = 0;
+  let totalSemEscalaAno = 0;
+  let totalDiasAno = 0;
+  let totalComumAno = 0;
 
-    for (const celula of gradeMes.celulas) {
-      if (!celula) continue;
-      if (celula.info.situacao === "folga") totalFolgas += 1;
-      if (celula.info.domingoTrabalhado) totalDomingosTrabalhados += 1;
-    }
+  for (let mes = 1; mes <= 12; mes += 1) {
+    const gradeMes = construirGradeMensal(
+      ano,
+      mes,
+      grupo,
+      feriados,
+      excecoesGrupo,
+      dataHojeISO,
+      null,
+      grupoComparacao,
+    );
+    totalFolgasAno += gradeMes.resumo.totalFolgas;
+    totalDomingosAno += gradeMes.resumo.totalDomingosTrabalhados;
+    totalSemEscalaAno += gradeMes.resumo.totalSemEscala;
+    totalDiasAno += gradeMes.resumo.totalDias;
+    totalComumAno += gradeMes.resumo.totalFolgasEmComum;
 
     meses.push({
       ano,
       mes,
       nome: NOMES_MESES[mes - 1],
       nomeCurto: NOMES_MESES_CURTOS[mes - 1],
-      totalFolgas,
-      totalDomingosTrabalhados,
+      totalFolgas: gradeMes.resumo.totalFolgas,
+      totalDomingosTrabalhados: gradeMes.resumo.totalDomingosTrabalhados,
+      totalFolgasEmComum: gradeMes.resumo.totalFolgasEmComum,
       celulas: gradeMes.celulas,
     });
   }
 
-  return { ano, meses };
+  return {
+    ano,
+    meses,
+    resumo: {
+      totalFolgas: totalFolgasAno,
+      totalDomingosTrabalhados: totalDomingosAno,
+      totalSemEscala: totalSemEscalaAno,
+      totalDias: totalDiasAno,
+      totalFolgasEmComum: totalComumAno,
+    },
+  };
 }
 
 function criarEl(tag, opcoes = {}, filhos = []) {
@@ -274,7 +362,7 @@ function criarEl(tag, opcoes = {}, filhos = []) {
   return el;
 }
 
-function criarLegenda() {
+function criarLegenda(grupoComparacao = null) {
   const itens = [
     { classe: "folga", simbolo: "", rotulo: "Folga" },
     { classe: "", simbolo: "", rotulo: "Trabalho" },
@@ -285,6 +373,13 @@ function criarLegenda() {
     { classe: "hoje", simbolo: "", rotulo: "Hoje" },
     { classe: "sem-escala", simbolo: "", rotulo: "Sem escala" },
   ];
+  if (grupoComparacao) {
+    itens.push({
+      classe: "comum",
+      simbolo: "",
+      rotulo: `Folga em comum (${grupoComparacao.nome})`,
+    });
+  }
 
   const lista = criarEl(
     "ul",
@@ -307,7 +402,7 @@ function criarLegenda() {
   ]);
 }
 
-export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
+export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao, comparacao = null) {
   dialogo.replaceChildren();
 
   const situacaoPrincipal = info.domingoTrabalhado
@@ -441,6 +536,34 @@ export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
     blocos.push(criarEl("div", { className: "detalhes-bloco" }, itensExc));
   }
 
+  // Grupo comparado (se ativo)
+  if (comparacao && comparacao.grupo && comparacao.info) {
+    const emComum =
+      info.situacao === "folga" && comparacao.info.situacao === "folga";
+    const statusComp = emComum
+      ? "Folga em comum"
+      : comparacao.info.domingoTrabalhado
+        ? "Domingo trabalhado"
+        : ROTULOS_SITUACAO[comparacao.info.situacao] || comparacao.info.situacao;
+
+    const filhosComp = [
+      criarEl("span", { className: "detalhes-rotulo", text: `Grupo ${comparacao.grupo.nome}` }),
+      criarEl("span", {
+        className: emComum ? "detalhes-valor texto-comum" : "detalhes-valor",
+        text: statusComp,
+      }),
+    ];
+    if (emComum) {
+      filhosComp.push(
+        criarEl("p", {
+          className: "detalhes-nota",
+          text: `Você e o grupo ${comparacao.grupo.nome} estão de folga nesta data.`,
+        }),
+      );
+    }
+    blocos.push(criarEl("div", { className: "detalhes-bloco" }, filhosComp));
+  }
+
   const btnFecharTopo = criarEl("button", {
     className: "btn btn-secundario btn-compacto",
     text: "Fechar",
@@ -494,6 +617,7 @@ export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao) {
 export function renderCalendario(container, contexto) {
   const {
     estadoCalendario,
+    gruposConfig = null,
     grupo,
     feriados,
     excecoesGrupo,
@@ -507,6 +631,16 @@ export function renderCalendario(container, contexto) {
   container.replaceChildren();
 
   const [anoHoje, mesHoje] = dataHojeISO.split("-").map(Number);
+
+  const outrosGrupos = gruposConfig && Array.isArray(gruposConfig.grupos)
+    ? gruposConfig.grupos
+        .filter((g) => g.id !== grupo.id)
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }))
+    : [];
+
+  const grupoComparacao = estadoCalendario.grupoComparacaoId
+    ? outrosGrupos.find((g) => g.id === estadoCalendario.grupoComparacaoId) || null
+    : null;
 
   // Barra de alternância Mensal / Anual e navegação
   const btnMensal = criarEl("button", {
@@ -573,6 +707,7 @@ export function renderCalendario(container, contexto) {
       excecoesGrupo,
       dataHojeISO,
       horariosPersonalizados,
+      grupoComparacao,
     );
 
     const cabecalhoSemana = criarEl(
@@ -599,7 +734,7 @@ export function renderCalendario(container, contexto) {
         continue;
       }
 
-      const { dia, info, visual } = celula;
+      const { dia, info, infoComparacao, folgaEmComum, visual } = celula;
       const classes = ["cal-celula", visual.classeSituacao];
       if (info.diaSemana === 7) classes.push("eh-domingo");
       if (visual.comFeriado) classes.push("com-feriado");
@@ -609,6 +744,7 @@ export function renderCalendario(container, contexto) {
         classes.push("com-borda-feriado-previsto");
       }
       if (visual.comExcecao) classes.push("com-excecao");
+      if (folgaEmComum) classes.push("com-folga-comum");
       if (visual.ehHoje) classes.push("eh-hoje");
 
       const filhosBtn = [
@@ -618,6 +754,12 @@ export function renderCalendario(container, contexto) {
       if (visual.comExcecao) {
         filhosBtn.push(
           criarEl("span", { className: "cal-ponto-excecao", attrs: { "aria-hidden": "true" } }),
+        );
+      }
+
+      if (folgaEmComum) {
+        filhosBtn.push(
+          criarEl("span", { className: "cal-barra-comum", attrs: { "aria-hidden": "true" } }),
         );
       }
 
@@ -635,7 +777,13 @@ export function renderCalendario(container, contexto) {
       );
 
       btnDia.addEventListener("click", () => {
-        abrirModalDetalhes(dialogoDetalhes, info, grupo, onAbrirExcecao);
+        abrirModalDetalhes(
+          dialogoDetalhes,
+          info,
+          grupo,
+          onAbrirExcecao,
+          grupoComparacao && infoComparacao ? { grupo: grupoComparacao, info: infoComparacao } : null,
+        );
       });
 
       gradeEl.append(btnDia);
@@ -647,7 +795,14 @@ export function renderCalendario(container, contexto) {
 
   function montarSlideAnual(ano) {
     const slide = criarEl("div", { className: "cal-slide" });
-    const gradeAnual = construirGradeAnual(ano, grupo, feriados, excecoesGrupo, dataHojeISO);
+    const gradeAnual = construirGradeAnual(
+      ano,
+      grupo,
+      feriados,
+      excecoesGrupo,
+      dataHojeISO,
+      grupoComparacao,
+    );
     const gradeAnualEl = criarEl("div", { className: "cal-grade-anual" });
 
     for (const mesObj of gradeAnual.meses) {
@@ -664,6 +819,7 @@ export function renderCalendario(container, contexto) {
         }
         const classes = ["mini-dia", celula.visual.classeSituacao];
         if (celula.visual.comBordaFeriado) classes.push("com-borda-feriado");
+        if (celula.folgaEmComum) classes.push("com-folga-comum");
         if (celula.visual.ehHoje) classes.push("eh-hoje");
 
         miniGrade.append(
@@ -701,7 +857,7 @@ export function renderCalendario(container, contexto) {
     }
 
     slide.append(gradeAnualEl);
-    return slide;
+    return { slide, gradeAnual };
   }
 
   const periodoAnterior =
@@ -747,6 +903,11 @@ export function renderCalendario(container, contexto) {
     text: tituloDoPeriodo(periodoAtual),
   });
 
+  const elResumoPeriodo = criarEl("p", {
+    className: "cal-resumo-linha",
+    text: "",
+  });
+
   const cardCalendario = criarEl("section", {
     className: "card cal-controles",
     attrs: { "aria-label": "Calendário da escala" },
@@ -765,6 +926,7 @@ export function renderCalendario(container, contexto) {
       elTituloPeriodo,
       btnProximo,
     ]),
+    elResumoPeriodo,
   );
 
   // Carrossel nativo com 3 slides: [anterior | atual | próximo]
@@ -774,6 +936,7 @@ export function renderCalendario(container, contexto) {
   });
 
   const gradesMensais = [];
+  const gradesAnuais = [];
 
   for (const p of periodos) {
     if (estadoCalendario.modo === "mensal") {
@@ -781,7 +944,9 @@ export function renderCalendario(container, contexto) {
       gradesMensais.push(grade);
       calTrilho.append(slide);
     } else {
-      calTrilho.append(montarSlideAnual(p.ano));
+      const { slide, gradeAnual } = montarSlideAnual(p.ano);
+      gradesAnuais.push(gradeAnual);
+      calTrilho.append(slide);
     }
   }
 
@@ -790,46 +955,163 @@ export function renderCalendario(container, contexto) {
     attrs: { "aria-label": "Feriados do mês" },
   });
 
-  function atualizarCardFeriados(idx) {
-    if (estadoCalendario.modo !== "mensal") {
-      cardFeriados.hidden = true;
-      return;
-    }
-    const grade = gradesMensais[idx];
-    if (!grade || grade.feriadosDoMes.length === 0) {
-      cardFeriados.hidden = true;
-      cardFeriados.replaceChildren();
-      return;
-    }
-    cardFeriados.hidden = false;
-    const titulo = criarEl("h2", {
-      className: "titulo-secao",
-      text: `Feriados de ${NOMES_MESES[grade.mes - 1]}`,
+  // Card compacto para comparar folga em comum com outro grupo
+  const elComparacaoResultado = criarEl("div", { className: "comparacao-resultado" });
+  let cardComparacao = null;
+
+  if (outrosGrupos.length > 0) {
+    const selectComparacao = criarEl("select", {
+      className: "campo-input",
+      attrs: {
+        id: "cal-comparar-grupo",
+        "aria-label": "Escolher grupo para comparar folgas",
+      },
     });
-    const lista = criarEl(
-      "ul",
-      { className: "lista-feriados-mes lista-feriados-card", attrs: { "aria-label": "Feriados deste mês" } },
-      grade.feriadosDoMes.map((info) => {
-        const [, , diaStr] = info.data.split("-");
-        return criarEl("li", { className: "item-feriado-mes" }, [
-          criarEl("span", {}, [
-            criarEl("span", {
-              className: "item-feriado-data",
-              text: `${diaStr}/${String(grade.mes).padStart(2, "0")}`,
-            }),
-            criarEl("span", { text: info.feriado.nome }),
-          ]),
-          criarEl("span", { className: "item-feriado-status", text: info.rotuloFeriado }),
-        ]);
-      }),
+    selectComparacao.append(criarEl("option", { text: "Nenhum grupo", attrs: { value: "" } }));
+    for (const g of outrosGrupos) {
+      const opt = criarEl("option", { text: `Grupo ${g.nome}`, attrs: { value: g.id } });
+      if (grupoComparacao && grupoComparacao.id === g.id) {
+        opt.selected = true;
+      }
+      selectComparacao.append(opt);
+    }
+    selectComparacao.addEventListener("change", () => {
+      onAtualizarEstado({
+        grupoComparacaoId: selectComparacao.value || null,
+      });
+    });
+
+    const linhaControle = criarEl("div", { className: "comparacao-linha" }, [selectComparacao]);
+    if (grupoComparacao) {
+      const btnLimparComp = criarEl("button", {
+        className: "btn btn-secundario btn-compacto",
+        text: "Limpar",
+        attrs: { type: "button" },
+      });
+      btnLimparComp.addEventListener("click", () => {
+        onAtualizarEstado({ grupoComparacaoId: null });
+      });
+      linhaControle.append(btnLimparComp);
+    }
+
+    cardComparacao = criarEl(
+      "section",
+      { className: "card comparacao-card", attrs: { "aria-label": "Comparar folga em comum" } },
+      [
+        criarEl("h2", { className: "titulo-secao", text: "Comparar folga em comum" }),
+        criarEl("p", {
+          className: "texto-suave",
+          text: "Escolha o grupo de um colega ou familiar para destacar os dias em que vocês folgam juntos.",
+        }),
+        linhaControle,
+        elComparacaoResultado,
+      ],
     );
-    cardFeriados.replaceChildren(titulo, lista);
   }
 
-  atualizarCardFeriados(1);
+  function atualizarDetalhesSlide(idx) {
+    const nomeComp = grupoComparacao ? grupoComparacao.nome : null;
+
+    if (estadoCalendario.modo === "mensal") {
+      const grade = gradesMensais[idx];
+      if (grade) {
+        elResumoPeriodo.textContent = formatarTextoResumoPeriodo(grade.resumo, nomeComp);
+      }
+
+      if (!grade || grade.feriadosDoMes.length === 0) {
+        cardFeriados.hidden = true;
+        cardFeriados.replaceChildren();
+      } else {
+        cardFeriados.hidden = false;
+        const titulo = criarEl("h2", {
+          className: "titulo-secao",
+          text: `Feriados de ${NOMES_MESES[grade.mes - 1]}`,
+        });
+        const lista = criarEl(
+          "ul",
+          { className: "lista-feriados-mes lista-feriados-card", attrs: { "aria-label": "Feriados deste mês" } },
+          grade.feriadosDoMes.map((info) => {
+            const [, , diaStr] = info.data.split("-");
+            return criarEl("li", { className: "item-feriado-mes" }, [
+              criarEl("span", {}, [
+                criarEl("span", {
+                  className: "item-feriado-data",
+                  text: `${diaStr}/${String(grade.mes).padStart(2, "0")}`,
+                }),
+                criarEl("span", { text: info.feriado.nome }),
+              ]),
+              criarEl("span", { className: "item-feriado-status", text: info.rotuloFeriado }),
+            ]);
+          }),
+        );
+        cardFeriados.replaceChildren(titulo, lista);
+      }
+
+      if (grupoComparacao && grade) {
+        const dias = grade.resumo.diasFolgaEmComum;
+        const filhosRes = [];
+        if (dias.length > 0) {
+          const datasFmt = dias
+            .map((d) => `${String(d.dia).padStart(2, "0")}/${String(grade.mes).padStart(2, "0")}`)
+            .join(", ");
+          const rotuloFolga = dias.length === 1 ? "folga em comum" : "folgas em comum";
+          filhosRes.push(
+            criarEl("p", {
+              className: "comparacao-resumo",
+              text: `${dias.length} ${rotuloFolga} em ${NOMES_MESES[grade.mes - 1]}: ${datasFmt}`,
+            }),
+          );
+        } else {
+          filhosRes.push(
+            criarEl("p", {
+              className: "texto-suave",
+              text: `Nenhuma folga em comum com ${grupoComparacao.nome} em ${NOMES_MESES[grade.mes - 1]}.`,
+            }),
+          );
+        }
+        const escalaComp = Array.isArray(grupoComparacao.escalas)
+          ? grupoComparacao.escalas[grupoComparacao.escalas.length - 1]
+          : null;
+        if (escalaComp && escalaComp.vigenteAte) {
+          filhosRes.push(
+            criarEl("p", {
+              className: "campo-ajuda",
+              text: `O grupo ${grupoComparacao.nome} tem escala confirmada até ${formatarDataBR(escalaComp.vigenteAte)}.`,
+            }),
+          );
+        }
+        elComparacaoResultado.replaceChildren(...filhosRes);
+      } else {
+        elComparacaoResultado.replaceChildren();
+      }
+    } else {
+      cardFeriados.hidden = true;
+      const gradeAnual = gradesAnuais[idx];
+      if (gradeAnual) {
+        elResumoPeriodo.textContent = formatarTextoResumoPeriodo(gradeAnual.resumo, nomeComp);
+      }
+      if (grupoComparacao && gradeAnual) {
+        const total = gradeAnual.resumo.totalFolgasEmComum;
+        const rotuloFolga = total === 1 ? "folga em comum" : "folgas em comum";
+        elComparacaoResultado.replaceChildren(
+          criarEl("p", {
+            className: "comparacao-resumo",
+            text: `${total} ${rotuloFolga} com ${grupoComparacao.nome} em ${gradeAnual.ano}.`,
+          }),
+        );
+      } else {
+        elComparacaoResultado.replaceChildren();
+      }
+    }
+  }
+
+  atualizarDetalhesSlide(1);
 
   cardCalendario.append(calTrilho);
-  container.append(cardCalendario, cardFeriados, criarLegenda());
+  const elementosTela = [cardCalendario];
+  if (cardComparacao) elementosTela.push(cardComparacao);
+  elementosTela.push(cardFeriados, criarLegenda(grupoComparacao));
+  container.append(...elementosTela);
 
   let pronto = false;
   let jaConfirmouTroca = false;
@@ -934,7 +1216,7 @@ export function renderCalendario(container, contexto) {
       if (idx !== ultimoIdxExibido) {
         ultimoIdxExibido = idx;
         elTituloPeriodo.textContent = tituloDoPeriodo(periodos[idx]);
-        atualizarCardFeriados(idx);
+        atualizarDetalhesSlide(idx);
       }
 
       if (timerAssentar !== null) {

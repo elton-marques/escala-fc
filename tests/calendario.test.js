@@ -11,6 +11,7 @@ import {
   descreverVisualDia,
   formatarDataBR,
   formatarDataExtenso,
+  formatarTextoResumoPeriodo,
 } from "../public/js/views/calendario.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -146,4 +147,33 @@ test("visão anual monta os 12 meses com totais consistentes", () => {
 test("formatação de datas em português do Brasil", () => {
   assert.equal(formatarDataBR("2026-12-25"), "25/12/2026");
   assert.equal(formatarDataExtenso("2026-12-25"), "sexta-feira, 25 de dezembro de 2026");
+});
+
+test("resumo mensal e comparação de folga em comum entre grupos", () => {
+  const grupoD1 = gruposConfig.grupos.find((g) => g.id === "d1");
+  // Em dez/2026, D4 e D1 começam em 14/12 -> mês parcial, e ambos folgam no Natal (25/12, loja fechada)
+  const dez2026 = construirGradeMensal(2026, 12, grupoD4, feriadosConfig, {}, "2026-12-16", null, grupoD1);
+  assert.equal(dez2026.resumo.totalFolgas, 7);
+  assert.equal(dez2026.resumo.totalDomingosTrabalhados, 0);
+  assert.ok(dez2026.resumo.totalSemEscala > 0);
+  assert.ok(dez2026.resumo.diasFolgaEmComum.some((d) => d.data === "2026-12-25"));
+  assert.match(
+    formatarTextoResumoPeriodo(dez2026.resumo, grupoD1.nome),
+    /7 folgas · 0 domingos trabalhados \(parcial\) · \d+ em comum/,
+  );
+
+  // Sem escala (ex.: D2 em fev/2027)
+  const grupoD2 = gruposConfig.grupos.find((g) => g.id === "d2");
+  const fev2027 = construirGradeMensal(2027, 2, grupoD2, feriadosConfig, {}, "2026-12-16");
+  assert.equal(formatarTextoResumoPeriodo(fev2027.resumo), "Sem escala cadastrada");
+
+  // D4 e D1 têm ciclos deslocados (só coincidem no Natal 2026 de loja fechada)
+  const anualD1 = construirGradeAnual(2027, grupoD4, feriadosConfig, {}, "2026-12-16", grupoD1);
+  assert.ok(anualD1.resumo.totalFolgas > 90);
+  assert.equal(anualD1.resumo.totalFolgasEmComum, 0);
+
+  // D4 e S (folga fixa sáb/dom) coincidem em vários domingos ao longo de 2027
+  const grupoS = gruposConfig.grupos.find((g) => g.id === "s");
+  const anualS = construirGradeAnual(2027, grupoD4, feriadosConfig, {}, "2026-12-16", grupoS);
+  assert.ok(anualS.resumo.totalFolgasEmComum >= 20);
 });

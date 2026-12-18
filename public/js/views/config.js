@@ -22,6 +22,15 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 
 const HISTORICO_VERSOES = Object.freeze([
   {
+    versao: "1.7.0",
+    data: "18/12/2026",
+    itens: [
+      "Resumo do mês e do ano diretamente no Calendário (folgas e domingos trabalhados), atualizando ao deslizar entre períodos.",
+      "Comparação de folga em comum: escolha outro grupo para destacar os dias em que vocês folgam juntos no mês e no ano.",
+      "Tela de abertura animada ao iniciar nova sessão e otimização de fluidez no deslize do Calendário.",
+    ],
+  },
+  {
     versao: "1.6.0",
     data: "18/12/2026",
     itens: [

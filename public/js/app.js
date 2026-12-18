@@ -30,7 +30,7 @@ import {
   renderConfig,
 } from "./views/config.js";
 
-const VERSAO_APP = "1.6.0";
+const VERSAO_APP = "1.7.0";
 const CHAVE_TEMA = "escala-fc:tema";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const CHAVE_NOVIDADE_VISTA = "escala-fc:novidade-vista";
@@ -63,6 +63,7 @@ const estado = {
     modo: "mensal",
     ano: Number(obterDataLocalHoje().slice(0, 4)),
     mes: Number(obterDataLocalHoje().slice(5, 7)),
+    grupoComparacaoId: null,
   },
   telaExcecoes: {
     modo: "excecao",
@@ -681,6 +682,9 @@ function trocarGrupo(novoGrupoId, horariosIniciais = null) {
   }
   estado.grupoAtivo = encontrado;
   estado.precisaEscolherGrupo = false;
+  if (estado.calendario.grupoComparacaoId === novoGrupoId) {
+    estado.calendario.grupoComparacaoId = null;
+  }
   atualizarCabecalhoGrupo();
 
   let proximoDados = {
@@ -747,6 +751,7 @@ function renderizarAbaAtiva(apenasAba = null) {
   if (deveRenderizar("calendario")) {
     renderCalendario(paineisAbas.calendario.interno, {
       estadoCalendario: estado.calendario,
+      gruposConfig: estado.gruposConfig,
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
       excecoesGrupo,

@@ -35,6 +35,9 @@
   --excecao: #d8b4fe;
   --excecao-fundo: #231830;
 
+  --comum: #f472b6;
+  --comum-texto: #f9a8d4;
+
   --ferias-texto: #93c5fd;
   --ferias-fundo: #132036;
   --ferias-borda: rgba(147, 197, 253, 0.36);
@@ -808,6 +811,15 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
+.cal-resumo-linha {
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
 .cal-cabecalho-semana {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -938,6 +950,18 @@ textarea {
   height: 6px;
   border-radius: 999px;
   background: var(--excecao);
+}
+
+/* Indicador discreto de folga em comum com o grupo comparado */
+.cal-barra-comum {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--comum);
 }
 
 .cal-numero {
@@ -1206,6 +1230,14 @@ textarea {
   box-shadow: 0 0 0 1.5px #ffffff;
 }
 
+.mini-dia.com-folga-comum {
+  box-shadow: inset 0 -2px 0 0 var(--comum);
+}
+
+.mini-dia.eh-hoje.com-folga-comum {
+  box-shadow: 0 0 0 1.5px #ffffff, inset 0 -2px 0 0 var(--comum);
+}
+
 /* Legenda compacta e legível */
 .legenda-lista {
   display: grid;
@@ -1291,6 +1323,61 @@ textarea {
   border: 1.5px dashed var(--feriado);
   background: var(--trabalho-fundo);
   color: var(--feriado-texto);
+}
+
+.legenda-amostra.comum {
+  background: var(--verde-fundo);
+  border-color: var(--verde-borda);
+}
+
+.legenda-amostra.comum::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--comum);
+}
+
+/* Comparar folga em comum */
+.comparacao-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comparacao-card .titulo-secao {
+  margin-bottom: 0;
+}
+
+.comparacao-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.comparacao-linha .campo-input {
+  flex: 1 1 auto;
+}
+
+.comparacao-resultado:empty {
+  display: none;
+}
+
+.comparacao-resumo {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--comum-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.texto-comum {
+  color: var(--comum-texto);
 }
 
 /* =========================================================
@@ -2105,6 +2192,9 @@ textarea {
 
   --excecao: #7e22ce;
   --excecao-fundo: #f3e8ff;
+
+  --comum: #db2777;
+  --comum-texto: #be185d;
 
   --ferias-texto: #1d4ed8;
   --ferias-fundo: #dbeafe;
