@@ -129,23 +129,27 @@ function criarRodapeApp() {
   const rodape = document.createElement("footer");
   rodape.className = "rodape-app";
 
-  const aviso = document.createElement("p");
-  aviso.className = "rodape-aviso";
-  aviso.textContent =
-    "Aplicativo independente e não oficial. Confirme sempre na escala oficial da empresa.";
-
-  const p = document.createElement("p");
-  p.className = "rodape-texto";
-  p.append(document.createTextNode("Escala FC · Desenvolvido por "));
+  const creditos = document.createElement("p");
+  creditos.className = "rodape-texto";
+  creditos.append(document.createTextNode("Escala FC · Desenvolvido por "));
   const link = document.createElement("a");
   link.className = "link-discreto";
   link.href = "https://eltonmarques.com";
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   link.textContent = "Elton Marques";
-  p.append(link);
+  creditos.append(link);
 
-  rodape.append(aviso, p);
+  const divisor = document.createElement("span");
+  divisor.className = "rodape-divisor";
+  divisor.setAttribute("aria-hidden", "true");
+
+  const aviso = document.createElement("p");
+  aviso.className = "rodape-aviso";
+  aviso.textContent =
+    "Aplicativo independente e não oficial. Em caso de dúvida, confirme na escala oficial.";
+
+  rodape.append(creditos, divisor, aviso);
   return rodape;
 }
 

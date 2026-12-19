@@ -143,7 +143,7 @@ export function descreverVisualDia(infoDia, dataHojeISO) {
     marcadores.push({
       codigo: "Fer",
       classe: infoDia.feriado.previsto ? "cal-badge-feriado-info previsto" : "cal-badge-feriado-info",
-      descricao: `${infoDia.feriado.nome} — ${infoDia.rotuloFeriado}`,
+      descricao: `${infoDia.feriado.nome} (${infoDia.rotuloFeriado})`,
     });
   }
 
@@ -495,7 +495,7 @@ export function abrirModalDetalhes(dialogo, info, grupo, opcoes = {}) {
         criarEl("span", { className: "detalhes-rotulo", text: "Feriado" }),
         criarEl("span", {
           className: "detalhes-valor",
-          text: `${info.feriado.nome} — ${info.rotuloFeriado}`,
+          text: `${info.feriado.nome} (${info.rotuloFeriado})`,
         }),
         ...notasFeriado.map((nota) => criarEl("p", { className: "detalhes-nota", text: nota })),
       ]),

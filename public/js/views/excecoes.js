@@ -495,7 +495,7 @@ function renderFormularioExcecao(card, ctx) {
     const itensConflito = conflitos.map((c) => {
       const base = `${formatarDataBR(c.data)} (${ROTULOS_TIPO[c.excecao.tipo] || c.excecao.tipo})`;
       if (c.parceiroTrocaData) {
-        return `${base} — faz parte de uma troca; o par em ${formatarDataBR(c.parceiroTrocaData)} também será removido`;
+        return `${base} (faz parte de uma troca; o par em ${formatarDataBR(c.parceiroTrocaData)} também será removido)`;
       }
       return base;
     });

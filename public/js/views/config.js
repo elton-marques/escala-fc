@@ -315,8 +315,8 @@ export function criarSeletorSetores({
             type: "button",
             "aria-pressed": selecionado ? "true" : "false",
             "aria-label": setor.disponivel
-              ? `Setor ${setor.nome} — ${subTexto}`
-              : `${setor.nome} — será cadastrado em breve`,
+              ? `Setor ${setor.nome} (${subTexto})`
+              : `${setor.nome} (será cadastrado em breve)`,
           },
         },
         [
@@ -406,8 +406,8 @@ export function criarSeletorGrupos({
               type: "button",
               "aria-pressed": selecionado ? "true" : "false",
               "aria-label": item.disponivel
-                ? `Grupo ${item.nome} — ${subTexto}`
-                : `Grupo ${item.nome} — será cadastrado em breve`,
+                ? `Grupo ${item.nome} (${subTexto})`
+                : `Grupo ${item.nome} (será cadastrado em breve)`,
             },
           },
           [
@@ -1280,7 +1280,7 @@ export function renderConfig(container, contexto) {
         text: "A hospedagem estática (Cloudflare) processa apenas metadados técnicos mínimos de rede necessários para entregar os arquivos do aplicativo.",
       }),
       criarEl("li", {
-        text: "Responsável pelo aplicativo: Elton Marques — canal de contato disponível em eltonmarques.com para dúvidas ou solicitações.",
+        text: "Responsável pelo aplicativo: Elton Marques. Canal de contato disponível em eltonmarques.com para dúvidas ou solicitações.",
       }),
     ]),
   ]);
@@ -1338,7 +1338,7 @@ export function renderConfig(container, contexto) {
       }),
       criarEl("p", {
         className: "aviso-nao-oficial-texto",
-        text: "Este app não possui vínculo oficial com a empresa. As datas exibidas são uma previsão para consulta pessoal — em caso de dúvida, confirme sempre na escala oficial.",
+        text: "Este app não possui vínculo oficial com a empresa. As datas exibidas são uma previsão para consulta pessoal. Em caso de dúvida, confirme sempre na escala oficial.",
       }),
     ],
   );

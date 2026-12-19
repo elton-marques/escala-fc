@@ -2167,25 +2167,31 @@ textarea {
 .rodape-app {
   max-width: var(--largura-max);
   margin: 4px auto 0;
-  padding: 8px 20px 32px;
+  padding: 12px 20px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
   text-align: center;
-}
-
-.rodape-aviso {
-  margin: 0;
-  max-width: 44ch;
-  font-size: 0.74rem;
-  line-height: 1.45;
-  color: var(--texto-secundario);
 }
 
 .rodape-texto {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
+  color: var(--texto-secundario);
+}
+
+.rodape-divisor {
+  width: 36px;
+  height: 1px;
+  background: var(--hairline-strong);
+}
+
+.rodape-aviso {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.73rem;
+  line-height: 1.5;
   color: var(--texto-fraco);
 }
 

@@ -201,7 +201,7 @@ export function construirDadosInicio(
       intervaloTexto: hoje.horario
         ? `Intervalo: ${hoje.horario.intervalo[0]} às ${hoje.horario.intervalo[1]}`
         : null,
-      feriadoTexto: hoje.feriado ? `${hoje.feriado.nome} — ${hoje.rotuloFeriado}` : null,
+      feriadoTexto: hoje.feriado ? `${hoje.feriado.nome} (${hoje.rotuloFeriado})` : null,
     },
     proximaFolga,
     mensagemSemProximaFolga,
