@@ -93,6 +93,7 @@ const estado = {
 };
 
 const elConteudo = document.getElementById("conteudo-principal");
+const elBtnMarcaInicio = document.getElementById("btn-marca-inicio");
 const elSubtituloGrupo = document.getElementById("subtitulo-grupo");
 const elBannerAlerta = document.getElementById("banner-alerta");
 const elBannerPrimeiraAbertura = document.getElementById("banner-primeira-abertura");
@@ -108,6 +109,9 @@ const botoesNav = Array.from(document.querySelectorAll(".nav-item[data-aba]"));
 let timerMeiaNoite = null;
 let atualizacaoSolicitada = false;
 let recarregouPorAtualizacao = false;
+let registroSW = null;
+let atualizarAoEncontrarSW = false;
+let timerAtualizarMarca = null;
 let elTrilhoAbas = null;
 let paineisAbas = null;
 let navegandoProgramaticamente = false;
@@ -1308,6 +1312,70 @@ function exibirBannerAtualizacao(worker) {
   }
 }
 
+function ativarAtualizacaoSW(worker) {
+  if (!worker) return;
+  atualizacaoSolicitada = true;
+  if (elBtnAtualizarApp) {
+    elBtnAtualizarApp.disabled = true;
+    elBtnAtualizarApp.textContent = "Atualizando...";
+  }
+  worker.postMessage({ tipo: "ATIVAR_ATUALIZACAO" });
+}
+
+async function voltarAoInicioEAtualizar() {
+  if (elBtnMarcaInicio) {
+    elBtnMarcaInicio.classList.add("atualizando");
+    setTimeout(() => {
+      elBtnMarcaInicio.classList.remove("atualizando");
+    }, 320);
+  }
+
+  // Se já houver nova versão aguardando, ativa e recarrega imediatamente
+  if (estado.swAguardando) {
+    ativarAtualizacaoSW(estado.swAguardando);
+    return;
+  }
+
+  // Retorna para a aba Início (ou rola suavemente para o topo se já estiver nela)
+  if (!estado.precisaEscolherGrupo && estado.grupoAtivo) {
+    if (estado.abaAtiva !== "inicio") {
+      navegarParaAba("inicio");
+    } else if (paineisAbas && paineisAbas.inicio) {
+      paineisAbas.inicio.painel.scrollTo({
+        top: 0,
+        behavior: prefereMovimentoReduzido() ? "auto" : "smooth",
+      });
+    }
+  }
+
+  // Atualiza a data atual e re-renderiza
+  const hojeAtual = obterDataLocalHoje();
+  if (hojeAtual !== estado.dataHojeISO) {
+    estado.dataHojeISO = hojeAtual;
+  }
+  renderizarAbaAtiva();
+
+  // Força verificação de atualização no Service Worker (e aplica na hora se houver versão nova)
+  if (registroSW) {
+    atualizarAoEncontrarSW = true;
+    if (timerAtualizarMarca !== null) clearTimeout(timerAtualizarMarca);
+    try {
+      await registroSW.update();
+      if (registroSW.waiting) {
+        ativarAtualizacaoSW(registroSW.waiting);
+        return;
+      }
+    } catch {
+      // Offline ou indisponível: segue funcionando normalmente
+    } finally {
+      timerAtualizarMarca = setTimeout(() => {
+        atualizarAoEncontrarSW = false;
+        timerAtualizarMarca = null;
+      }, 6000);
+    }
+  }
+}
+
 function registrarServiceWorker() {
   if (!("serviceWorker" in navigator)) {
     return;
@@ -1315,11 +1383,7 @@ function registrarServiceWorker() {
 
   if (elBtnAtualizarApp) {
     elBtnAtualizarApp.addEventListener("click", () => {
-      if (!estado.swAguardando) return;
-      atualizacaoSolicitada = true;
-      elBtnAtualizarApp.disabled = true;
-      elBtnAtualizarApp.textContent = "Atualizando...";
-      estado.swAguardando.postMessage({ tipo: "ATIVAR_ATUALIZACAO" });
+      ativarAtualizacaoSW(estado.swAguardando);
     });
   }
 
@@ -1330,12 +1394,23 @@ function registrarServiceWorker() {
     }
   });
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && registroSW) {
+      registroSW.update().catch(() => {});
+    }
+  });
+
   window.addEventListener("load", async () => {
     try {
       const registro = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+      registroSW = registro;
 
       if (registro.waiting) {
-        exibirBannerAtualizacao(registro.waiting);
+        if (atualizarAoEncontrarSW) {
+          ativarAtualizacaoSW(registro.waiting);
+        } else {
+          exibirBannerAtualizacao(registro.waiting);
+        }
       }
 
       registro.addEventListener("updatefound", () => {
@@ -1343,7 +1418,11 @@ function registrarServiceWorker() {
         if (!novoWorker) return;
         novoWorker.addEventListener("statechange", () => {
           if (novoWorker.state === "installed" && navigator.serviceWorker.controller) {
-            exibirBannerAtualizacao(novoWorker);
+            if (atualizarAoEncontrarSW) {
+              ativarAtualizacaoSW(novoWorker);
+            } else {
+              exibirBannerAtualizacao(novoWorker);
+            }
           }
         });
       });
@@ -1511,6 +1590,12 @@ async function iniciar() {
   for (const botao of botoesNav) {
     botao.addEventListener("click", () => {
       navegarParaAba(botao.dataset.aba);
+    });
+  }
+
+  if (elBtnMarcaInicio) {
+    elBtnMarcaInicio.addEventListener("click", () => {
+      voltarAoInicioEAtualizar();
     });
   }
 

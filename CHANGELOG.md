@@ -4,6 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- Adicionada a logo do aplicativo ao lado do nome **Escala FC** no topo: tocar na logo ou no nome leva de volta ao **Início** (ou ao topo da tela) e força a verificação/aplicação imediata de atualizações do app; também adicionada checagem automática de atualização ao retornar para o app em primeiro plano.
 - Refinada a tela **Início**: card principal de **Hoje** clicável (com feedback de toque em todas as situações, semântica acessível, etiqueta `Hoje` e ciclo), remoção das badges redundantes (`F`, `Fer`) com chevron de navegação em **Próximos 7 dias**, destaque neutro para o dia atual (verde exclusivo para folgas), datas formatadas naturalmente e cards de KPI equilibrados (com contagem de dias seguidos na próxima folga, tag `Parcial` e nota de período corrigida também para grupos com `vigenteAte`).
 - Uniformizado o rótulo **Trabalha** em todo o app (tela Início, legenda do Calendário, modal de detalhes e Exceções).
 - Removido o botão de registrar exceção do modal de detalhes do dia (concentrando exceções na aba **Exceções**) e adicionado o atalho **Ver no calendário** ao abrir detalhes pela tela Início, levando direto ao mês da data selecionada.

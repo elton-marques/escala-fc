@@ -150,10 +150,46 @@ textarea {
   gap: 12px;
 }
 
-.marca-app {
+.marca-heading {
+  margin: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-shrink: 0;
+}
+
+.marca-app {
+  border: none;
+  background: transparent;
+  color: var(--texto);
+  padding: 4px 8px 4px 4px;
+  margin: -4px 0 -4px -4px;
+  border-radius: var(--raio-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+}
+
+.marca-app:hover {
+  background: var(--surface-2);
+}
+
+.marca-app:active {
+  transform: scale(0.97);
+}
+
+.marca-icone {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: block;
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.marca-app.atualizando .marca-icone {
+  transform: scale(0.88) rotate(-8deg);
 }
 
 .titulo-app {
@@ -161,6 +197,7 @@ textarea {
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .subtitulo-app {
