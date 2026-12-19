@@ -402,7 +402,8 @@ function criarLegenda(grupoComparacao = null) {
   ]);
 }
 
-export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao, comparacao = null) {
+export function abrirModalDetalhes(dialogo, info, grupo, opcoes = {}) {
+  const { onVerNoCalendario = null, comparacao = null } = opcoes || {};
   dialogo.replaceChildren();
 
   const situacaoPrincipal = info.domingoTrabalhado
@@ -571,17 +572,19 @@ export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao, compara
   });
   btnFecharTopo.addEventListener("click", () => dialogo.close());
 
-  const btnExcecao = criarEl("button", {
-    className: "btn btn-primario",
-    text: info.excecao ? "Editar exceção" : "Registrar exceção",
-    attrs: { type: "button" },
-  });
-  btnExcecao.addEventListener("click", () => {
-    dialogo.close();
-    if (typeof onAbrirExcecao === "function") {
-      onAbrirExcecao(info.data);
-    }
-  });
+  let rodapeModal = null;
+  if (typeof onVerNoCalendario === "function") {
+    const btnVerCalendario = criarEl("button", {
+      className: "btn btn-primario",
+      text: "Ver no calendário",
+      attrs: { type: "button" },
+    });
+    btnVerCalendario.addEventListener("click", () => {
+      dialogo.close();
+      onVerNoCalendario(info.data);
+    });
+    rodapeModal = criarEl("div", { className: "modal-rodape" }, [btnVerCalendario]);
+  }
 
   const corpo = criarEl("div", { className: "modal-corpo" }, [
     criarEl("div", { className: "modal-cabecalho" }, [
@@ -599,7 +602,7 @@ export function abrirModalDetalhes(dialogo, info, grupo, onAbrirExcecao, compara
       btnFecharTopo,
     ]),
     criarEl("div", { className: "detalhes-lista" }, blocos),
-    criarEl("div", { className: "modal-rodape" }, [btnExcecao]),
+    rodapeModal,
   ]);
 
   dialogo.append(corpo);
@@ -625,7 +628,6 @@ export function renderCalendario(container, contexto) {
     dataHojeISO,
     dialogoDetalhes,
     onAtualizarEstado,
-    onAbrirExcecao,
   } = contexto;
 
   container.replaceChildren();
@@ -777,13 +779,12 @@ export function renderCalendario(container, contexto) {
       );
 
       btnDia.addEventListener("click", () => {
-        abrirModalDetalhes(
-          dialogoDetalhes,
-          info,
-          grupo,
-          onAbrirExcecao,
-          grupoComparacao && infoComparacao ? { grupo: grupoComparacao, info: infoComparacao } : null,
-        );
+        abrirModalDetalhes(dialogoDetalhes, info, grupo, {
+          comparacao:
+            grupoComparacao && infoComparacao
+              ? { grupo: grupoComparacao, info: infoComparacao }
+              : null,
+        });
       });
 
       gradeEl.append(btnDia);

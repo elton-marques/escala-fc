@@ -226,7 +226,6 @@ export function renderInicio(container, contexto) {
     horariosPersonalizados = null,
     dataHojeISO,
     dialogoDetalhes,
-    onAbrirExcecao,
     onIrParaCalendario,
   } = contexto;
 
@@ -293,7 +292,9 @@ export function renderInicio(container, contexto) {
 
   botaoStatusHoje.addEventListener("click", () => {
     if (dialogoDetalhes) {
-      abrirModalDetalhes(dialogoDetalhes, dados.hoje.info, grupo, onAbrirExcecao);
+      abrirModalDetalhes(dialogoDetalhes, dados.hoje.info, grupo, {
+        onVerNoCalendario: onIrParaCalendario,
+      });
     }
   });
 
@@ -464,7 +465,9 @@ export function renderInicio(container, contexto) {
 
     btnDia.addEventListener("click", () => {
       if (dialogoDetalhes) {
-        abrirModalDetalhes(dialogoDetalhes, item.info, grupo, onAbrirExcecao);
+        abrirModalDetalhes(dialogoDetalhes, item.info, grupo, {
+          onVerNoCalendario: onIrParaCalendario,
+        });
       }
     });
 

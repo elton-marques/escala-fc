@@ -1556,6 +1556,11 @@ textarea {
   gap: 3px;
 }
 
+.detalhes-bloco:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
 .detalhes-bloco.alerta {
   margin-top: 10px;
   padding: 12px;
@@ -2100,18 +2105,50 @@ textarea {
   color: var(--texto);
 }
 
+/* Aviso explícito de aplicativo não oficial (Configurações) */
+.card-aviso-nao-oficial {
+  padding: 14px 16px;
+  background: var(--alerta-fundo);
+  border-color: var(--alerta-borda);
+}
+
+.aviso-nao-oficial-titulo {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--domingo-texto);
+}
+
+.aviso-nao-oficial-texto {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--texto-secundario);
+}
+
 /* Rodapé discreto da página */
 .rodape-app {
   max-width: var(--largura-max);
   margin: 4px auto 0;
-  padding: 14px 16px 8px;
-  border-top: 1px solid var(--hairline);
+  padding: 8px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   text-align: center;
+}
+
+.rodape-aviso {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--texto-secundario);
 }
 
 .rodape-texto {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--texto-fraco);
 }
 

@@ -1325,7 +1325,25 @@ export function renderConfig(container, contexto) {
     ]),
   ]);
 
-  const cards = [cardGrupo];
+  const cardAvisoNaoOficial = criarEl(
+    "section",
+    {
+      className: "card card-aviso-nao-oficial",
+      attrs: { "aria-label": "Aviso de aplicativo não oficial" },
+    },
+    [
+      criarEl("p", {
+        className: "aviso-nao-oficial-titulo",
+        text: "Aplicativo independente e não oficial",
+      }),
+      criarEl("p", {
+        className: "aviso-nao-oficial-texto",
+        text: "Este app não possui vínculo oficial com a empresa. As datas exibidas são uma previsão para consulta pessoal — em caso de dúvida, confirme sempre na escala oficial.",
+      }),
+    ],
+  );
+
+  const cards = [cardAvisoNaoOficial, cardGrupo];
   if (HORARIOS_ATIVOS) {
     cards.push(cardHorarios);
   }

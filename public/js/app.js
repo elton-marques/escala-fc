@@ -124,6 +124,12 @@ function prefereMovimentoReduzido() {
 function criarRodapeApp() {
   const rodape = document.createElement("footer");
   rodape.className = "rodape-app";
+
+  const aviso = document.createElement("p");
+  aviso.className = "rodape-aviso";
+  aviso.textContent =
+    "Aplicativo independente e não oficial. Confirme sempre na escala oficial da empresa.";
+
   const p = document.createElement("p");
   p.className = "rodape-texto";
   p.append(document.createTextNode("Escala FC · Desenvolvido por "));
@@ -134,7 +140,8 @@ function criarRodapeApp() {
   link.rel = "noopener noreferrer";
   link.textContent = "Elton Marques";
   p.append(link);
-  rodape.append(p);
+
+  rodape.append(aviso, p);
   return rodape;
 }
 
@@ -741,8 +748,17 @@ function renderizarAbaAtiva(apenasAba = null) {
       horariosPersonalizados,
       dataHojeISO: estado.dataHojeISO,
       dialogoDetalhes: elDialogoDetalhes,
-      onAbrirExcecao: abrirTelaExcecaoNaData,
-      onIrParaCalendario: () => {
+      onIrParaCalendario: (dataISO = null) => {
+        if (typeof dataISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dataISO)) {
+          const [ano, mes] = dataISO.split("-").map(Number);
+          estado.calendario = {
+            ...estado.calendario,
+            modo: "mensal",
+            ano,
+            mes,
+          };
+          renderizarAbaAtiva("calendario");
+        }
         navegarParaAba("calendario");
       },
     });
@@ -762,7 +778,6 @@ function renderizarAbaAtiva(apenasAba = null) {
         estado.calendario = { ...estado.calendario, ...parcial };
         renderizarAbaAtiva("calendario");
       },
-      onAbrirExcecao: abrirTelaExcecaoNaData,
     });
   }
 
