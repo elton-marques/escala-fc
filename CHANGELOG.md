@@ -4,7 +4,8 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
-- Refinada a tela **Início**: card principal de **Hoje** clicável com etiqueta `Hoje` e ciclo, rótulo atualizado para **Trabalha**, remoção das badges redundantes (`F`, `Fer`) com chevron de navegação em **Próximos 7 dias**, destaque neutro para o dia atual (verde exclusivo para folgas), datas formatadas naturalmente e cards de KPI equilibrados (com contagem de dias seguidos na próxima folga e tag `Parcial` no resumo do mês).
+- Refinada a tela **Início**: card principal de **Hoje** clicável (com feedback de toque em todas as situações, semântica acessível, etiqueta `Hoje` e ciclo), remoção das badges redundantes (`F`, `Fer`) com chevron de navegação em **Próximos 7 dias**, destaque neutro para o dia atual (verde exclusivo para folgas), datas formatadas naturalmente e cards de KPI equilibrados (com contagem de dias seguidos na próxima folga, tag `Parcial` e nota de período corrigida também para grupos com `vigenteAte`).
+- Uniformizado o rótulo **Trabalha** em todo o app (tela Início, legenda do Calendário, modal de detalhes e Exceções).
 - Refinado o bloco **Comparar folga em comum** no Calendário: reposicionado abaixo da legenda, substituído o `<select>` nativo pelo seletor visual em grade com busca rápida e ajustado o texto para citar apenas outro grupo.
 
 ## [1.7.0] - 2026-12-18

@@ -92,3 +92,13 @@ test("Início considera exceções nas métricas mensais e na próxima folga", (
   assert.equal(dados.resumoMes.totalFolgas, 5);
   assert.equal(dados.resumoMes.totalDomingosTrabalhados, 1);
 });
+
+test("Início identifica mês parcial no fim do mês para grupos com vigenteAte", () => {
+  const grupoD2 = gruposConfig.grupos.find((g) => g.id === "d2");
+  const dados = construirDadosInicio("2027-01-01", grupoD2, feriadosConfig, {});
+
+  assert.equal(dados.resumoMes.parcial, true);
+  assert.equal(dados.resumoMes.primeiroDiaComEscala, 1);
+  assert.equal(dados.resumoMes.ultimoDiaComEscala, 3);
+  assert.equal(dados.resumoMes.notaParcial, "Até 03/01 (escala confirmada)");
+});

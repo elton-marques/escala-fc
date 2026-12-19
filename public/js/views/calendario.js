@@ -57,7 +57,7 @@ export const NOMES_DIAS_SEMANA = Object.freeze([
 ]);
 
 const ROTULOS_SITUACAO = Object.freeze({
-  trabalho: "Trabalho",
+  trabalho: "Trabalha",
   folga: "Folga",
   ferias: "Férias",
   afastamento: "Afastamento",
@@ -365,7 +365,7 @@ function criarEl(tag, opcoes = {}, filhos = []) {
 function criarLegenda(grupoComparacao = null) {
   const itens = [
     { classe: "folga", simbolo: "", rotulo: "Folga" },
-    { classe: "", simbolo: "", rotulo: "Trabalho" },
+    { classe: "", simbolo: "", rotulo: "Trabalha" },
     { classe: "domingo", simbolo: "", rotulo: "Domingo trabalhado" },
     { classe: "feriado-trab", simbolo: "", rotulo: "Feriado trabalhado" },
     { classe: "feriado-info", simbolo: "", rotulo: "Feriado (previsto)" },

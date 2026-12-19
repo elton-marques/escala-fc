@@ -23,13 +23,6 @@ function capitalizarPrimeira(texto) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-function rotuloSituacaoInicio(visual, info) {
-  if (info.situacao === "trabalho" && !info.domingoTrabalhado) {
-    return "Trabalha";
-  }
-  return visual.situacaoTexto;
-}
-
 /**
  * Formata data de forma natural em português (sem "De" maiúsculo e omitindo o ano quando for o mesmo ano de referência).
  */
@@ -159,7 +152,7 @@ export function construirDadosInicio(
         ehHoje: indice === 0,
         diaSemanaCurto: NOMES_DIAS_SEMANA_CURTOS[info.diaSemana - 1],
         dataCurta: `${diaStr}/${mesStr}`,
-        situacaoTexto: rotuloSituacaoInicio(visual, info),
+        situacaoTexto: visual.situacaoTexto,
         feriadoTexto: info.feriado ? `${info.feriado.nome} (${info.rotuloFeriado})` : null,
       };
     },
@@ -171,9 +164,16 @@ export function construirDadosInicio(
   let notaParcial = null;
 
   if (mesParcial) {
-    const primeiroDiaComEscala = String(resumoMes.totalSemEscala + 1).padStart(2, "0");
     const mesFormatado = String(mesHoje).padStart(2, "0");
-    notaParcial = `Desde ${primeiroDiaComEscala}/${mesFormatado} (início da escala)`;
+    const inicioDia = String(resumoMes.primeiroDiaComEscala).padStart(2, "0");
+    const fimDia = String(resumoMes.ultimoDiaComEscala).padStart(2, "0");
+    if (resumoMes.primeiroDiaComEscala > 1 && resumoMes.ultimoDiaComEscala === resumoMes.totalDias) {
+      notaParcial = `Desde ${inicioDia}/${mesFormatado} (início da escala)`;
+    } else if (resumoMes.primeiroDiaComEscala === 1 && resumoMes.ultimoDiaComEscala < resumoMes.totalDias) {
+      notaParcial = `Até ${fimDia}/${mesFormatado} (escala confirmada)`;
+    } else {
+      notaParcial = `De ${inicioDia}/${mesFormatado} a ${fimDia}/${mesFormatado} (escala vigente)`;
+    }
   } else if (resumoMes.totalSemEscala === resumoMes.totalDias) {
     notaParcial = "Nenhuma escala vigente neste mês.";
   }
@@ -186,7 +186,7 @@ export function construirDadosInicio(
       visual: visualHoje,
       dataExtenso: formatarDataExtenso(dataHojeISO),
       dataAmigavel: formatarDataAmigavel(dataHojeISO, anoHoje),
-      situacaoTexto: rotuloSituacaoInicio(visualHoje, hoje),
+      situacaoTexto: visualHoje.situacaoTexto,
       semanaTexto:
         hoje.semanaCiclo !== null
           ? hoje.escalaVigente.semanas.length === 1
@@ -251,39 +251,39 @@ export function renderInicio(container, contexto) {
       },
     },
     [
-      criarEl("div", { className: "inicio-status-cabecalho" }, [
+      criarEl("span", { className: "inicio-status-cabecalho" }, [
         criarEl("span", { className: "inicio-status-etiqueta", text: "Hoje" }),
         dados.hoje.semanaTexto
           ? criarEl("span", { className: "inicio-status-ciclo", text: dados.hoje.semanaTexto })
           : null,
       ]),
-      criarEl("div", { className: "inicio-status-linha" }, [
-        criarEl("div", { className: "inicio-status-principal" }, [
-          criarEl("h2", { className: "inicio-status-titulo", text: dados.hoje.situacaoTexto }),
-          criarEl("p", { className: "inicio-status-data", text: dados.hoje.dataAmigavel }),
+      criarEl("span", { className: "inicio-status-linha" }, [
+        criarEl("span", { className: "inicio-status-principal" }, [
+          criarEl("span", { className: "inicio-status-titulo", text: dados.hoje.situacaoTexto }),
+          criarEl("span", { className: "inicio-status-data", text: dados.hoje.dataAmigavel }),
         ]),
         criarChevron(),
       ]),
       HORARIOS_ATIVOS && dados.hoje.horarioTexto
-        ? criarEl("p", {
+        ? criarEl("span", {
             className: "inicio-horario",
             text: `${dados.hoje.horarioTexto} · ${dados.hoje.intervaloTexto}`,
           })
         : null,
       dados.hoje.info.origem === "feriado_loja_fechada"
-        ? criarEl("p", {
+        ? criarEl("span", {
             className: "inicio-nota",
             text: "Folga por feriado confirmado de loja fechada.",
           })
         : null,
       dados.hoje.info.origem === "excecao"
-        ? criarEl("p", {
+        ? criarEl("span", {
             className: "inicio-nota",
             text: "Definido por exceção pessoal cadastrada neste aparelho.",
           })
         : null,
       dados.hoje.notaVigenciaParcial
-        ? criarEl("p", {
+        ? criarEl("span", {
             className: "inicio-nota",
             text: dados.hoje.notaVigenciaParcial,
           })
@@ -297,7 +297,10 @@ export function renderInicio(container, contexto) {
     }
   });
 
-  const filhosHoje = [botaoStatusHoje];
+  const filhosHoje = [
+    criarEl("h2", { className: "sr-only", text: "Situação de hoje" }),
+    botaoStatusHoje,
+  ];
 
   if (dados.hoje.feriadoTexto) {
     filhosHoje.push(
@@ -434,15 +437,15 @@ export function renderInicio(container, contexto) {
         },
       },
       [
-        criarEl("div", { className: "proximo-dia-data" }, [
+        criarEl("span", { className: "proximo-dia-data" }, [
           criarEl("span", {
             className: "proximo-dia-semana",
             text: item.diaSemanaCurto,
           }),
           criarEl("span", { className: "proximo-dia-num", text: item.dataCurta }),
         ]),
-        criarEl("div", { className: "proximo-dia-info" }, [
-          criarEl("div", { className: "proximo-dia-linha-titulo" }, [
+        criarEl("span", { className: "proximo-dia-info" }, [
+          criarEl("span", { className: "proximo-dia-linha-titulo" }, [
             criarEl("span", { className: "proximo-dia-situacao", text: item.situacaoTexto }),
             item.ehHoje
               ? criarEl("span", { className: "proximo-dia-tag-hoje", text: "Hoje" })

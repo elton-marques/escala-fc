@@ -698,6 +698,8 @@ export function calcularResumoMensal(ano, mes, grupo, feriados = {}, excecoesGru
   let totalFerias = 0;
   let totalAfastamento = 0;
   let totalSemEscala = 0;
+  let primeiroDiaComEscala = null;
+  let ultimoDiaComEscala = null;
 
   for (let dia = 1; dia <= totalDias; dia += 1) {
     const dataISO = formatarDataISO(ano, mes, dia);
@@ -707,6 +709,11 @@ export function calcularResumoMensal(ano, mes, grupo, feriados = {}, excecoesGru
     else if (info.situacao === "ferias") totalFerias += 1;
     else if (info.situacao === "afastamento") totalAfastamento += 1;
     else if (info.situacao === "sem_escala") totalSemEscala += 1;
+
+    if (info.situacao !== "sem_escala") {
+      if (primeiroDiaComEscala === null) primeiroDiaComEscala = dia;
+      ultimoDiaComEscala = dia;
+    }
 
     if (info.domingoTrabalhado) {
       totalDomingosTrabalhados += 1;
@@ -723,5 +730,7 @@ export function calcularResumoMensal(ano, mes, grupo, feriados = {}, excecoesGru
     totalFerias,
     totalAfastamento,
     totalSemEscala,
+    primeiroDiaComEscala,
+    ultimoDiaComEscala,
   };
 }

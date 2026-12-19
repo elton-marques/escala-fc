@@ -586,7 +586,7 @@ function descreverSituacaoAtual(dataISO, grupo, feriados, excecoesGrupo) {
     const info = resolverDia(dataISO, grupo, feriados, excecoesGrupo);
     const mapa = {
       folga: "Folga",
-      trabalho: "Trabalho",
+      trabalho: "Trabalha",
       ferias: "Férias",
       afastamento: "Afastamento",
       sem_escala: "Sem escala",

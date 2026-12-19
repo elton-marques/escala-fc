@@ -101,6 +101,7 @@ test("marcadores visuais seguem legenda acessível da seção 7.2", () => {
     "2026-12-16",
   );
   assert.equal(natalPrevisto.classeSituacao, "situacao-trabalho");
+  assert.equal(natalPrevisto.situacaoTexto, "Trabalha");
   assert.equal(natalPrevisto.comFeriado, true);
   assert.equal(natalPrevisto.marcadores.some((m) => m.codigo === "F"), false);
   assert.ok(natalPrevisto.marcadores.some((m) => m.codigo === "Fer" && m.classe.includes("previsto")));
