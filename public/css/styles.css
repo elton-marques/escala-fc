@@ -412,72 +412,86 @@ textarea {
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 4px 2px 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.inicio-hoje-topo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.inicio-rotulo-topo {
-  display: none;
-}
-
-.inicio-data-hoje {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--texto-secundario);
-  text-transform: capitalize;
-}
-
-.inicio-pill-grupo {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--texto-secundario);
-  font-variant-numeric: tabular-nums;
+  gap: 10px;
 }
 
 .inicio-status-destaque {
-  padding: 20px 18px;
+  width: 100%;
+  padding: 18px 18px 20px;
   border-radius: var(--raio-lg);
   border: 1px solid var(--hairline);
+  border-left: 3px solid var(--hairline-strong);
   background: var(--surface);
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.inicio-status-destaque:hover {
+  background: var(--surface-2);
+}
+
+.inicio-status-destaque:active {
+  background: var(--surface-hover);
 }
 
 .inicio-status-destaque.situacao-folga {
   background: var(--verde-fundo);
   border-color: var(--verde-borda);
+  border-left-color: var(--verde);
 }
 
 .inicio-status-destaque.situacao-domingo-trabalhado {
   background: var(--domingo-fundo);
   border-color: var(--domingo-borda);
+  border-left-color: var(--domingo);
 }
 
 .inicio-status-destaque.situacao-ferias {
   background: var(--ferias-fundo);
   border-color: var(--ferias-borda);
+  border-left-color: var(--ferias-texto);
 }
 
 .inicio-status-destaque.situacao-afastamento {
   background: var(--afastamento-fundo);
   border-color: var(--afastamento-borda);
+  border-left-color: var(--afastamento-texto);
 }
 
 .inicio-status-destaque.situacao-sem_escala {
   background: var(--surface);
   border-color: var(--hairline);
+  border-left-color: var(--hairline-strong);
+}
+
+.inicio-status-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inicio-status-etiqueta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.inicio-status-ciclo {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--texto-secundario);
+  font-variant-numeric: tabular-nums;
 }
 
 .inicio-status-linha {
@@ -485,6 +499,13 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.inicio-status-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .inicio-status-titulo {
@@ -495,10 +516,39 @@ textarea {
   line-height: 1.1;
 }
 
-.inicio-status-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.inicio-status-destaque.situacao-folga .inicio-status-titulo {
+  color: var(--verde-texto);
+}
+
+.inicio-status-destaque.situacao-domingo-trabalhado .inicio-status-titulo {
+  color: var(--domingo-texto);
+}
+
+.inicio-status-destaque.situacao-ferias .inicio-status-titulo {
+  color: var(--ferias-texto);
+}
+
+.inicio-status-destaque.situacao-afastamento .inicio-status-titulo {
+  color: var(--afastamento-texto);
+}
+
+.inicio-status-data {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--texto-secundario);
+}
+
+.inicio-chevron {
+  flex-shrink: 0;
+  color: var(--texto-fraco);
+  transition: color 0.14s ease, transform 0.14s ease;
+}
+
+.inicio-status-destaque:hover .inicio-chevron,
+.proximo-dia-btn:hover .inicio-chevron {
+  color: var(--texto-secundario);
+  transform: translateX(2px);
 }
 
 .inicio-horario {
@@ -511,7 +561,7 @@ textarea {
 
 .inicio-nota {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--texto-secundario);
 }
 
@@ -553,15 +603,38 @@ textarea {
 .inicio-card-kpi {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 .inicio-card-kpi .titulo-secao {
-  margin-bottom: 4px;
+  margin: 0;
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--texto-secundario);
+}
+
+.kpi-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-tag-parcial {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  color: var(--texto-secundario);
+}
+
+.kpi-destaque-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .kpi-destaque {
@@ -569,6 +642,7 @@ textarea {
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.025em;
+  line-height: 1.15;
   color: var(--verde-texto);
   font-variant-numeric: tabular-nums;
 }
@@ -577,14 +651,18 @@ textarea {
   margin: 0;
   font-size: 0.86rem;
   color: var(--texto-secundario);
-  text-transform: capitalize;
+}
+
+.kpi-meta {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--texto-fraco);
 }
 
 .kpi-par {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 2px;
 }
 
 .kpi-item {
@@ -653,9 +731,9 @@ textarea {
   background: transparent;
   color: var(--texto);
   display: grid;
-  grid-template-columns: 84px 1fr auto;
+  grid-template-columns: 60px 1fr auto;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-align: left;
   cursor: pointer;
   transition: background-color 0.12s ease;
@@ -675,7 +753,7 @@ textarea {
 }
 
 .proximo-dia-btn.eh-hoje {
-  background: rgba(74, 222, 128, 0.06);
+  background: var(--surface-2);
 }
 
 .proximo-dia-btn.situacao-sem_escala {
@@ -695,7 +773,7 @@ textarea {
 }
 
 .proximo-dia-btn.eh-hoje .proximo-dia-semana {
-  color: var(--verde-texto);
+  color: var(--texto);
   font-weight: 600;
 }
 
@@ -708,11 +786,28 @@ textarea {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 1px;
+  gap: 2px;
+}
+
+.proximo-dia-linha-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .proximo-dia-situacao {
   font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.proximo-dia-btn.situacao-trabalho .proximo-dia-situacao {
+  color: var(--texto-secundario);
+  font-weight: 500;
+}
+
+.proximo-dia-btn.eh-hoje.situacao-trabalho .proximo-dia-situacao {
+  color: var(--texto);
   font-weight: 600;
 }
 
@@ -732,6 +827,17 @@ textarea {
   color: var(--afastamento-texto);
 }
 
+.proximo-dia-tag-hoje {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  border: 1px solid var(--hairline-strong);
+  color: var(--texto-secundario);
+}
+
 .proximo-dia-feriado {
   font-size: 0.78rem;
   color: var(--feriado-texto);
@@ -740,12 +846,6 @@ textarea {
 .proximo-dia-excecao {
   font-size: 0.75rem;
   color: var(--excecao);
-}
-
-.proximo-dia-badges {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 /* =========================================================

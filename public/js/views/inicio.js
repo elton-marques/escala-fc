@@ -3,9 +3,12 @@ import {
   calcularResumoMensal,
   diferencaDias,
   encontrarProximaFolga,
+  obterDiaSemanaISO,
   resolverDia,
+  somarDias,
 } from "../motor.js";
 import {
+  NOMES_DIAS_SEMANA,
   NOMES_DIAS_SEMANA_CURTOS,
   NOMES_MESES,
   abrirModalDetalhes,
@@ -15,13 +18,63 @@ import {
 } from "./calendario.js";
 import { HORARIOS_ATIVOS } from "./config.js";
 
-const ROTULOS_SITUACAO = Object.freeze({
-  trabalho: "Trabalho",
-  folga: "Folga",
-  ferias: "Férias",
-  afastamento: "Afastamento",
-  sem_escala: "Sem escala cadastrada",
-});
+function capitalizarPrimeira(texto) {
+  if (!texto) return "";
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function rotuloSituacaoInicio(visual, info) {
+  if (info.situacao === "trabalho" && !info.domingoTrabalhado) {
+    return "Trabalha";
+  }
+  return visual.situacaoTexto;
+}
+
+/**
+ * Formata data de forma natural em português (sem "De" maiúsculo e omitindo o ano quando for o mesmo ano de referência).
+ */
+function formatarDataAmigavel(dataISO, anoReferencia = null) {
+  const [ano, mes, dia] = dataISO.split("-").map(Number);
+  const diaSemana = capitalizarPrimeira(NOMES_DIAS_SEMANA[obterDiaSemanaISO(dataISO) - 1]);
+  const mesNome = NOMES_MESES[mes - 1].toLowerCase();
+  if (anoReferencia !== null && ano === anoReferencia) {
+    return `${diaSemana}, ${dia} de ${mesNome}`;
+  }
+  return `${diaSemana}, ${dia} de ${mesNome} de ${ano}`;
+}
+
+function contarFolgasConsecutivas(dataInicioISO, grupo, feriados, excecoesGrupo, limite = 14) {
+  let total = 0;
+  for (let offset = 0; offset < limite; offset += 1) {
+    const dataAtual = offset === 0 ? dataInicioISO : somarDias(dataInicioISO, offset);
+    const info = resolverDia(dataAtual, grupo, feriados, excecoesGrupo);
+    if (info.situacao === "folga") {
+      total += 1;
+    } else {
+      break;
+    }
+  }
+  return total;
+}
+
+function criarChevron() {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "inicio-chevron");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svgNS, "path");
+  path.setAttribute("d", "M6 3.5L10.5 8L6 12.5");
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "1.6");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  svg.append(path);
+  return svg;
+}
 
 function criarEl(tag, opcoes = {}, filhos = []) {
   const el = document.createElement(tag);
@@ -67,12 +120,21 @@ export function construirDadosInicio(
 
   if (proximaFolgaInfo) {
     const diasRestantes = diferencaDias(proximaFolgaInfo.data, dataHojeISO);
+    const diasConsecutivos = contarFolgasConsecutivas(
+      proximaFolgaInfo.data,
+      grupo,
+      feriados,
+      excecoesGrupo,
+    );
     proximaFolga = {
       info: proximaFolgaInfo,
       diasRestantes,
+      diasConsecutivos,
       textoRelativo: textoDiasRestantes(diasRestantes),
       textoData: formatarDataBR(proximaFolgaInfo.data),
       textoExtenso: formatarDataExtenso(proximaFolgaInfo.data),
+      textoAmigavel: formatarDataAmigavel(proximaFolgaInfo.data, anoHoje),
+      textoSequencia: diasConsecutivos >= 2 ? `${diasConsecutivos} dias seguidos` : null,
     };
   } else if (hoje.situacaoBase === "sem_escala") {
     mensagemSemProximaFolga = "Antes do início da vigência da escala.";
@@ -97,7 +159,7 @@ export function construirDadosInicio(
         ehHoje: indice === 0,
         diaSemanaCurto: NOMES_DIAS_SEMANA_CURTOS[info.diaSemana - 1],
         dataCurta: `${diaStr}/${mesStr}`,
-        situacaoTexto: visual.situacaoTexto,
+        situacaoTexto: rotuloSituacaoInicio(visual, info),
         feriadoTexto: info.feriado ? `${info.feriado.nome} (${info.rotuloFeriado})` : null,
       };
     },
@@ -111,7 +173,7 @@ export function construirDadosInicio(
   if (mesParcial) {
     const primeiroDiaComEscala = String(resumoMes.totalSemEscala + 1).padStart(2, "0");
     const mesFormatado = String(mesHoje).padStart(2, "0");
-    notaParcial = `Contagem parcial a partir de ${primeiroDiaComEscala}/${mesFormatado} (início da escala).`;
+    notaParcial = `Desde ${primeiroDiaComEscala}/${mesFormatado} (início da escala)`;
   } else if (resumoMes.totalSemEscala === resumoMes.totalDias) {
     notaParcial = "Nenhuma escala vigente neste mês.";
   }
@@ -123,7 +185,8 @@ export function construirDadosInicio(
       info: hoje,
       visual: visualHoje,
       dataExtenso: formatarDataExtenso(dataHojeISO),
-      situacaoTexto: visualHoje.situacaoTexto,
+      dataAmigavel: formatarDataAmigavel(dataHojeISO, anoHoje),
+      situacaoTexto: rotuloSituacaoInicio(visualHoje, hoje),
       semanaTexto:
         hoje.semanaCiclo !== null
           ? hoje.escalaVigente.semanas.length === 1
@@ -178,29 +241,28 @@ export function renderInicio(container, contexto) {
   );
 
   // 1. Card principal: Situação de hoje
-  const filhosHoje = [
-    criarEl("div", { className: "inicio-hoje-topo" }, [
-      criarEl("div", {}, [
-        criarEl("span", { className: "inicio-rotulo-topo", text: "Hoje" }),
-        criarEl("p", { className: "inicio-data-hoje", text: dados.hoje.dataExtenso }),
+  const botaoStatusHoje = criarEl(
+    "button",
+    {
+      className: `inicio-status-destaque ${dados.hoje.visual.classeSituacao}`,
+      attrs: {
+        type: "button",
+        "aria-label": `${dados.hoje.visual.ariaLabel}. Abrir detalhes do dia`,
+      },
+    },
+    [
+      criarEl("div", { className: "inicio-status-cabecalho" }, [
+        criarEl("span", { className: "inicio-status-etiqueta", text: "Hoje" }),
+        dados.hoje.semanaTexto
+          ? criarEl("span", { className: "inicio-status-ciclo", text: dados.hoje.semanaTexto })
+          : null,
       ]),
-      criarEl("span", {
-        className: "inicio-pill-grupo",
-        text: dados.hoje.semanaTexto
-          ? `Grupo ${dados.grupo.nome} · ${dados.hoje.semanaTexto}`
-          : `Grupo ${dados.grupo.nome}`,
-      }),
-    ]),
-    criarEl("div", { className: `inicio-status-destaque ${dados.hoje.visual.classeSituacao}` }, [
       criarEl("div", { className: "inicio-status-linha" }, [
-        criarEl("h2", { className: "inicio-status-titulo", text: dados.hoje.situacaoTexto }),
-        criarEl(
-          "div",
-          { className: "inicio-status-badges", attrs: { "aria-hidden": "true" } },
-          dados.hoje.visual.marcadores.map((m) =>
-            criarEl("span", { className: `cal-badge ${m.classe}`, text: m.codigo }),
-          ),
-        ),
+        criarEl("div", { className: "inicio-status-principal" }, [
+          criarEl("h2", { className: "inicio-status-titulo", text: dados.hoje.situacaoTexto }),
+          criarEl("p", { className: "inicio-status-data", text: dados.hoje.dataAmigavel }),
+        ]),
+        criarChevron(),
       ]),
       HORARIOS_ATIVOS && dados.hoje.horarioTexto
         ? criarEl("p", {
@@ -226,8 +288,16 @@ export function renderInicio(container, contexto) {
             text: dados.hoje.notaVigenciaParcial,
           })
         : null,
-    ]),
-  ];
+    ],
+  );
+
+  botaoStatusHoje.addEventListener("click", () => {
+    if (dialogoDetalhes) {
+      abrirModalDetalhes(dialogoDetalhes, dados.hoje.info, grupo, onAbrirExcecao);
+    }
+  });
+
+  const filhosHoje = [botaoStatusHoje];
 
   if (dados.hoje.feriadoTexto) {
     filhosHoje.push(
@@ -263,8 +333,13 @@ export function renderInicio(container, contexto) {
 
   if (dados.proximaFolga) {
     filhosProximaFolga.push(
-      criarEl("p", { className: "kpi-destaque", text: dados.proximaFolga.textoRelativo }),
-      criarEl("p", { className: "kpi-subtitulo", text: dados.proximaFolga.textoExtenso }),
+      criarEl("div", { className: "kpi-destaque-bloco" }, [
+        criarEl("p", { className: "kpi-destaque", text: dados.proximaFolga.textoRelativo }),
+        criarEl("p", { className: "kpi-subtitulo", text: dados.proximaFolga.textoAmigavel }),
+        dados.proximaFolga.textoSequencia
+          ? criarEl("p", { className: "kpi-meta", text: dados.proximaFolga.textoSequencia })
+          : null,
+      ]),
     );
     if (dados.proximaFolga.info.feriado) {
       filhosProximaFolga.push(
@@ -287,7 +362,12 @@ export function renderInicio(container, contexto) {
   );
 
   const filhosResumoMes = [
-    criarEl("h2", { className: "titulo-secao", text: dados.resumoMes.nomeMes }),
+    criarEl("div", { className: "kpi-topo" }, [
+      criarEl("h2", { className: "titulo-secao", text: dados.resumoMes.nomeMes }),
+      dados.resumoMes.parcial
+        ? criarEl("span", { className: "kpi-tag-parcial", text: "Parcial" })
+        : null,
+    ]),
     criarEl("div", { className: "kpi-par" }, [
       criarEl("div", { className: "kpi-item" }, [
         criarEl("span", {
@@ -323,7 +403,7 @@ export function renderInicio(container, contexto) {
 
   if (dados.resumoMes.notaParcial) {
     filhosResumoMes.push(
-      criarEl("p", { className: "inicio-nota", text: dados.resumoMes.notaParcial }),
+      criarEl("p", { className: "kpi-meta", text: dados.resumoMes.notaParcial }),
     );
   }
 
@@ -357,12 +437,17 @@ export function renderInicio(container, contexto) {
         criarEl("div", { className: "proximo-dia-data" }, [
           criarEl("span", {
             className: "proximo-dia-semana",
-            text: item.ehHoje ? `Hoje · ${item.diaSemanaCurto}` : item.diaSemanaCurto,
+            text: item.diaSemanaCurto,
           }),
           criarEl("span", { className: "proximo-dia-num", text: item.dataCurta }),
         ]),
         criarEl("div", { className: "proximo-dia-info" }, [
-          criarEl("span", { className: "proximo-dia-situacao", text: item.situacaoTexto }),
+          criarEl("div", { className: "proximo-dia-linha-titulo" }, [
+            criarEl("span", { className: "proximo-dia-situacao", text: item.situacaoTexto }),
+            item.ehHoje
+              ? criarEl("span", { className: "proximo-dia-tag-hoje", text: "Hoje" })
+              : null,
+          ]),
           item.feriadoTexto
             ? criarEl("span", { className: "proximo-dia-feriado", text: item.feriadoTexto })
             : null,
@@ -370,13 +455,7 @@ export function renderInicio(container, contexto) {
             ? criarEl("span", { className: "proximo-dia-excecao", text: "Exceção pessoal" })
             : null,
         ]),
-        criarEl(
-          "div",
-          { className: "proximo-dia-badges", attrs: { "aria-hidden": "true" } },
-          item.visual.marcadores.map((m) =>
-            criarEl("span", { className: `cal-badge ${m.classe}`, text: m.codigo }),
-          ),
-        ),
+        criarChevron(),
       ],
     );
 

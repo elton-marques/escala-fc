@@ -20,23 +20,29 @@ const grupoD4 = gruposConfig.grupos[0];
 test("Início em dia de trabalho exibe horário, semana do ciclo, próxima folga e próximos 7 dias", () => {
   const dados = construirDadosInicio("2026-12-14", grupoD4, feriadosConfig, {});
 
-  assert.equal(dados.hoje.situacaoTexto, "Trabalho");
+  assert.equal(dados.hoje.situacaoTexto, "Trabalha");
+  assert.equal(dados.hoje.dataAmigavel, "Segunda-feira, 14 de dezembro");
   assert.equal(dados.hoje.semanaTexto, "Semana 1 de 4");
   assert.equal(dados.hoje.horarioTexto, "07:45 às 17:39");
   assert.equal(dados.hoje.intervaloTexto, "Intervalo: 11:30 às 13:00");
 
   assert.equal(dados.proximaFolga?.info.data, "2026-12-16");
   assert.equal(dados.proximaFolga?.diasRestantes, 2);
+  assert.equal(dados.proximaFolga?.diasConsecutivos, 1);
   assert.equal(dados.proximaFolga?.textoRelativo, "Em 2 dias");
+  assert.equal(dados.proximaFolga?.textoAmigavel, "Quarta-feira, 16 de dezembro");
+  assert.equal(dados.proximaFolga?.textoSequencia, null);
 
   assert.equal(dados.proximos7.length, 7);
   assert.equal(dados.proximos7[0].ehHoje, true);
+  assert.equal(dados.proximos7[0].situacaoTexto, "Trabalha");
   assert.equal(dados.proximos7[0].info.data, "2026-12-14");
   assert.equal(dados.proximos7[6].info.data, "2026-12-20");
 
   assert.equal(dados.resumoMes.nomeMes, "Dezembro de 2026");
   assert.equal(dados.resumoMes.totalFolgas, 7);
   assert.equal(dados.resumoMes.totalDomingosTrabalhados, 0);
+  assert.equal(dados.resumoMes.notaParcial, "Desde 14/12 (início da escala)");
 });
 
 test("Início em dia de folga não mostra horário e identifica próxima folga posterior", () => {
@@ -45,6 +51,8 @@ test("Início em dia de folga não mostra horário e identifica próxima folga p
   assert.equal(dados.hoje.situacaoTexto, "Folga");
   assert.equal(dados.hoje.horarioTexto, null);
   assert.equal(dados.proximaFolga?.info.data, "2026-12-20");
+  assert.equal(dados.proximaFolga?.diasConsecutivos, 2);
+  assert.equal(dados.proximaFolga?.textoSequencia, "2 dias seguidos");
 });
 
 test("Início exibe feriado quando cair hoje ou nos próximos 7 dias", () => {
