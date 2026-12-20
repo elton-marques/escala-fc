@@ -177,6 +177,15 @@ function criarRodapeApp() {
   return rodape;
 }
 
+function resetarScrollAbasInativas() {
+  if (!paineisAbas) return;
+  for (const abaId of ORDEM_ABAS) {
+    if (abaId !== estado.abaAtiva && paineisAbas[abaId]?.painel) {
+      paineisAbas[abaId].painel.scrollTop = 0;
+    }
+  }
+}
+
 function alinharTrilhoNaAbaAtiva(suave = false) {
   if (!elTrilhoAbas) return;
   const idx = ORDEM_ABAS.indexOf(estado.abaAtiva);
@@ -191,10 +200,12 @@ function alinharTrilhoNaAbaAtiva(suave = false) {
     timerFimNavegacao = setTimeout(() => {
       navegandoProgramaticamente = false;
       timerFimNavegacao = null;
+      resetarScrollAbasInativas();
     }, 500);
     elTrilhoAbas.scrollTo({ left: destino, behavior: "smooth" });
   } else {
     elTrilhoAbas.scrollLeft = destino;
+    resetarScrollAbasInativas();
   }
 }
 
@@ -262,6 +273,7 @@ function garantirTrilhoAbas() {
       elNavIndicador.style.transform = "";
     }
     atualizarNavegacao();
+    resetarScrollAbasInativas();
   });
 
   elTrilhoAbas = trilho;

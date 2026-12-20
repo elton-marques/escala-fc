@@ -4,6 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- Ao trocar de aba, a rolagem das abas anteriores agora volta automaticamente para o topo (ao terminar a transição), evitando reabrir uma aba parada no fim da tela.
 - Animação fluida no indicador verde da barra de abas inferior (acompanha o arraste lateral e desliza suavemente ao tocar em outra aba), animação de abertura e fechamento em todos os botões expansíveis (como **Ver ciclo completo** e **Alterar grupo**) e remoção do traço desalinhado acima de **Ver ciclo completo** na tela **Início**.
 - Removida a repetição do aviso de aplicativo não oficial no card **Sobre, privacidade e termos** em **Configurações** (mantendo o banner em destaque no topo e o aviso discreto no rodapé).
 
