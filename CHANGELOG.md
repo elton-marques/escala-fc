@@ -4,6 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- Animação fluida no indicador verde da barra de abas inferior (acompanha o arraste lateral e desliza suavemente ao tocar em outra aba), animação de abertura e fechamento em todos os botões expansíveis (como **Ver ciclo completo** e **Alterar grupo**) e remoção do traço desalinhado acima de **Ver ciclo completo** na tela **Início**.
 - Removida a repetição do aviso de aplicativo não oficial no card **Sobre, privacidade e termos** em **Configurações** (mantendo o banner em destaque no topo e o aviso discreto no rodapé).
 
 - Corrigidas regressões da v1.8.0: restaurado o deslize fluido entre abas (removida renderização *lazy* que mostrava abas vazias durante o arraste), restaurada a tela de abertura verde ao voltar após 30 minutos de inatividade e removido o toast ao tocar na logo **Escala FC** (mantendo retorno ao Início e verificação silenciosa de atualização).

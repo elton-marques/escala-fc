@@ -1986,6 +1986,48 @@ textarea {
   transform: translateZ(0);
 }
 
+.nav-indicador {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: 2px;
+  pointer-events: none;
+  transform: translate3d(0%, 0, 0);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.nav-indicador.arrastando {
+  transition: none;
+}
+
+.nav-indicador[data-indice="0"] {
+  transform: translate3d(0%, 0, 0);
+}
+
+.nav-indicador[data-indice="1"] {
+  transform: translate3d(100%, 0, 0);
+}
+
+.nav-indicador[data-indice="2"] {
+  transform: translate3d(200%, 0, 0);
+}
+
+.nav-indicador[data-indice="3"] {
+  transform: translate3d(300%, 0, 0);
+}
+
+.nav-indicador::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 100%;
+  margin: 0 auto;
+  border-radius: 0 0 999px 999px;
+  background: var(--verde-texto);
+}
+
 .nav-item {
   position: relative;
   display: flex;
@@ -2012,18 +2054,6 @@ textarea {
 
 .nav-item[aria-current="page"] {
   color: var(--verde-texto);
-}
-
-.nav-item[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 28px;
-  height: 2px;
-  border-radius: 0 0 999px 999px;
-  background: var(--verde-texto);
 }
 
 .nav-svg {
@@ -2055,6 +2085,16 @@ textarea {
   padding-top: 10px;
 }
 
+.acordeao-legal.acordeao-card-unico {
+  margin-top: 0;
+  border-top: none;
+  padding-top: 0;
+}
+
+.acordeao-legal.animando {
+  overflow: hidden;
+}
+
 .acordeao-titulo {
   min-height: 44px;
   display: flex;
@@ -2073,13 +2113,16 @@ textarea {
 
 .acordeao-titulo::after {
   content: "+";
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 500;
+  line-height: 1;
   color: var(--texto-secundario);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
 }
 
-.acordeao-legal[open] .acordeao-titulo::after {
-  content: "−";
+.acordeao-legal[open] > .acordeao-titulo::after {
+  transform: rotate(45deg);
+  color: var(--texto);
 }
 
 .lista-legal {
@@ -2696,7 +2739,9 @@ textarea {
   .splash-icone,
   .splash-titulo,
   .splash-subtitulo,
-  .modal[open] {
+  .modal[open],
+  .nav-indicador,
+  .acordeao-titulo::after {
     animation: none;
     transition: none;
   }

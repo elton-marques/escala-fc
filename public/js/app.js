@@ -106,6 +106,7 @@ const elBannerInstalacao = document.getElementById("banner-instalacao");
 const elBannerNovidade = document.getElementById("banner-novidade");
 const elSplashAbertura = document.getElementById("splash-abertura");
 const elDialogoDetalhes = document.getElementById("modal-detalhes-dia");
+const elNavIndicador = document.getElementById("nav-indicador");
 const botoesNav = Array.from(document.querySelectorAll(".nav-item[data-aba]"));
 
 let timerMeiaNoite = null;
@@ -222,14 +223,21 @@ function garantirTrilhoAbas() {
   trilho.addEventListener(
     "scroll",
     () => {
-      if (navegandoProgramaticamente) return;
       const largura = trilho.clientWidth;
       if (largura <= 0) return;
-      const idx = Math.max(0, Math.min(ORDEM_ABAS.length - 1, Math.round(trilho.scrollLeft / largura)));
+
+      const progresso = Math.max(0, Math.min(ORDEM_ABAS.length - 1, trilho.scrollLeft / largura));
+      if (elNavIndicador) {
+        elNavIndicador.classList.add("arrastando");
+        elNavIndicador.style.transform = `translate3d(${progresso * 100}%, 0, 0)`;
+      }
+
+      if (navegandoProgramaticamente) return;
+      const idx = Math.round(progresso);
       const novaAba = ORDEM_ABAS[idx];
       if (novaAba && novaAba !== estado.abaAtiva) {
         estado.abaAtiva = novaAba;
-        atualizarNavegacao();
+        atualizarNavegacao(true);
       }
     },
     { passive: true },
@@ -242,13 +250,18 @@ function garantirTrilhoAbas() {
       timerFimNavegacao = null;
     }
     const largura = trilho.clientWidth;
-    if (largura <= 0) return;
-    const idx = Math.max(0, Math.min(ORDEM_ABAS.length - 1, Math.round(trilho.scrollLeft / largura)));
-    const novaAba = ORDEM_ABAS[idx];
-    if (novaAba && novaAba !== estado.abaAtiva) {
-      estado.abaAtiva = novaAba;
-      atualizarNavegacao();
+    if (largura > 0) {
+      const idx = Math.max(0, Math.min(ORDEM_ABAS.length - 1, Math.round(trilho.scrollLeft / largura)));
+      const novaAba = ORDEM_ABAS[idx];
+      if (novaAba && novaAba !== estado.abaAtiva) {
+        estado.abaAtiva = novaAba;
+      }
     }
+    if (elNavIndicador) {
+      elNavIndicador.classList.remove("arrastando");
+      elNavIndicador.style.transform = "";
+    }
+    atualizarNavegacao();
   });
 
   elTrilhoAbas = trilho;
@@ -383,10 +396,88 @@ function configurarDialogoBackdrop(dialogo) {
   });
 }
 
-function atualizarNavegacao() {
+function configurarAnimacaoAcordeoes() {
+  const animacoes = new WeakMap();
+
+  document.addEventListener(
+    "click",
+    (evento) => {
+      if (prefereMovimentoReduzido()) return;
+      const alvo = evento.target instanceof Element ? evento.target : null;
+      if (!alvo) return;
+      const summary = alvo.closest("summary.acordeao-titulo");
+      if (!summary) return;
+      const details = summary.parentElement;
+      if (!details || details.tagName !== "DETAILS" || typeof details.animate !== "function") {
+        return;
+      }
+
+      evento.preventDefault();
+
+      const animAnterior = animacoes.get(details);
+      if (animAnterior) {
+        animAnterior.cancel();
+      }
+
+      const alturaInicial = details.getBoundingClientRect().height;
+      const estaAbrindo = !details.open;
+
+      if (estaAbrindo) {
+        details.open = true;
+        const alturaFinal = details.scrollHeight;
+        details.classList.add("animando");
+        const anim = details.animate(
+          [{ height: `${alturaInicial}px` }, { height: `${alturaFinal}px` }],
+          { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+        animacoes.set(details, anim);
+        anim.onfinish = () => {
+          details.classList.remove("animando");
+          animacoes.delete(details);
+        };
+        anim.oncancel = () => {
+          details.classList.remove("animando");
+        };
+      } else {
+        const estilo = window.getComputedStyle(details);
+        const extras =
+          parseFloat(estilo.paddingTop) +
+          parseFloat(estilo.paddingBottom) +
+          parseFloat(estilo.borderTopWidth) +
+          parseFloat(estilo.borderBottomWidth);
+        const alturaFechada = Math.ceil(summary.getBoundingClientRect().height + extras);
+        details.classList.add("animando");
+        const anim = details.animate(
+          [{ height: `${alturaInicial}px` }, { height: `${alturaFechada}px` }],
+          { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+        animacoes.set(details, anim);
+        anim.onfinish = () => {
+          details.open = false;
+          details.classList.remove("animando");
+          animacoes.delete(details);
+        };
+        anim.oncancel = () => {
+          details.classList.remove("animando");
+        };
+      }
+    },
+    true,
+  );
+}
+
+function atualizarNavegacao(duranteArraste = false) {
+  const idxAtivo = Math.max(0, ORDEM_ABAS.indexOf(estado.abaAtiva));
   for (const botao of botoesNav) {
     const ativo = botao.dataset.aba === estado.abaAtiva;
     botao.setAttribute("aria-current", ativo ? "page" : "false");
+  }
+  if (elNavIndicador) {
+    elNavIndicador.dataset.indice = String(idxAtivo);
+    if (!duranteArraste) {
+      elNavIndicador.classList.remove("arrastando");
+      elNavIndicador.style.transform = "";
+    }
   }
   if (paineisAbas) {
     for (const abaId of ORDEM_ABAS) {
@@ -1665,6 +1756,7 @@ async function iniciar() {
   const encerrarSplash = iniciarSplashSeNovaSessao();
   configurarAvisoPrimeiraAbertura();
   configurarDialogoBackdrop(elDialogoDetalhes);
+  configurarAnimacaoAcordeoes();
   configurarRedimensionamentoTrilhos();
   configurarInstalacaoPWA();
   registrarServiceWorker();
