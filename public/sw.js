@@ -3,10 +3,10 @@
  * Precache atômico versionado, funcionamento offline e atualização controlada pelo usuário.
  */
 
-const CACHE_NAME = "escala-fc-v1.8.0-r1";
+const CACHE_NAME = "escala-fc-v1.8.0-r2";
 
 const PRECACHE_ASSETS = [
-  "./index.html",
+  "./",
   "./manifest.webmanifest",
   "./css/styles.css",
   "./js/tema-init.js",
@@ -55,6 +55,20 @@ self.addEventListener("message", (evento) => {
   }
 });
 
+function normalizarRespostaNavegacao(resposta) {
+  if (!resposta || !resposta.redirected) {
+    return resposta;
+  }
+  return resposta.blob().then(
+    (corpo) =>
+      new Response(corpo, {
+        status: resposta.status,
+        statusText: resposta.statusText,
+        headers: resposta.headers,
+      }),
+  );
+}
+
 self.addEventListener("fetch", (evento) => {
   const { request } = evento;
 
@@ -70,35 +84,37 @@ self.addEventListener("fetch", (evento) => {
   const ehNavegacao = request.mode === "navigate";
 
   evento.respondWith(
-    caches.match(request, ehNavegacao ? { ignoreSearch: true } : undefined).then((respostaEmCache) => {
-      if (respostaEmCache) {
-        return respostaEmCache;
-      }
+    caches
+      .match(request, ehNavegacao ? { ignoreSearch: true } : undefined)
+      .then((respostaEmCache) => {
+        if (respostaEmCache) {
+          return ehNavegacao ? normalizarRespostaNavegacao(respostaEmCache) : respostaEmCache;
+        }
 
-      if (ehNavegacao) {
-        return caches.match("./index.html").then((indexEmCache) => {
-          if (indexEmCache) {
-            return indexEmCache;
-          }
-          return fetch(request).catch(
-            () =>
-              new Response("Offline", {
-                status: 503,
-                statusText: "Offline",
-                headers: { "Content-Type": "text/plain; charset=utf-8" },
-              }),
-          );
-        });
-      }
+        if (ehNavegacao) {
+          return caches.match("./").then((indexEmCache) => {
+            if (indexEmCache) {
+              return normalizarRespostaNavegacao(indexEmCache);
+            }
+            return fetch(request).catch(
+              () =>
+                new Response("Offline", {
+                  status: 503,
+                  statusText: "Offline",
+                  headers: { "Content-Type": "text/plain; charset=utf-8" },
+                }),
+            );
+          });
+        }
 
-      return fetch(request).catch(
-        () =>
-          new Response("Offline", {
-            status: 503,
-            statusText: "Offline",
-            headers: { "Content-Type": "text/plain; charset=utf-8" },
-          }),
-      );
-    }),
+        return fetch(request).catch(
+          () =>
+            new Response("Offline", {
+              status: 503,
+              statusText: "Offline",
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            }),
+        );
+      }),
   );
 });

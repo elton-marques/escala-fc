@@ -65,6 +65,15 @@ test("Service Worker mantém precache sincronizado com public/ e atualização c
 
   const itens = Array.from(matchLista[1].matchAll(/"([^"]+)"/g), (m) => m[1]);
   assert.ok(itens.length >= 15, "Lista de precache deve cobrir todos os arquivos essenciais");
+  assert.ok(
+    itens.includes("./"),
+    'PRECACHE_ASSETS deve incluir "./" (Cloudflare redireciona /index.html com 307)',
+  );
+  assert.equal(
+    itens.includes("./index.html"),
+    false,
+    'Não incluir "./index.html" no precache para evitar resposta redirecionada em navegação',
+  );
 
   for (const item of itens) {
     const relativo = item === "./" ? "index.html" : item.replace(/^\.\//, "");

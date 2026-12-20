@@ -4,6 +4,8 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- Corrigido erro `ERR_FAILED` ao abrir o app na v1.8.0: restaurado `"./"` em `PRECACHE_ASSETS` no `sw.js` (no lugar de `"./index.html"`, que a Cloudflare redireciona com HTTP 307 e fazia o navegador bloquear a resposta de navegação) e adicionada normalização defensiva de redirecionamentos + teste de regressão em `tests/pwa.test.js`.
+
 ## [1.8.0] - 2026-12-20
 
 - Adicionada animação de deslize (swipe) ao tocar no botão **Hoje** no Calendário, tanto para meses/anos vizinhos quanto ao voltar de períodos mais distantes.
