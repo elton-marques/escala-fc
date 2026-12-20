@@ -674,9 +674,6 @@ export function renderCalendario(container, contexto) {
     text: "Hoje",
     attrs: { type: "button" },
   });
-  btnHoje.addEventListener("click", () => {
-    onAtualizarEstado({ ano: anoHoje, mes: mesHoje, direcaoAnimacao: null });
-  });
 
   function deslocarMes(ano, mes, delta) {
     let novoMes = mes + delta;
@@ -1178,19 +1175,13 @@ export function renderCalendario(container, contexto) {
     if (!pronto || jaConfirmouTroca || larguraCache <= 0) return;
 
     const idx = obterIndiceMaisProximo();
-    if (idx === 0) {
+    if (idx === 0 || idx === 2) {
+      const alvo = periodos[idx];
       jaConfirmouTroca = true;
       onAtualizarEstado(
         estadoCalendario.modo === "mensal"
-          ? { ano: periodoAnterior.ano, mes: periodoAnterior.mes }
-          : { ano: periodoAnterior.ano },
-      );
-    } else if (idx === 2) {
-      jaConfirmouTroca = true;
-      onAtualizarEstado(
-        estadoCalendario.modo === "mensal"
-          ? { ano: periodoProximo.ano, mes: periodoProximo.mes }
-          : { ano: periodoProximo.ano },
+          ? { ano: alvo.ano, mes: alvo.mes }
+          : { ano: alvo.ano },
       );
     }
   }
@@ -1201,7 +1192,7 @@ export function renderCalendario(container, contexto) {
       atualizarMedidasSlides();
     }
     if (larguraCache <= 0 || prefereMovimentoReduzido()) {
-      const alvo = indice === 0 ? periodoAnterior : periodoProximo;
+      const alvo = periodos[indice];
       jaConfirmouTroca = true;
       onAtualizarEstado(
         estadoCalendario.modo === "mensal" ? { ano: alvo.ano, mes: alvo.mes } : { ano: alvo.ano },
@@ -1211,8 +1202,43 @@ export function renderCalendario(container, contexto) {
     calTrilho.scrollTo({ left: obterPosicaoSlide(indice), behavior: "smooth" });
   }
 
+  function irParaHoje() {
+    if (jaConfirmouTroca) return;
+
+    const ehMensal = estadoCalendario.modo === "mensal";
+    const delta = ehMensal
+      ? (anoHoje - estadoCalendario.ano) * 12 + (mesHoje - estadoCalendario.mes)
+      : anoHoje - estadoCalendario.ano;
+
+    if (delta === 0) return;
+
+    const indiceAlvo = delta < 0 ? 0 : 2;
+    const alvoPeriodo = ehMensal ? { ano: anoHoje, mes: mesHoje } : { ano: anoHoje, mes: estadoCalendario.mes };
+
+    // Se hoje estiver a 2+ meses/anos de distância, injeta o slide de destino no lado correto
+    // para reutilizar exatamente a mesma animação nativa de swipe.
+    if (Math.abs(delta) > 1) {
+      if (ehMensal) {
+        const { slide, grade } = montarSlideMensal(anoHoje, mesHoje);
+        calTrilho.replaceChild(slide, slides[indiceAlvo]);
+        slides[indiceAlvo] = slide;
+        gradesMensais[indiceAlvo] = grade;
+      } else {
+        const { slide, gradeAnual } = montarSlideAnual(anoHoje);
+        calTrilho.replaceChild(slide, slides[indiceAlvo]);
+        slides[indiceAlvo] = slide;
+        gradesAnuais[indiceAlvo] = gradeAnual;
+      }
+      periodos[indiceAlvo] = alvoPeriodo;
+      atualizarMedidasSlides();
+    }
+
+    deslizarParaSlide(indiceAlvo);
+  }
+
   btnAnterior.addEventListener("click", () => deslizarParaSlide(0));
   btnProximo.addEventListener("click", () => deslizarParaSlide(2));
+  btnHoje.addEventListener("click", irParaHoje);
 
   calTrilho.addEventListener(
     "touchstart",
