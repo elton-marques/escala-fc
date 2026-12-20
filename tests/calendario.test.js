@@ -12,7 +12,6 @@ import {
   encontrarProximaFolgaEmComum,
   formatarDataBR,
   formatarDataExtenso,
-  formatarTextoFolgasMes,
   formatarTextoResumoPeriodo,
 } from "../public/js/views/calendario.js";
 import { agruparExcecoesPorPeriodo, listarExcecoesOrdenadas } from "../public/js/views/excecoes.js";
@@ -183,16 +182,12 @@ test("resumo mensal e comparação de folga em comum entre grupos", () => {
   assert.ok(anualS.resumo.totalFolgasEmComum >= 20);
 });
 
-test("helpers de próxima folga em comum, texto de folgas, ciclo e agrupamento de exceções", () => {
+test("helpers de próxima folga em comum, ciclo e agrupamento de exceções", () => {
   const grupoS = gruposConfig.grupos.find((g) => g.id === "s");
   const proxComum = encontrarProximaFolgaEmComum("2026-12-14", grupoD4, grupoS, feriadosConfig, {});
   assert.ok(proxComum);
   assert.equal(proxComum.data, "2026-12-20");
   assert.equal(proxComum.diasAte, 6);
-
-  const dez2026 = construirGradeMensal(2026, 12, grupoD4, feriadosConfig, {}, "2026-12-16");
-  const textoFolgas = formatarTextoFolgasMes(dez2026, grupoD4);
-  assert.match(textoFolgas, /^Folgas de Dezembro de 2026 \(Grupo D4\) \(parcial\): .* e 31\.$/);
 
   const cicloD4 = descreverCicloGrupo(grupoD4);
   assert.equal(cicloD4.totalSemanas, 4);

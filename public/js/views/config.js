@@ -37,10 +37,11 @@ const HISTORICO_VERSOES = Object.freeze([
     versao: "1.8.0",
     data: "20/12/2026",
     itens: [
-      "Calendário: salto rápido de mês/ano ao tocar no título, botão Copiar folgas, animação de swipe no botão Hoje e comparação de folga em comum com busca visual, persistência local, próxima folga juntos e aviso de vigenteAte também na visão anual.",
-      "Início e navegação: logo clicável no topo (volta ao Início e verifica atualização com toast), card de Hoje clicável com semântica acessível, rótulo Trabalha uniformizado, atalho Ver no calendário no modal e aviso não oficial reforçado no rodapé e em Configurações.",
-      "Exceções e Configurações: agrupamento automático de períodos consecutivos com remoção do período inteiro, histórico recolhível, preservação de foco, Ver ciclo completo do grupo e exportação .ics com 30/90/365 dias, domingos trabalhados opcionais, lembrete configurável e padrão RFC 5545.",
-      "Performance, acessibilidade e visual: ícones PNG ~58% menores, carregamento do tema sem flash (tema-init.js), cache de timestamps, renderização lazy das abas, contraste WCAG AA ajustado, inert nas abas inativas, animação do modal e Cache-Control no-cache no Service Worker.",
+      "Tela inicial mais limpa e fácil de ler, agora com o termo Trabalha, contagem de dias seguidos na próxima folga e opção para ver o ciclo completo do grupo.",
+      "Logo clicável no topo para voltar ao Início e verificar atualizações, além do aviso de aplicativo independente reforçado no rodapé e em Configurações.",
+      "Calendário com deslize animado no botão Hoje e comparação de folga em comum salva automaticamente, mostrando também qual é a próxima folga juntos.",
+      "Exceções agrupadas por período (como férias) com opção de remover o período inteiro e histórico recolhível para datas antigas.",
+      "Melhorias gerais de velocidade, contraste e abertura do tema claro sem piscar a tela.",
     ],
   },
   {
@@ -945,58 +946,21 @@ export function renderConfig(container, contexto) {
   ]);
 
   // 2.5. Exportar folgas para a agenda do celular (.ics)
-  const opcoesLembrete = [
-    { valor: "19:00", rotulo: "19:00 da véspera (padrão)" },
-    { valor: "20:00", rotulo: "20:00 da véspera" },
-    { valor: "21:00", rotulo: "21:00 da véspera" },
-    { valor: "", rotulo: "Sem lembrete" },
-  ];
-
-  const selectLembrete = criarEl(
-    "select",
-    { className: "campo-input", attrs: { id: "cfg-ics-lembrete", "aria-label": "Horário do lembrete" } },
-    opcoesLembrete.map((op) => {
-      const opt = criarEl("option", { text: op.rotulo, attrs: { value: op.valor } });
-      if (op.valor === (estadoConfig.icsLembrete ?? "19:00")) opt.selected = true;
-      return opt;
-    }),
-  );
-  selectLembrete.addEventListener("change", () => {
-    estadoConfig.icsLembrete = selectLembrete.value;
-  });
-
-  const checkIncluirDomingos = criarEl("input", {
-    attrs: { id: "cfg-ics-domingos", type: "checkbox" },
-  });
-  checkIncluirDomingos.checked = Boolean(estadoConfig.icsIncluirDomingos);
-  checkIncluirDomingos.addEventListener("change", () => {
-    estadoConfig.icsIncluirDomingos = checkIncluirDomingos.checked;
-  });
-
-  const labelDomingos = criarEl("label", { className: "campo-check" }, [
-    checkIncluirDomingos,
-    criarEl("span", { text: "Incluir domingos trabalhados" }),
-  ]);
-
   function baixarFolgasICS(dias) {
     if (!grupo) return;
     try {
       const excecoesGrupo = (dadosLocais.excecoes && dadosLocais.excecoes[grupo.id]) || {};
-      const horaLembrete = selectLembrete.value || null;
-      const incluirDomingosTrabalhados = checkIncluirDomingos.checked;
       const resultado = gerarCalendarioICS({
         grupo,
         feriados,
         excecoesGrupo,
         dataInicioISO: dataHojeISO,
         dias,
-        incluirDomingosTrabalhados,
-        horaLembrete,
       });
 
-      if (resultado.totalEventos === 0) {
+      if (resultado.totalFolgas === 0) {
         onAtualizarEstadoConfig({
-          mensagem: `Nenhum evento encontrado nos próximos ${dias} dias para o grupo ${grupo.nome}.`,
+          mensagem: `Nenhuma folga cadastrada nos próximos ${dias} dias para o grupo ${grupo.nome}.`,
           tipoMensagem: "aviso",
         });
         return;
@@ -1006,28 +970,20 @@ export function renderConfig(container, contexto) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `escala-fc-${grupo.id}-${dias}d.ics`;
+      link.download = `escala-fc-folgas-${grupo.id}-${dias}d.ics`;
       document.body.append(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
 
-      const partesResumo = [
-        `${resultado.totalFolgas} ${resultado.totalFolgas === 1 ? "folga" : "folgas"}`,
-      ];
-      if (incluirDomingosTrabalhados) {
-        partesResumo.push(
-          `${resultado.totalDomingosTrabalhados} ${resultado.totalDomingosTrabalhados === 1 ? "domingo trabalhado" : "domingos trabalhados"}`,
-        );
-      }
-      const lembreteTxt = horaLembrete ? ` com lembrete às ${horaLembrete} da véspera` : "";
+      const palavraFolga = resultado.totalFolgas === 1 ? "folga exportada" : "folgas exportadas";
       const avisoVigencia =
         resultado.limitadoPorVigencia && resultado.ultimaDataComEscala
           ? ` (limitado até ${formatarDataBR(resultado.ultimaDataComEscala)}, fim da escala confirmada)`
           : "";
 
       onAtualizarEstadoConfig({
-        mensagem: `Exportado: ${partesResumo.join(" e ")}${lembreteTxt}${avisoVigencia}.`,
+        mensagem: `${resultado.totalFolgas} ${palavraFolga} (próximos ${dias} dias) com lembrete às 19:00 da véspera${avisoVigencia}.`,
         tipoMensagem: resultado.limitadoPorVigencia ? "aviso" : "sucesso",
       });
     } catch (erro) {
@@ -1041,39 +997,25 @@ export function renderConfig(container, contexto) {
 
   const btnExportar30 = criarEl("button", {
     className: "btn btn-secundario",
-    text: "30 dias (.ics)",
+    text: "Próximos 30 dias (.ics)",
     attrs: { type: "button" },
   });
   btnExportar30.addEventListener("click", () => baixarFolgasICS(30));
 
   const btnExportar90 = criarEl("button", {
     className: "btn btn-secundario",
-    text: "90 dias (.ics)",
+    text: "Próximos 90 dias (.ics)",
     attrs: { type: "button" },
   });
   btnExportar90.addEventListener("click", () => baixarFolgasICS(90));
-
-  const btnExportar365 = criarEl("button", {
-    className: "btn btn-secundario",
-    text: "1 ano (.ics)",
-    attrs: { type: "button" },
-  });
-  btnExportar365.addEventListener("click", () => baixarFolgasICS(365));
 
   const cardAgenda = criarEl("section", { className: "card" }, [
     criarEl("h2", { className: "titulo-secao", text: "Exportar para agenda" }),
     criarEl("p", {
       className: "texto-suave",
-      text: "Baixe suas próximas folgas para abrir no Google Agenda ou Calendário do iPhone.",
+      text: "Baixe suas próximas folgas para abrir no Google Agenda ou Calendário do iPhone, já com aviso automático na véspera às 19:00.",
     }),
-    criarEl("div", { className: "ics-opcoes" }, [
-      criarEl("div", { className: "campo-grupo" }, [
-        criarEl("label", { className: "campo-rotulo", text: "Lembrete", attrs: { for: "cfg-ics-lembrete" } }),
-        selectLembrete,
-      ]),
-      labelDomingos,
-    ]),
-    criarEl("div", { className: "acoes-linha" }, [btnExportar30, btnExportar90, btnExportar365]),
+    criarEl("div", { className: "acoes-linha" }, [btnExportar30, btnExportar90]),
   ]);
 
   // 3. Backup (Exportar e Importar JSON)

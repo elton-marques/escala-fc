@@ -968,63 +968,6 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-.cal-titulo-btn {
-  border: none;
-  background: transparent;
-  color: var(--texto);
-  min-height: 44px;
-  padding: 4px 10px;
-  border-radius: var(--raio-sm);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: background-color 0.14s ease;
-}
-
-.cal-titulo-btn::after {
-  content: "▾";
-  font-size: 0.72rem;
-  color: var(--texto-fraco);
-}
-
-.cal-titulo-btn:hover {
-  background: var(--surface-2);
-}
-
-.cal-topo-acoes {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.cal-salto-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cal-salto-form[hidden] {
-  display: none;
-}
-
-.cal-salto-form .campo-input {
-  flex: 1 1 auto;
-}
-
-.cal-share-feedback {
-  margin: -4px 0 0;
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--verde-texto);
-}
-
-.cal-share-feedback[hidden] {
-  display: none;
-}
-
 .cal-resumo-linha {
   margin: -6px 0 0;
   text-align: center;
@@ -1977,8 +1920,16 @@ textarea {
 }
 
 .ciclo-semana {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--texto-secundario);
   font-weight: 500;
+}
+
+.ciclo-item-atual .ciclo-semana {
+  color: var(--texto);
+  font-weight: 600;
 }
 
 .ciclo-folgas {
@@ -1987,11 +1938,35 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-.ics-opcoes {
-  margin-top: 12px;
+.inicio-card-ciclo {
+  padding: 4px 16px;
+}
+
+.acordeao-card-unico {
+  margin-top: 0;
+  border-top: none;
+}
+
+.acordeao-card-unico .acordeao-titulo {
+  padding: 12px 0;
+}
+
+.acordeao-titulo-texto {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
+}
+
+.acordeao-titulo-principal {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.acordeao-titulo-sub {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--texto-secundario);
 }
 
 /* =========================================================

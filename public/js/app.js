@@ -43,7 +43,7 @@ const NOVIDADE_ATUAL = Object.freeze({
   id: "v1.8.0-melhorias",
   titulo: "Novidades da versão 1.8.0",
   texto:
-    "Salto rápido de mês/ano, copiar folgas, comparação salva com próxima folga juntos, exceções agrupadas por período e exportação .ics com mais opções.",
+    "Tela inicial renovada, resumo do ciclo completo do grupo, comparação de folgas salva e melhorias no calendário e exceções.",
 });
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
@@ -88,8 +88,6 @@ const estado = {
     confirmandoLimpeza: false,
     mensagem: null,
     tipoMensagem: "sucesso",
-    icsLembrete: "19:00",
-    icsIncluirDomingos: false,
   },
   eventoInstalacaoPWA: null,
   mostrarConviteInstalacao: false,
@@ -120,8 +118,6 @@ let elTrilhoAbas = null;
 let paineisAbas = null;
 let navegandoProgramaticamente = false;
 let timerFimNavegacao = null;
-let timerToast = null;
-const abasSujas = new Set(ORDEM_ABAS);
 
 function lerGrupoComparacaoSalvo() {
   try {
@@ -142,17 +138,6 @@ function salvarGrupoComparacao(grupoId) {
   } catch {
     // Ignora indisponibilidade de localStorage
   }
-}
-
-function mostrarToast(mensagem, tipo = "aviso", duracaoMs = 2800) {
-  mostrarAlerta(mensagem, tipo);
-  if (timerToast !== null) {
-    clearTimeout(timerToast);
-  }
-  timerToast = setTimeout(() => {
-    limparAlerta();
-    timerToast = null;
-  }, duracaoMs);
 }
 
 function prefereMovimentoReduzido() {
@@ -245,9 +230,6 @@ function garantirTrilhoAbas() {
       if (novaAba && novaAba !== estado.abaAtiva) {
         estado.abaAtiva = novaAba;
         atualizarNavegacao();
-        if (abasSujas.has(novaAba)) {
-          renderizarAbaAtiva(novaAba);
-        }
       }
     },
     { passive: true },
@@ -266,9 +248,6 @@ function garantirTrilhoAbas() {
     if (novaAba && novaAba !== estado.abaAtiva) {
       estado.abaAtiva = novaAba;
       atualizarNavegacao();
-    }
-    if (novaAba && abasSujas.has(novaAba)) {
-      renderizarAbaAtiva(novaAba);
     }
   });
 
@@ -469,9 +448,6 @@ function navegarParaAba(novaAba) {
   }
 
   garantirTrilhoAbas();
-  if (abasSujas.has(novaAba)) {
-    renderizarAbaAtiva(novaAba);
-  }
   alinharTrilhoNaAbaAtiva(true);
 }
 
@@ -802,19 +778,9 @@ function renderizarAbaAtiva(apenasAba = null) {
   const horariosPersonalizados =
     (estado.dadosLocais.horariosPersonalizados && estado.dadosLocais.horariosPersonalizados[grupoId]) || null;
 
-  const deveRenderizar = (aba) => {
-    if (apenasAba) {
-      return apenasAba === aba;
-    }
-    if (aba === estado.abaAtiva) {
-      return true;
-    }
-    abasSujas.add(aba);
-    return false;
-  };
+  const deveRenderizar = (aba) => !apenasAba || apenasAba === aba;
 
   if (deveRenderizar("inicio")) {
-    abasSujas.delete("inicio");
     renderInicio(paineisAbas.inicio.interno, {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
@@ -839,7 +805,6 @@ function renderizarAbaAtiva(apenasAba = null) {
   }
 
   if (deveRenderizar("calendario")) {
-    abasSujas.delete("calendario");
     renderCalendario(paineisAbas.calendario.interno, {
       estadoCalendario: estado.calendario,
       gruposConfig: estado.gruposConfig,
@@ -860,7 +825,6 @@ function renderizarAbaAtiva(apenasAba = null) {
   }
 
   if (deveRenderizar("excecoes")) {
-    abasSujas.delete("excecoes");
     renderExcecoes(paineisAbas.excecoes.interno, {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
@@ -1011,7 +975,6 @@ function renderizarAbaAtiva(apenasAba = null) {
   }
 
   if (deveRenderizar("config")) {
-    abasSujas.delete("config");
     renderConfig(paineisAbas.config.interno, {
       gruposConfig: estado.gruposConfig,
       setor: estado.setorAtivo,
@@ -1204,7 +1167,13 @@ function registrarObservadoresDeCiclo() {
       return;
     }
     if (document.visibilityState === "visible") {
-      registrarAtividadeSessao();
+      if (verificarNovaSessao()) {
+        registrarAtividadeSessao();
+        const encerrar = exibirSplashAnimada();
+        encerrar();
+      } else {
+        registrarAtividadeSessao();
+      }
       verificarMudancaDeDia();
       agendarProximaMeiaNoite();
       if (registroSW) {
@@ -1481,12 +1450,12 @@ async function voltarAoInicioEAtualizar() {
     }
   }
 
-  // Atualiza a data atual e re-renderiza apenas se virou o dia
+  // Atualiza a data atual e re-renderiza
   const hojeAtual = obterDataLocalHoje();
   if (hojeAtual !== estado.dataHojeISO) {
     estado.dataHojeISO = hojeAtual;
-    renderizarAbaAtiva();
   }
+  renderizarAbaAtiva();
 
   // Força verificação de atualização no Service Worker (e aplica na hora se houver versão nova)
   if (registroSW) {
@@ -1498,11 +1467,8 @@ async function voltarAoInicioEAtualizar() {
         ativarAtualizacaoSW(registroSW.waiting);
         return;
       }
-      if (!registroSW.installing) {
-        mostrarToast("Você já está na versão mais recente.", "sucesso", 2600);
-      }
     } catch {
-      mostrarToast("Sem conexão para verificar atualizações.", "aviso", 2600);
+      // Offline ou indisponível: segue funcionando normalmente
     } finally {
       timerAtualizarMarca = setTimeout(() => {
         atualizarAoEncontrarSW = false;

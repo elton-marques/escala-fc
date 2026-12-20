@@ -15,7 +15,7 @@ import {
   formatarDataExtenso,
 } from "../ui.js";
 import { abrirModalDetalhes, descreverVisualDia } from "./calendario.js";
-import { HORARIOS_ATIVOS } from "./config.js";
+import { HORARIOS_ATIVOS, descreverCicloGrupo } from "./config.js";
 
 function contarFolgasConsecutivas(dataInicioISO, grupo, feriados, excecoesGrupo, limite = 14) {
   let total = 0;
@@ -457,5 +457,57 @@ export function renderInicio(container, contexto) {
     [cabecalhoProximos, lista7],
   );
 
-  container.append(cardHoje, gradeIndicadores, cardProximos7);
+  // 4. Resumo recolhível do ciclo completo do grupo
+  const infoCiclo = descreverCicloGrupo(grupo);
+  let cardCiclo = null;
+  if (infoCiclo) {
+    const semanaAtual = dados.hoje.info.semanaCiclo;
+    const itensCiclo = infoCiclo.semanas.map((sem) => {
+      const ehAtual = !infoCiclo.ehFixa && semanaAtual === sem.numero;
+      return criarEl("li", { className: ehAtual ? "ciclo-item ciclo-item-atual" : "ciclo-item" }, [
+        criarEl("span", { className: "ciclo-semana" }, [
+          criarEl("span", { text: infoCiclo.ehFixa ? "Toda semana" : `Semana ${sem.numero}` }),
+          ehAtual ? criarEl("span", { className: "proximo-dia-tag-hoje", text: "Atual" }) : null,
+        ]),
+        criarEl("span", { className: "ciclo-folgas", text: sem.folgasTexto }),
+      ]);
+    });
+
+    const notaVigenciaCiclo = infoCiclo.vigenteAte
+      ? criarEl("p", {
+          className: "campo-ajuda",
+          text: `Escala confirmada até ${formatarDataBR(infoCiclo.vigenteAte)}.`,
+        })
+      : infoCiclo.vigenteDesde
+        ? criarEl("p", {
+            className: "campo-ajuda",
+            text: `Ciclo de ${infoCiclo.totalSemanas} ${infoCiclo.totalSemanas === 1 ? "semana (fixa)" : "semanas"} vigente desde ${formatarDataBR(infoCiclo.vigenteDesde)}.`,
+          })
+        : null;
+
+    const resumoSub = infoCiclo.ehFixa
+      ? `Grupo ${grupo.nome} · Folga fixa semanal`
+      : `Grupo ${grupo.nome} · Ciclo de ${infoCiclo.totalSemanas} semanas`;
+
+    cardCiclo = criarEl(
+      "section",
+      { className: "card inicio-card-ciclo", attrs: { "aria-label": "Ciclo completo do grupo" } },
+      [
+        criarEl("details", { className: "acordeao-legal acordeao-card-unico" }, [
+          criarEl("summary", { className: "acordeao-titulo" }, [
+            criarEl("span", { className: "acordeao-titulo-texto" }, [
+              criarEl("span", { className: "acordeao-titulo-principal", text: "Ver ciclo completo" }),
+              criarEl("span", { className: "acordeao-titulo-sub", text: resumoSub }),
+            ]),
+          ]),
+          criarEl("ul", { className: "lista-ciclo" }, itensCiclo),
+          notaVigenciaCiclo,
+        ]),
+      ],
+    );
+  }
+
+  const secoesInicio = [cardHoje, gradeIndicadores, cardProximos7];
+  if (cardCiclo) secoesInicio.push(cardCiclo);
+  container.append(...secoesInicio);
 }

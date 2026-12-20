@@ -12,7 +12,6 @@ import {
   NOMES_MESES_CURTOS,
   ROTULOS_EXCECAO,
   ROTULOS_SITUACAO,
-  compartilharOuCopiar,
   criarEl,
   formatarDataAmigavel,
   formatarDataBR,
@@ -244,31 +243,6 @@ export function encontrarProximaFolgaEmComum(
     }
   }
   return null;
-}
-
-/**
- * Formata uma lista legível das folgas do mês para compartilhamento (ex.: WhatsApp).
- */
-export function formatarTextoFolgasMes(grade, grupo) {
-  if (!grade || !grupo) return "";
-  const diasFolga = grade.celulas
-    .filter((c) => c && c.info.situacao === "folga")
-    .map((c) => String(c.dia).padStart(2, "0"));
-
-  const tituloMes = `${NOMES_MESES[grade.mes - 1]} de ${grade.ano}`;
-  if (grade.resumo.totalSemEscala === grade.resumo.totalDias) {
-    return `Escala FC · Grupo ${grupo.nome}: sem escala cadastrada em ${tituloMes}.`;
-  }
-  if (diasFolga.length === 0) {
-    return `Escala FC · Grupo ${grupo.nome}: nenhuma folga em ${tituloMes}.`;
-  }
-
-  const listaFmt =
-    diasFolga.length === 1
-      ? diasFolga[0]
-      : `${diasFolga.slice(0, -1).join(", ")} e ${diasFolga[diasFolga.length - 1]}`;
-  const parcial = grade.resumo.totalSemEscala > 0 ? " (parcial)" : "";
-  return `Folgas de ${tituloMes} (Grupo ${grupo.nome})${parcial}: ${listaFmt}.`;
 }
 
 /**
@@ -867,109 +841,14 @@ export function renderCalendario(container, contexto) {
     },
   });
 
-  const elTituloPeriodo = criarEl("button", {
-    className: "cal-titulo-periodo cal-titulo-btn",
+  const elTituloPeriodo = criarEl("h2", {
+    className: "cal-titulo-periodo",
     text: tituloDoPeriodo(periodoAtual),
-    attrs: {
-      type: "button",
-      "aria-expanded": "false",
-      "aria-label":
-        estadoCalendario.modo === "mensal"
-          ? `${tituloDoPeriodo(periodoAtual)}. Tocar para escolher outro mês`
-          : `${tituloDoPeriodo(periodoAtual)}. Tocar para escolher outro ano`,
-    },
   });
-
-  const elFeedbackShare = criarEl("p", {
-    className: "cal-share-feedback",
-    attrs: { role: "status", "aria-live": "polite", hidden: "" },
-  });
-
-  let timerFeedbackShare = null;
-  function exibirFeedbackCalendario(texto) {
-    elFeedbackShare.textContent = texto;
-    elFeedbackShare.hidden = false;
-    if (timerFeedbackShare !== null) clearTimeout(timerFeedbackShare);
-    timerFeedbackShare = setTimeout(() => {
-      elFeedbackShare.hidden = true;
-      timerFeedbackShare = null;
-    }, 3000);
-  }
 
   const elResumoPeriodo = criarEl("p", {
     className: "cal-resumo-linha",
     text: "",
-  });
-
-  // Seletor rápido de mês/ano (oculto até tocar no título do período)
-  const painelSalto = criarEl("form", {
-    className: "cal-salto-form",
-    attrs: { hidden: "" },
-  });
-
-  const valorMesPadrao = `${estadoCalendario.ano}-${String(estadoCalendario.mes).padStart(2, "0")}`;
-  const inputSalto =
-    estadoCalendario.modo === "mensal"
-      ? criarEl("input", {
-          className: "campo-input",
-          attrs: {
-            type: "month",
-            value: valorMesPadrao,
-            min: "2020-01",
-            max: "2035-12",
-            "aria-label": "Ir para o mês e ano",
-          },
-        })
-      : criarEl("input", {
-          className: "campo-input",
-          attrs: {
-            type: "number",
-            value: String(estadoCalendario.ano),
-            min: "2020",
-            max: "2035",
-            inputmode: "numeric",
-            "aria-label": "Ir para o ano",
-          },
-        });
-
-  const btnIrSalto = criarEl("button", {
-    className: "btn btn-primario btn-compacto",
-    text: "Ir",
-    attrs: { type: "submit" },
-  });
-
-  painelSalto.append(inputSalto, btnIrSalto);
-  painelSalto.addEventListener("submit", (evento) => {
-    evento.preventDefault();
-    if (estadoCalendario.modo === "mensal") {
-      const m = /^(\d{4})-(\d{2})$/.exec(inputSalto.value);
-      if (!m) return;
-      const novoAno = Number(m[1]);
-      const novoMes = Number(m[2]);
-      if (novoAno >= 2020 && novoAno <= 2035 && novoMes >= 1 && novoMes <= 12) {
-        onAtualizarEstado({ ano: novoAno, mes: novoMes });
-      }
-    } else {
-      const novoAno = Number(inputSalto.value);
-      if (Number.isInteger(novoAno) && novoAno >= 2020 && novoAno <= 2035) {
-        onAtualizarEstado({ ano: novoAno });
-      }
-    }
-  });
-
-  elTituloPeriodo.addEventListener("click", () => {
-    const abrir = painelSalto.hidden;
-    painelSalto.hidden = !abrir;
-    elTituloPeriodo.setAttribute("aria-expanded", abrir ? "true" : "false");
-    if (abrir) {
-      inputSalto.focus();
-    }
-  });
-
-  const btnCompartilharFolgas = criarEl("button", {
-    className: "btn btn-secundario btn-compacto",
-    text: "Copiar folgas",
-    attrs: { type: "button", "aria-label": "Copiar ou compartilhar folgas do mês" },
   });
 
   const cardCalendario = criarEl("section", {
@@ -977,27 +856,20 @@ export function renderCalendario(container, contexto) {
     attrs: { "aria-label": "Calendário da escala" },
   });
 
-  const barraAcoesTopo = criarEl("div", { className: "cal-topo-acoes" }, [
-    estadoCalendario.modo === "mensal" ? btnCompartilharFolgas : null,
-    btnHoje,
-  ]);
-
   cardCalendario.append(
     criarEl("div", { className: "cal-barra-topo" }, [
       criarEl("div", { className: "cal-alternador", attrs: { role: "group", "aria-label": "Modo de visualização" } }, [
         btnMensal,
         btnAnual,
       ]),
-      barraAcoesTopo,
+      btnHoje,
     ]),
     criarEl("div", { className: "cal-navegacao" }, [
       btnAnterior,
       elTituloPeriodo,
       btnProximo,
     ]),
-    painelSalto,
     elResumoPeriodo,
-    elFeedbackShare,
   );
 
   // Carrossel nativo com 3 slides: [anterior | atual | próximo]
@@ -1341,22 +1213,6 @@ export function renderCalendario(container, contexto) {
   btnAnterior.addEventListener("click", () => deslizarParaSlide(0));
   btnProximo.addEventListener("click", () => deslizarParaSlide(2));
   btnHoje.addEventListener("click", irParaHoje);
-  btnCompartilharFolgas.addEventListener("click", async () => {
-    const grade = gradesMensais[ultimoIdxExibido];
-    if (!grade) return;
-    const texto = formatarTextoFolgasMes(grade, grupo);
-    const resultado = await compartilharOuCopiar({
-      title: `Folgas de ${NOMES_MESES[grade.mes - 1]} - Grupo ${grupo.nome}`,
-      text: texto,
-    });
-    if (resultado.ok) {
-      exibirFeedbackCalendario(
-        resultado.metodo === "clipboard" ? "Folgas copiadas para a área de transferência." : "Folgas compartilhadas.",
-      );
-    } else if (!resultado.cancelado) {
-      exibirFeedbackCalendario(texto);
-    }
-  });
 
   calTrilho.addEventListener(
     "touchstart",
