@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-import { gerarCalendarioICS } from "../public/js/ics.js";
+import { dobrarLinhaICS, gerarCalendarioICS } from "../public/js/ics.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const raizProjeto = path.resolve(__dirname, "..");
@@ -68,4 +68,49 @@ test("gerarCalendarioICS respeita limite vigenteAte e retorna 0 folgas sem escal
   });
   assert.equal(res.totalFolgas, 0);
   assert.equal(res.conteudo.includes("BEGIN:VEVENT"), false);
+  assert.equal(res.limitadoPorVigencia, true);
+});
+
+test("gerarCalendarioICS aplica line folding RFC 5545, SEQUENCE e opções extras", () => {
+  const obsLonga = "Observação muito longa com acentuação para testar a dobra automática de linhas no padrão RFC 5545 sem quebrar caracteres UTF-8.";
+  const dobrada = dobrarLinhaICS(`DESCRIPTION:${obsLonga}`);
+  const linhasFisicas = dobrada.split("\r\n");
+  assert.ok(linhasFisicas.length >= 2);
+  for (const linha of linhasFisicas) {
+    assert.ok(Buffer.byteLength(linha, "utf8") <= 75, `Linha excedeu 75 octetos: ${linha}`);
+  }
+
+  const res = gerarCalendarioICS({
+    grupo: grupoD4,
+    feriados: feriadosConfig,
+    excecoesGrupo: {
+      "2026-12-16": { tipo: "folga_extra", obs: obsLonga, trocaId: null },
+    },
+    dataInicioISO: "2026-12-14",
+    dias: 30,
+    agora: new Date("2026-12-20T12:00:00Z"),
+    incluirDomingosTrabalhados: true,
+    horaLembrete: "20:30",
+  });
+
+  assert.ok(res.totalDomingosTrabalhados >= 1);
+  assert.equal(res.totalEventos, res.totalFolgas + res.totalDomingosTrabalhados);
+  assert.match(res.conteudo, /SEQUENCE:\d+\r\n/);
+  assert.match(res.conteudo, /LAST-MODIFIED:20261220T120000Z\r\n/);
+  assert.match(res.conteudo, /TRIGGER:-PT3H30M\r\n/);
+  assert.match(res.conteudo, /SUMMARY:Domingo trabalhado - Grupo D4\r\n/);
+
+  for (const linha of res.conteudo.split("\r\n")) {
+    assert.ok(Buffer.byteLength(linha, "utf8") <= 75, `Linha ICS excedeu 75 octetos: ${linha}`);
+  }
+
+  const semAlarme = gerarCalendarioICS({
+    grupo: grupoD4,
+    feriados: feriadosConfig,
+    excecoesGrupo: {},
+    dataInicioISO: "2026-12-14",
+    dias: 14,
+    horaLembrete: null,
+  });
+  assert.equal(semAlarme.conteudo.includes("BEGIN:VALARM"), false);
 });

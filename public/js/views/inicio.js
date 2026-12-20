@@ -3,38 +3,19 @@ import {
   calcularResumoMensal,
   diferencaDias,
   encontrarProximaFolga,
-  obterDiaSemanaISO,
   resolverDia,
   somarDias,
 } from "../motor.js";
 import {
-  NOMES_DIAS_SEMANA,
   NOMES_DIAS_SEMANA_CURTOS,
   NOMES_MESES,
-  abrirModalDetalhes,
-  descreverVisualDia,
+  criarEl,
+  formatarDataAmigavel,
   formatarDataBR,
   formatarDataExtenso,
-} from "./calendario.js";
+} from "../ui.js";
+import { abrirModalDetalhes, descreverVisualDia } from "./calendario.js";
 import { HORARIOS_ATIVOS } from "./config.js";
-
-function capitalizarPrimeira(texto) {
-  if (!texto) return "";
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
-
-/**
- * Formata data de forma natural em português (sem "De" maiúsculo e omitindo o ano quando for o mesmo ano de referência).
- */
-function formatarDataAmigavel(dataISO, anoReferencia = null) {
-  const [ano, mes, dia] = dataISO.split("-").map(Number);
-  const diaSemana = capitalizarPrimeira(NOMES_DIAS_SEMANA[obterDiaSemanaISO(dataISO) - 1]);
-  const mesNome = NOMES_MESES[mes - 1].toLowerCase();
-  if (anoReferencia !== null && ano === anoReferencia) {
-    return `${diaSemana}, ${dia} de ${mesNome}`;
-  }
-  return `${diaSemana}, ${dia} de ${mesNome} de ${ano}`;
-}
 
 function contarFolgasConsecutivas(dataInicioISO, grupo, feriados, excecoesGrupo, limite = 14) {
   let total = 0;
@@ -67,25 +48,6 @@ function criarChevron() {
   path.setAttribute("stroke-linejoin", "round");
   svg.append(path);
   return svg;
-}
-
-function criarEl(tag, opcoes = {}, filhos = []) {
-  const el = document.createElement(tag);
-  if (opcoes.className) el.className = opcoes.className;
-  if (opcoes.text !== undefined) el.textContent = opcoes.text;
-  if (opcoes.attrs) {
-    for (const [chave, valor] of Object.entries(opcoes.attrs)) {
-      if (valor !== undefined && valor !== null) {
-        el.setAttribute(chave, String(valor));
-      }
-    }
-  }
-  for (const filho of filhos) {
-    if (filho !== null && filho !== undefined) {
-      el.append(filho);
-    }
-  }
-  return el;
 }
 
 function textoDiasRestantes(dias) {

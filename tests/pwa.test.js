@@ -85,6 +85,7 @@ test("index.html referencia manifesto, apple-touch-icon, noindex e não usa inli
   assert.match(html, /name="robots"\s+content="noindex/);
   assert.equal(/\sstyle="/i.test(html), false, "Não deve conter atributos style inline (CSP)");
   assert.equal(/<script(?![^>]*\bsrc=)/i.test(html), false, "Não deve conter script inline (CSP)");
+  assert.match(html, /src="\.\/js\/tema-init\.js"/, "Deve carregar tema-init.js externo no head");
 });
 
 test("public/_headers e wrangler.jsonc estão configurados conforme seção 11", async () => {
@@ -94,10 +95,27 @@ test("public/_headers e wrangler.jsonc estão configurados conforme seção 11",
   assert.match(headers, /Referrer-Policy:\s*strict-origin-when-cross-origin/);
   assert.match(headers, /X-Frame-Options:\s*DENY/);
   assert.match(headers, /X-Robots-Tag:\s*noindex/);
+  assert.match(headers, /\/sw\.js[\s\S]*Cache-Control:\s*no-cache/);
   assert.equal(/unsafe-inline|unsafe-eval/.test(headers), false);
 
   const wranglerRaw = await readFile(path.resolve(publicDir, "..", "wrangler.jsonc"), "utf8");
   const wrangler = JSON.parse(wranglerRaw);
   assert.equal(wrangler.name, "escala-fc");
   assert.equal(wrangler.assets?.directory, "./public/");
+});
+
+test("versões permanecem sincronizadas entre package.json, app.js, config.js e sw.js", async () => {
+  const pkg = JSON.parse(await readFile(path.resolve(publicDir, "..", "package.json"), "utf8"));
+  const appJs = await readFile(path.join(publicDir, "js", "app.js"), "utf8");
+  const configJs = await readFile(path.join(publicDir, "js", "views", "config.js"), "utf8");
+  const swJs = await readFile(path.join(publicDir, "sw.js"), "utf8");
+
+  const matchApp = /const VERSAO_APP = "([^"]+)";/.exec(appJs);
+  const matchHist = /versao:\s*"([^"]+)"/.exec(configJs);
+  const matchSw = /const CACHE_NAME = "escala-fc-v([\d.]+)(?:-[\w.-]+)?";/.exec(swJs);
+
+  assert.ok(matchApp && matchHist && matchSw);
+  assert.equal(pkg.version, matchApp[1]);
+  assert.equal(pkg.version, matchHist[1]);
+  assert.equal(pkg.version, matchSw[1]);
 });

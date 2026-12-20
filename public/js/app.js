@@ -29,19 +29,21 @@ import {
   obterHorariosDoTurno,
   renderConfig,
 } from "./views/config.js";
+import { REGEX_DATA_ISO_SIMPLES } from "./ui.js";
 
-const VERSAO_APP = "1.7.0";
+const VERSAO_APP = "1.8.0";
 const CHAVE_TEMA = "escala-fc:tema";
+const CHAVE_COMPARACAO = "escala-fc:comparacao";
 const CHAVE_APP_INSTALADO = "escala-fc:app-instalado";
 const CHAVE_NOVIDADE_VISTA = "escala-fc:novidade-vista";
 const CHAVE_ULTIMA_SESSAO = "escala-fc:ultima-sessao";
 const DURACAO_SESSAO_MS = 30 * 60 * 1000; // 30 minutos
 const DURACAO_SPLASH_MS = 850;
 const NOVIDADE_ATUAL = Object.freeze({
-  id: "v1.5.0-30-grupos",
-  titulo: "Novidade: 30 grupos disponíveis!",
+  id: "v1.8.0-melhorias",
+  titulo: "Novidades da versão 1.8.0",
   texto:
-    "Novas escalas liberadas: D1–D4, HP1, HP2, I1, N1–N7, Q1–Q4, QE1–QE4, S, W1–W4 e X–Z.",
+    "Salto rápido de mês/ano, copiar folgas, comparação salva com próxima folga juntos, exceções agrupadas por período e exportação .ics com mais opções.",
 });
 const ORDEM_ABAS = ["inicio", "calendario", "excecoes", "config"];
 
@@ -86,6 +88,8 @@ const estado = {
     confirmandoLimpeza: false,
     mensagem: null,
     tipoMensagem: "sucesso",
+    icsLembrete: "19:00",
+    icsIncluirDomingos: false,
   },
   eventoInstalacaoPWA: null,
   mostrarConviteInstalacao: false,
@@ -116,6 +120,40 @@ let elTrilhoAbas = null;
 let paineisAbas = null;
 let navegandoProgramaticamente = false;
 let timerFimNavegacao = null;
+let timerToast = null;
+const abasSujas = new Set(ORDEM_ABAS);
+
+function lerGrupoComparacaoSalvo() {
+  try {
+    const salvo = window.localStorage.getItem(CHAVE_COMPARACAO);
+    return salvo && /^[a-z0-9][a-z0-9_-]*$/.test(salvo) ? salvo : null;
+  } catch {
+    return null;
+  }
+}
+
+function salvarGrupoComparacao(grupoId) {
+  try {
+    if (grupoId) {
+      window.localStorage.setItem(CHAVE_COMPARACAO, grupoId);
+    } else {
+      window.localStorage.removeItem(CHAVE_COMPARACAO);
+    }
+  } catch {
+    // Ignora indisponibilidade de localStorage
+  }
+}
+
+function mostrarToast(mensagem, tipo = "aviso", duracaoMs = 2800) {
+  mostrarAlerta(mensagem, tipo);
+  if (timerToast !== null) {
+    clearTimeout(timerToast);
+  }
+  timerToast = setTimeout(() => {
+    limparAlerta();
+    timerToast = null;
+  }, duracaoMs);
+}
 
 function prefereMovimentoReduzido() {
   return (
@@ -207,6 +245,9 @@ function garantirTrilhoAbas() {
       if (novaAba && novaAba !== estado.abaAtiva) {
         estado.abaAtiva = novaAba;
         atualizarNavegacao();
+        if (abasSujas.has(novaAba)) {
+          renderizarAbaAtiva(novaAba);
+        }
       }
     },
     { passive: true },
@@ -225,6 +266,9 @@ function garantirTrilhoAbas() {
     if (novaAba && novaAba !== estado.abaAtiva) {
       estado.abaAtiva = novaAba;
       atualizarNavegacao();
+    }
+    if (novaAba && abasSujas.has(novaAba)) {
+      renderizarAbaAtiva(novaAba);
     }
   });
 
@@ -365,6 +409,14 @@ function atualizarNavegacao() {
     const ativo = botao.dataset.aba === estado.abaAtiva;
     botao.setAttribute("aria-current", ativo ? "page" : "false");
   }
+  if (paineisAbas) {
+    for (const abaId of ORDEM_ABAS) {
+      const painelObj = paineisAbas[abaId];
+      if (painelObj && painelObj.painel) {
+        painelObj.painel.inert = abaId !== estado.abaAtiva;
+      }
+    }
+  }
 }
 
 function resolverSetorAtivo(gruposConfig, setorIdSalvo) {
@@ -417,6 +469,9 @@ function navegarParaAba(novaAba) {
   }
 
   garantirTrilhoAbas();
+  if (abasSujas.has(novaAba)) {
+    renderizarAbaAtiva(novaAba);
+  }
   alinharTrilhoNaAbaAtiva(true);
 }
 
@@ -699,6 +754,7 @@ function trocarGrupo(novoGrupoId, horariosIniciais = null) {
   estado.precisaEscolherGrupo = false;
   if (estado.calendario.grupoComparacaoId === novoGrupoId) {
     estado.calendario.grupoComparacaoId = null;
+    salvarGrupoComparacao(null);
   }
   atualizarCabecalhoGrupo();
 
@@ -746,9 +802,19 @@ function renderizarAbaAtiva(apenasAba = null) {
   const horariosPersonalizados =
     (estado.dadosLocais.horariosPersonalizados && estado.dadosLocais.horariosPersonalizados[grupoId]) || null;
 
-  const deveRenderizar = (aba) => !apenasAba || apenasAba === aba;
+  const deveRenderizar = (aba) => {
+    if (apenasAba) {
+      return apenasAba === aba;
+    }
+    if (aba === estado.abaAtiva) {
+      return true;
+    }
+    abasSujas.add(aba);
+    return false;
+  };
 
   if (deveRenderizar("inicio")) {
+    abasSujas.delete("inicio");
     renderInicio(paineisAbas.inicio.interno, {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
@@ -757,7 +823,7 @@ function renderizarAbaAtiva(apenasAba = null) {
       dataHojeISO: estado.dataHojeISO,
       dialogoDetalhes: elDialogoDetalhes,
       onIrParaCalendario: (dataISO = null) => {
-        if (typeof dataISO === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dataISO)) {
+        if (typeof dataISO === "string" && REGEX_DATA_ISO_SIMPLES.test(dataISO)) {
           const [ano, mes] = dataISO.split("-").map(Number);
           estado.calendario = {
             ...estado.calendario,
@@ -773,6 +839,7 @@ function renderizarAbaAtiva(apenasAba = null) {
   }
 
   if (deveRenderizar("calendario")) {
+    abasSujas.delete("calendario");
     renderCalendario(paineisAbas.calendario.interno, {
       estadoCalendario: estado.calendario,
       gruposConfig: estado.gruposConfig,
@@ -783,6 +850,9 @@ function renderizarAbaAtiva(apenasAba = null) {
       dataHojeISO: estado.dataHojeISO,
       dialogoDetalhes: elDialogoDetalhes,
       onAtualizarEstado: (parcial) => {
+        if (Object.prototype.hasOwnProperty.call(parcial, "grupoComparacaoId")) {
+          salvarGrupoComparacao(parcial.grupoComparacaoId);
+        }
         estado.calendario = { ...estado.calendario, ...parcial };
         renderizarAbaAtiva("calendario");
       },
@@ -790,6 +860,7 @@ function renderizarAbaAtiva(apenasAba = null) {
   }
 
   if (deveRenderizar("excecoes")) {
+    abasSujas.delete("excecoes");
     renderExcecoes(paineisAbas.excecoes.interno, {
       grupo: estado.grupoAtivo,
       feriados: estado.feriados,
@@ -908,10 +979,39 @@ function renderizarAbaAtiva(apenasAba = null) {
         }
         renderizarAbaAtiva();
       },
+      onRemoverPeriodo: (datas) => {
+        try {
+          const proximo = JSON.parse(JSON.stringify(estado.dadosLocais));
+          const excecoesAlvo = proximo.excecoes && proximo.excecoes[grupoId];
+          if (excecoesAlvo) {
+            for (const d of datas) {
+              delete excecoesAlvo[d];
+            }
+          }
+          estado.dadosLocais = salvarDadosLocais(obterStorageSeguro(), proximo, {
+            bloqueado: estado.dadosBloqueados,
+          });
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            remocaoPendente: null,
+            mensagem: `Período removido (${datas.length} ${datas.length === 1 ? "dia" : "dias"}).`,
+            tipoMensagem: "sucesso",
+          };
+        } catch (erro) {
+          estado.telaExcecoes = {
+            ...estado.telaExcecoes,
+            remocaoPendente: null,
+            mensagem: erro instanceof Error ? erro.message : "Não foi possível remover o período.",
+            tipoMensagem: "erro",
+          };
+        }
+        renderizarAbaAtiva();
+      },
     });
   }
 
   if (deveRenderizar("config")) {
+    abasSujas.delete("config");
     renderConfig(paineisAbas.config.interno, {
       gruposConfig: estado.gruposConfig,
       setor: estado.setorAtivo,
@@ -1018,6 +1118,8 @@ function renderizarAbaAtiva(apenasAba = null) {
         try {
           const grupoPadrao = estado.gruposConfig.grupos[0].id;
           estado.dadosLocais = apagarDadosLocais(obterStorageSeguro(), grupoPadrao);
+          salvarGrupoComparacao(null);
+          estado.calendario.grupoComparacaoId = null;
           estado.dadosBloqueados = false;
           limparAlerta();
 
@@ -1052,9 +1154,19 @@ function renderizarAbaAtiva(apenasAba = null) {
 }
 
 function verificarMudancaDeDia() {
+  const antigoHoje = estado.dataHojeISO;
   const novoHoje = obterDataLocalHoje();
-  if (novoHoje !== estado.dataHojeISO) {
+  if (novoHoje !== antigoHoje) {
     estado.dataHojeISO = novoHoje;
+    if (estado.telaExcecoes.dataInicio === antigoHoje) {
+      estado.telaExcecoes.dataInicio = novoHoje;
+      if (!estado.telaExcecoes.usarPeriodo || estado.telaExcecoes.dataFim === antigoHoje) {
+        estado.telaExcecoes.dataFim = novoHoje;
+      }
+    }
+    if (estado.telaExcecoes.trocaDataFolga === antigoHoje) {
+      estado.telaExcecoes.trocaDataFolga = novoHoje;
+    }
     renderizarAbaAtiva();
   }
 }
@@ -1083,13 +1195,21 @@ function agendarProximaMeiaNoite() {
   }, atrasoMs);
 }
 
-function registrarObservadoresDeDia() {
+function registrarObservadoresDeCiclo() {
   agendarProximaMeiaNoite();
 
   document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      registrarAtividadeSessao();
+      return;
+    }
     if (document.visibilityState === "visible") {
+      registrarAtividadeSessao();
       verificarMudancaDeDia();
       agendarProximaMeiaNoite();
+      if (registroSW) {
+        registroSW.update().catch(() => {});
+      }
     }
   });
 
@@ -1156,6 +1276,15 @@ async function carregarDadosIniciais() {
     if (resGrupo.aviso && !leitura.erro) {
       mostrarAlerta(resGrupo.aviso, "aviso");
     }
+  }
+
+  const compSalvo = lerGrupoComparacaoSalvo();
+  if (
+    compSalvo &&
+    (!estado.grupoAtivo || compSalvo !== estado.grupoAtivo.id) &&
+    gruposJson.grupos.some((g) => g.id === compSalvo)
+  ) {
+    estado.calendario.grupoComparacaoId = compSalvo;
   }
 
   atualizarCabecalhoGrupo();
@@ -1352,12 +1481,12 @@ async function voltarAoInicioEAtualizar() {
     }
   }
 
-  // Atualiza a data atual e re-renderiza
+  // Atualiza a data atual e re-renderiza apenas se virou o dia
   const hojeAtual = obterDataLocalHoje();
   if (hojeAtual !== estado.dataHojeISO) {
     estado.dataHojeISO = hojeAtual;
+    renderizarAbaAtiva();
   }
-  renderizarAbaAtiva();
 
   // Força verificação de atualização no Service Worker (e aplica na hora se houver versão nova)
   if (registroSW) {
@@ -1369,8 +1498,11 @@ async function voltarAoInicioEAtualizar() {
         ativarAtualizacaoSW(registroSW.waiting);
         return;
       }
+      if (!registroSW.installing) {
+        mostrarToast("Você já está na versão mais recente.", "sucesso", 2600);
+      }
     } catch {
-      // Offline ou indisponível: segue funcionando normalmente
+      mostrarToast("Sem conexão para verificar atualizações.", "aviso", 2600);
     } finally {
       timerAtualizarMarca = setTimeout(() => {
         atualizarAoEncontrarSW = false;
@@ -1395,12 +1527,6 @@ function registrarServiceWorker() {
     if (atualizacaoSolicitada && !recarregouPorAtualizacao) {
       recarregouPorAtualizacao = true;
       window.location.reload();
-    }
-  });
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && registroSW) {
-      registroSW.update().catch(() => {});
     }
   });
 
@@ -1561,20 +1687,6 @@ function iniciarSplashSeNovaSessao() {
   const novaSessao = verificarNovaSessao();
   registrarAtividadeSessao();
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      registrarAtividadeSessao();
-    } else if (document.visibilityState === "visible") {
-      if (verificarNovaSessao()) {
-        registrarAtividadeSessao();
-        const encerrar = exibirSplashAnimada();
-        encerrar();
-      } else {
-        registrarAtividadeSessao();
-      }
-    }
-  });
-
   if (!novaSessao) {
     return () => {};
   }
@@ -1606,7 +1718,7 @@ async function iniciar() {
   try {
     limparAlerta();
     await carregarDadosIniciais();
-    registrarObservadoresDeDia();
+    registrarObservadoresDeCiclo();
     renderizarAbaAtiva();
     renderizarBannerNovidade();
     encerrarSplash();

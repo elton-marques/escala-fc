@@ -9,10 +9,14 @@ import {
   construirGradeAnual,
   construirGradeMensal,
   descreverVisualDia,
+  encontrarProximaFolgaEmComum,
   formatarDataBR,
   formatarDataExtenso,
+  formatarTextoFolgasMes,
   formatarTextoResumoPeriodo,
 } from "../public/js/views/calendario.js";
+import { agruparExcecoesPorPeriodo, listarExcecoesOrdenadas } from "../public/js/views/excecoes.js";
+import { descreverCicloGrupo } from "../public/js/views/config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const raizProjeto = path.resolve(__dirname, "..");
@@ -177,4 +181,38 @@ test("resumo mensal e comparação de folga em comum entre grupos", () => {
   const grupoS = gruposConfig.grupos.find((g) => g.id === "s");
   const anualS = construirGradeAnual(2027, grupoD4, feriadosConfig, {}, "2026-12-16", grupoS);
   assert.ok(anualS.resumo.totalFolgasEmComum >= 20);
+});
+
+test("helpers de próxima folga em comum, texto de folgas, ciclo e agrupamento de exceções", () => {
+  const grupoS = gruposConfig.grupos.find((g) => g.id === "s");
+  const proxComum = encontrarProximaFolgaEmComum("2026-12-14", grupoD4, grupoS, feriadosConfig, {});
+  assert.ok(proxComum);
+  assert.equal(proxComum.data, "2026-12-20");
+  assert.equal(proxComum.diasAte, 6);
+
+  const dez2026 = construirGradeMensal(2026, 12, grupoD4, feriadosConfig, {}, "2026-12-16");
+  const textoFolgas = formatarTextoFolgasMes(dez2026, grupoD4);
+  assert.match(textoFolgas, /^Folgas de Dezembro de 2026 \(Grupo D4\) \(parcial\): .* e 31\.$/);
+
+  const cicloD4 = descreverCicloGrupo(grupoD4);
+  assert.equal(cicloD4.totalSemanas, 4);
+  assert.equal(cicloD4.ehFixa, false);
+  assert.equal(cicloD4.semanas[0].folgasTexto, "Qua, Dom");
+
+  const cicloS = descreverCicloGrupo(grupoS);
+  assert.equal(cicloS.ehFixa, true);
+  assert.equal(cicloS.semanas[0].folgasTexto, "Sáb, Dom");
+
+  const ordenadas = listarExcecoesOrdenadas({
+    "2027-02-01": { tipo: "ferias", obs: "Férias anuais", trocaId: null },
+    "2027-02-02": { tipo: "ferias", obs: "Férias anuais", trocaId: null },
+    "2027-02-03": { tipo: "ferias", obs: "Férias anuais", trocaId: null },
+    "2027-02-05": { tipo: "folga_extra", obs: "", trocaId: null },
+  });
+  const agrupadas = agruparExcecoesPorPeriodo(ordenadas);
+  assert.equal(agrupadas.length, 2);
+  assert.equal(agrupadas[0].dataInicio, "2027-02-01");
+  assert.equal(agrupadas[0].dataFim, "2027-02-03");
+  assert.equal(agrupadas[0].datas.length, 3);
+  assert.equal(agrupadas[1].datas.length, 1);
 });

@@ -1,10 +1,10 @@
-import { listarDatasNoPeriodo, resolverDia } from "../motor.js";
+import { listarDatasNoPeriodo, resolverDia, somarDias } from "../motor.js";
 import {
   MAX_OBS_LENGTH,
   detectarConflitosPeriodo,
   encontrarParceiroTroca,
 } from "../storage.js";
-import { formatarDataBR } from "./calendario.js";
+import { ROTULOS_EXCECAO, criarEl, formatarDataBR } from "../ui.js";
 
 const TROCA_FOLGA_ATIVA = false;
 
@@ -17,33 +17,7 @@ const OPCOES_TIPO = Object.freeze([
   { valor: "afastamento", rotulo: "Afastamento" },
 ]);
 
-const ROTULOS_TIPO = Object.freeze({
-  folga_banco_horas: "Folga de banco de horas",
-  folga_feriado: "Folga de feriado",
-  folga_extra: "Folga extra",
-  trabalho_extra: "Trabalho extra",
-  ferias: "Férias",
-  afastamento: "Afastamento",
-});
-
-function criarEl(tag, opcoes = {}, filhos = []) {
-  const el = document.createElement(tag);
-  if (opcoes.className) el.className = opcoes.className;
-  if (opcoes.text !== undefined) el.textContent = opcoes.text;
-  if (opcoes.attrs) {
-    for (const [chave, valor] of Object.entries(opcoes.attrs)) {
-      if (valor !== undefined && valor !== null) {
-        el.setAttribute(chave, String(valor));
-      }
-    }
-  }
-  for (const filho of filhos) {
-    if (filho !== null && filho !== undefined) {
-      el.append(filho);
-    }
-  }
-  return el;
-}
+const ROTULOS_TIPO = ROTULOS_EXCECAO;
 
 /**
  * Organiza as exceções do grupo por data crescente, enriquecendo com parceiro de troca.
@@ -64,6 +38,42 @@ export function listarExcecoesOrdenadas(excecoesGrupo = {}) {
 }
 
 /**
+ * Agrupa datas consecutivas com mesmo tipo e observação (sem trocaId) em um único item de período.
+ * Trocas de folga permanecem individuais para manter o vínculo visível.
+ */
+export function agruparExcecoesPorPeriodo(excecoesOrdenadas = []) {
+  const grupos = [];
+
+  for (const item of excecoesOrdenadas) {
+    const anterior = grupos.length > 0 ? grupos[grupos.length - 1] : null;
+    const podeAgrupar =
+      anterior &&
+      !item.trocaId &&
+      !anterior.trocaId &&
+      item.tipo === anterior.tipo &&
+      (item.obs || "") === (anterior.obs || "") &&
+      somarDias(anterior.dataFim, 1) === item.data;
+
+    if (podeAgrupar) {
+      anterior.dataFim = item.data;
+      anterior.datas.push(item.data);
+    } else {
+      grupos.push({
+        dataInicio: item.data,
+        dataFim: item.data,
+        datas: [item.data],
+        tipo: item.tipo,
+        obs: item.obs || "",
+        trocaId: item.trocaId || null,
+        parceiroData: item.parceiroData || null,
+      });
+    }
+  }
+
+  return grupos;
+}
+
+/**
  * Renderiza a tela de Exceções, Períodos e Troca de Folga.
  */
 export function renderExcecoes(container, contexto) {
@@ -79,7 +89,17 @@ export function renderExcecoes(container, contexto) {
     onCriarTroca,
     onEditarTroca,
     onRemoverExcecao,
+    onRemoverPeriodo = null,
   } = contexto;
+
+  // Preserva o foco ao re-renderizar durante edição no formulário
+  const focoAnterior =
+    typeof document !== "undefined" &&
+    document.activeElement &&
+    container.contains(document.activeElement) &&
+    document.activeElement.id
+      ? document.activeElement.id
+      : null;
 
   container.replaceChildren();
 
@@ -188,33 +208,53 @@ export function renderExcecoes(container, contexto) {
     });
   }
 
-  // Lista de exceções cadastradas
+  // Lista de exceções cadastradas (agrupadas por período + histórico passado recolhível)
   const listaOrdenada = listarExcecoesOrdenadas(excecoesGrupo);
+  const listaAgrupada = agruparExcecoesPorPeriodo(listaOrdenada);
+  const atuaisEFuturas = listaAgrupada.filter((g) => g.dataFim >= dataHojeISO);
+  const passadas = listaAgrupada.filter((g) => g.dataFim < dataHojeISO);
+
   const cardLista = criarEl("section", {
     className: "card",
     attrs: { "aria-label": "Exceções cadastradas" },
   });
 
+  const textoTotal =
+    listaOrdenada.length === 1
+      ? "Exceções cadastradas (1 dia)"
+      : `Exceções cadastradas (${listaOrdenada.length} dias)`;
+
   cardLista.append(
     criarEl("h2", {
       className: "titulo-secao",
-      text: `Exceções cadastradas (${listaOrdenada.length})`,
+      text: listaOrdenada.length === 0 ? "Exceções cadastradas (0)" : textoTotal,
     }),
   );
 
   if (estadoTela.remocaoPendente) {
     const alvo = estadoTela.remocaoPendente;
-    const textoConfirmacao = alvo.parceiroData
-      ? `Remover a exceção de ${formatarDataBR(alvo.data)} também removerá o par vinculado desta troca em ${formatarDataBR(alvo.parceiroData)}. Deseja continuar?`
-      : `Deseja remover a exceção (${ROTULOS_TIPO[alvo.tipo] || alvo.tipo}) de ${formatarDataBR(alvo.data)}?`;
+    const ehPeriodo = Array.isArray(alvo.datas) && alvo.datas.length > 1;
+    let textoConfirmacao;
+    if (alvo.parceiroData) {
+      textoConfirmacao = `Remover a exceção de ${formatarDataBR(alvo.dataInicio || alvo.data)} também removerá o par vinculado desta troca em ${formatarDataBR(alvo.parceiroData)}. Deseja continuar?`;
+    } else if (ehPeriodo) {
+      textoConfirmacao = `Deseja remover o período de ${formatarDataBR(alvo.dataInicio)} a ${formatarDataBR(alvo.dataFim)} (${alvo.datas.length} dias · ${ROTULOS_TIPO[alvo.tipo] || alvo.tipo})?`;
+    } else {
+      const dataAlvo = alvo.dataInicio || alvo.data;
+      textoConfirmacao = `Deseja remover a exceção (${ROTULOS_TIPO[alvo.tipo] || alvo.tipo}) de ${formatarDataBR(dataAlvo)}?`;
+    }
 
     const btnConfirmarRemocao = criarEl("button", {
       className: "btn btn-perigo",
-      text: "Confirmar remoção",
+      text: ehPeriodo ? "Remover período" : "Confirmar remoção",
       attrs: { type: "button" },
     });
     btnConfirmarRemocao.addEventListener("click", () => {
-      onRemoverExcecao(alvo.data);
+      if (ehPeriodo && typeof onRemoverPeriodo === "function") {
+        onRemoverPeriodo(alvo.datas);
+      } else {
+        onRemoverExcecao(alvo.dataInicio || alvo.data);
+      }
     });
 
     const btnCancelarRemocao = criarEl("button", {
@@ -234,7 +274,91 @@ export function renderExcecoes(container, contexto) {
     );
   }
 
-  if (listaOrdenada.length === 0) {
+  function montarItemExcecao(item) {
+    const ehPeriodo = item.datas.length > 1;
+    const textoData = ehPeriodo
+      ? `${formatarDataBR(item.dataInicio)} a ${formatarDataBR(item.dataFim)}`
+      : formatarDataBR(item.dataInicio);
+
+    const btnEditar = criarEl("button", {
+      className: "btn btn-secundario btn-compacto",
+      text: item.trocaId ? "Editar troca" : "Editar",
+      attrs: { type: "button", disabled: dadosBloqueados ? "" : undefined },
+    });
+    btnEditar.addEventListener("click", () => {
+      if (item.trocaId && item.parceiroData) {
+        const dataFolga = item.tipo === "trabalho_extra" ? item.dataInicio : item.parceiroData;
+        const dataTrabalho = item.tipo === "folga_extra" ? item.dataInicio : item.parceiroData;
+        onAtualizarEstadoTela({
+          modo: "troca",
+          trocaEmEdicao: item.trocaId,
+          trocaDataFolga: dataFolga,
+          trocaDataTrabalho: dataTrabalho,
+          trocaObs: item.obs || "",
+          conflitoPendente: null,
+          remocaoPendente: null,
+          mensagem: null,
+        });
+      } else {
+        onAtualizarEstadoTela({
+          modo: "excecao",
+          dataInicio: item.dataInicio,
+          usarPeriodo: ehPeriodo,
+          dataFim: item.dataFim,
+          tipo: item.tipo,
+          obs: item.obs || "",
+          conflitoPendente: null,
+          remocaoPendente: null,
+          mensagem: null,
+        });
+      }
+    });
+
+    const btnRemover = criarEl("button", {
+      className: "btn btn-secundario btn-compacto",
+      text: "Remover",
+      attrs: { type: "button", disabled: dadosBloqueados ? "" : undefined },
+    });
+    btnRemover.addEventListener("click", () => {
+      onAtualizarEstadoTela({ remocaoPendente: item, mensagem: null });
+    });
+
+    const detalhes = [
+      criarEl("div", { className: "excecao-topo" }, [
+        criarEl("span", { className: "excecao-data", text: textoData }),
+        criarEl("span", {
+          className: `excecao-tag tipo-${item.tipo}`,
+          text: ROTULOS_TIPO[item.tipo] || item.tipo,
+        }),
+        ehPeriodo
+          ? criarEl("span", {
+              className: "excecao-dias-badge",
+              text: `${item.datas.length} dias`,
+            })
+          : null,
+      ]),
+    ];
+
+    if (item.trocaId && item.parceiroData) {
+      detalhes.push(
+        criarEl("p", {
+          className: "excecao-meta",
+          text: `Troca de folga vinculada com ${formatarDataBR(item.parceiroData)}`,
+        }),
+      );
+    }
+
+    if (item.obs) {
+      detalhes.push(criarEl("p", { className: "excecao-obs", text: item.obs }));
+    }
+
+    return criarEl("li", { className: "excecao-item" }, [
+      criarEl("div", { className: "excecao-corpo" }, detalhes),
+      criarEl("div", { className: "excecao-acoes" }, [btnEditar, btnRemover]),
+    ]);
+  }
+
+  if (listaAgrupada.length === 0) {
     cardLista.append(
       criarEl("p", {
         className: "texto-suave",
@@ -242,87 +366,44 @@ export function renderExcecoes(container, contexto) {
       }),
     );
   } else {
-    const ul = criarEl("ul", { className: "lista-excecoes" });
-
-    for (const item of listaOrdenada) {
-      const btnEditar = criarEl("button", {
-        className: "btn btn-secundario btn-compacto",
-        text: item.trocaId ? "Editar troca" : "Editar",
-        attrs: { type: "button", disabled: dadosBloqueados ? "" : undefined },
-      });
-      btnEditar.addEventListener("click", () => {
-        if (item.trocaId && item.parceiroData) {
-          const dataFolga = item.tipo === "trabalho_extra" ? item.data : item.parceiroData;
-          const dataTrabalho = item.tipo === "folga_extra" ? item.data : item.parceiroData;
-          onAtualizarEstadoTela({
-            modo: "troca",
-            trocaEmEdicao: item.trocaId,
-            trocaDataFolga: dataFolga,
-            trocaDataTrabalho: dataTrabalho,
-            trocaObs: item.obs || "",
-            conflitoPendente: null,
-            remocaoPendente: null,
-            mensagem: null,
-          });
-        } else {
-          onAtualizarEstadoTela({
-            modo: "excecao",
-            dataInicio: item.data,
-            usarPeriodo: false,
-            dataFim: item.data,
-            tipo: item.tipo,
-            obs: item.obs || "",
-            conflitoPendente: null,
-            remocaoPendente: null,
-            mensagem: null,
-          });
-        }
-      });
-
-      const btnRemover = criarEl("button", {
-        className: "btn btn-secundario btn-compacto",
-        text: "Remover",
-        attrs: { type: "button", disabled: dadosBloqueados ? "" : undefined },
-      });
-      btnRemover.addEventListener("click", () => {
-        onAtualizarEstadoTela({ remocaoPendente: item, mensagem: null });
-      });
-
-      const detalhes = [
-        criarEl("div", { className: "excecao-topo" }, [
-          criarEl("span", { className: "excecao-data", text: formatarDataBR(item.data) }),
-          criarEl("span", {
-            className: `excecao-tag tipo-${item.tipo}`,
-            text: ROTULOS_TIPO[item.tipo] || item.tipo,
-          }),
-        ]),
-      ];
-
-      if (item.trocaId && item.parceiroData) {
-        detalhes.push(
-          criarEl("p", {
-            className: "excecao-meta",
-            text: `Troca de folga vinculada com ${formatarDataBR(item.parceiroData)}`,
-          }),
-        );
-      }
-
-      if (item.obs) {
-        detalhes.push(criarEl("p", { className: "excecao-obs", text: item.obs }));
-      }
-
-      ul.append(
-        criarEl("li", { className: "excecao-item" }, [
-          criarEl("div", { className: "excecao-corpo" }, detalhes),
-          criarEl("div", { className: "excecao-acoes" }, [btnEditar, btnRemover]),
-        ]),
+    if (atuaisEFuturas.length > 0) {
+      cardLista.append(
+        criarEl("ul", { className: "lista-excecoes" }, atuaisEFuturas.map(montarItemExcecao)),
+      );
+    } else {
+      cardLista.append(
+        criarEl("p", {
+          className: "texto-suave",
+          text: "Nenhuma exceção ativa ou futura cadastrada.",
+        }),
       );
     }
 
-    cardLista.append(ul);
+    if (passadas.length > 0) {
+      const totalDiasPassados = passadas.reduce((acc, g) => acc + g.datas.length, 0);
+      const acordeaoHistorico = criarEl("details", { className: "acordeao-legal excecoes-historico" }, [
+        criarEl("summary", {
+          className: "acordeao-titulo",
+          text: `Histórico anterior (${totalDiasPassados} ${totalDiasPassados === 1 ? "dia" : "dias"})`,
+        }),
+        criarEl("ul", { className: "lista-excecoes lista-excecoes-historico" }, [...passadas].reverse().map(montarItemExcecao)),
+      ]);
+      cardLista.append(acordeaoHistorico);
+    }
   }
 
   container.append(cardFormulario, cardLista);
+
+  if (focoAnterior && typeof document !== "undefined") {
+    const seletorId =
+      typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? CSS.escape(focoAnterior)
+        : focoAnterior;
+    const alvoFoco = container.querySelector(`#${seletorId}`);
+    if (alvoFoco && typeof alvoFoco.focus === "function") {
+      alvoFoco.focus({ preventScroll: true });
+    }
+  }
 }
 
 function renderFormularioExcecao(card, ctx) {

@@ -19,17 +19,19 @@ A free, offline-first, zero-dependency Progressive Web App (PWA) for checking 5�
 | :---: | :---: | :---: |
 | <img src="./docs/screenshots/inicio-dark.png?raw=true&v=1.2.0" alt="Home screen in dark theme" width="240" /> | <img src="./docs/screenshots/calendario-dark.png?raw=true&v=1.2.0" alt="Monthly calendar in dark theme" width="240" /> | <img src="./docs/screenshots/config-light.png?raw=true&v=1.2.0" alt="Settings screen in light theme" width="240" /> |
 
-## Features (v1.5.0)
+## Features (v1.8.0)
 
 - **30 groups with instant search:** on first visit and under **Settings → Group**, users choose from 30 available groups (`D1–D4`, `HP1`, `HP2`, `I1`, `N1–N7`, `Q1–Q4`, `QE1–QE4`, `S`, `W1–W4`, `X`, `Y`, and `Z`) with an instant search filter.
   - **14 full-year cycles:** `D1`, `D4`, `HP1` (4-week), `S` & `N7` (fixed days off), `X`, `Y`, `Z` (3-week), and `N1–N6` (6-week).
   - **16 partial 3-week schedules (`2026-12-14` through `2027-01-03`):** `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4`, and `W1–W4`, capped via `vigenteAte` until week 4 is confirmed (zero fabricated projections).
 - **Home dashboard:** today's status (**Work** / **Day off**), selected group and current cycle week (or *Fixed days off*), next day off, upcoming 7 days (including holidays), and current month counters (total days off and worked Sundays, with a partial-month note whenever days lack a registered schedule).
-- **Monthly & annual calendar:** Monday-first monthly grid with interactive horizontal **swipe** gestures across tabs and calendar views, previous/next/Today controls, clean color-coded cells without abbreviations (box and number colors distinguish days off, Sundays, confirmed/forecast/day-off holidays, personal exceptions, and Today), monthly holiday card above the legend, clickable 12-month annual overview, and day details dialog.
-- **Appearance selector:** choose between **Dark** (default), **Light**, or **Auto** (follows device system theme).
-- **Personal exceptions:** register **Comp time off** (`folga_banco_horas`), **Holiday off** (`folga_feriado`), **Extra day off** (`folga_extra`), **Extra workday** (`trabalho_extra`), **Vacation** (`ferias`), or **Leave** (`afastamento`) for a single date or date range, with conflict detection and explicit confirmation. *(Day-off swaps, custom shift hours, and department filters remain in standby in the codebase for future activation.)*
+- **Monthly & annual calendar:** Monday-first monthly grid with interactive horizontal **swipe** gestures across tabs and calendar views, previous/next/Today controls (with swipe animation), quick month/year jump, period summary (days off and worked Sundays), **Copy days off** share button, **common day-off comparison** with another group (persisted locally, showing next common day off and `vigenteAte` warnings in both monthly and annual views), clean color-coded cells without abbreviations, monthly holiday card above the legend, clickable 12-month annual overview, and day details dialog.
+- **Appearance selector:** choose between **Dark** (default), **Light**, or **Auto** (follows device system theme) with zero theme flash on load (`tema-init.js`).
+- **Personal exceptions:** register **Comp time off** (`folga_banco_horas`), **Holiday off** (`folga_feriado`), **Extra day off** (`folga_extra`), **Extra workday** (`trabalho_extra`), **Vacation** (`ferias`), or **Leave** (`afastamento`) for a single date or date range, with automatic grouping of consecutive dates, collapsible past history, conflict detection, and explicit confirmation. *(Day-off swaps, custom shift hours, and department filters remain in standby in the codebase for future activation.)*
+- **Calendar export (`.ics`):** RFC 5545 compliant export (with line folding and `SEQUENCE`/`LAST-MODIFIED`) for **30 days**, **90 days**, or **1 year**, with optional worked Sundays, configurable previous-evening reminder time (or no reminder), and `vigenteAte` cap warning.
+- **Full cycle overview:** under **Settings → Group → View full cycle**, users can check their group's repeating weekly day-off pattern at a glance.
 - **Backup & privacy:** no login, no backend, no tracking cookies, and no third-party analytics. All user data stays locally in the browser's `localStorage` (`escala-fc:dados`), with atomic JSON backup export and validated import preview.
-- **Offline PWA & controlled updates:** custom app icons (`192×192`, `512×512`, `maskable`, and `180×180` Apple touch icon), full offline support after initial precache, installed-app status indicator in Settings, and user-controlled updates via an **"Update available"** banner that never wipes local data.
+- **Offline PWA & controlled updates:** optimized custom app icons (`64×64` header mark, `192×192`, `512×512`, `maskable`, and `180×180` Apple touch icon), full offline support after initial precache, installed-app status indicator in Settings, and user-controlled updates via an **"Update available"** banner (plus tap-logo update check) that never wipes local data.
 
 ## Architecture & project structure
 
@@ -44,9 +46,12 @@ escala-fc/
     _headers
     css/styles.css
     js/
+      tema-init.js
+      ui.js
       app.js
       motor.js
       storage.js
+      ics.js
       views/
         inicio.js
         calendario.js
@@ -61,6 +66,7 @@ escala-fc/
     calendario.test.js
     inicio.test.js
     storage.test.js
+    ics.test.js
     pwa.test.js
   package.json
   wrangler.jsonc
@@ -74,7 +80,7 @@ escala-fc/
 Requirements: **Node.js 20+** (tested on Node 24). No `npm install` needed.
 
 ```bash
-# Run the full test suite (41 tests via node --test)
+# Run the full test suite (49 tests via node --test)
 npm test
 ```
 
@@ -169,10 +175,10 @@ npx wrangler deploy
 ## Roadmap
 
 1. **Complete week 4 for partial groups:** once week 4 is confirmed for `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4`, and `W1–W4`, remove `vigenteAte` to unlock full-year calculations.
-2. **Department & shift-hour options (optional):** re-enable department filtering and custom shift hours once store/department mappings are confirmed.
-3. **Daily tasks & demands:** allow users to record tasks or responsibilities for specific dates, integrated into the calendar and daily summary.
-4. **`.ics` export (Google Calendar):** export cycle days off as an `.ics` file for native calendar reminders.
-5. **Further UI/UX refinement:** ongoing polish based on real team feedback.
+2. **Confirm 2027 holidays:** flip `previsto: false` as official announcements are published.
+3. **Department & shift-hour options (optional):** re-enable department filtering and custom shift hours once store/department mappings are confirmed.
+4. **Daily tasks & demands:** allow users to record tasks or responsibilities for specific dates, integrated into the calendar and daily summary.
+5. **Further UI/UX refinement:** ongoing polish based on real team feedback (including refreshed screenshots in `docs/screenshots/`).
 
 ## License
 

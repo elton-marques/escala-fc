@@ -1,26 +1,48 @@
 import { analisarBackupJSON, exportarBackupJSON } from "../storage.js";
 import { gerarCalendarioICS } from "../ics.js";
+import {
+  NOMES_DIAS_SEMANA_CURTOS,
+  compartilharOuCopiar,
+  criarEl,
+  formatarDataBR,
+} from "../ui.js";
 
-function criarEl(tag, opcoes = {}, filhos = []) {
-  const el = document.createElement(tag);
-  if (opcoes.className) el.className = opcoes.className;
-  if (opcoes.text !== undefined) el.textContent = opcoes.text;
-  if (opcoes.attrs) {
-    for (const [chave, valor] of Object.entries(opcoes.attrs)) {
-      if (valor !== undefined && valor !== null) {
-        el.setAttribute(chave, String(valor));
-      }
-    }
+/**
+ * Resume o padrão repetitivo de folgas do grupo ativo (ex.: Semana 1: Qua, Dom).
+ */
+export function descreverCicloGrupo(grupo) {
+  if (!grupo || !Array.isArray(grupo.escalas) || grupo.escalas.length === 0) {
+    return null;
   }
-  for (const filho of filhos) {
-    if (filho !== null && filho !== undefined) {
-      el.append(filho);
-    }
-  }
-  return el;
+  const escala = grupo.escalas[grupo.escalas.length - 1];
+  const semanas = escala.semanas.map((diasFolga, idx) => ({
+    numero: idx + 1,
+    folgasTexto:
+      diasFolga.length > 0
+        ? diasFolga.map((d) => NOMES_DIAS_SEMANA_CURTOS[d - 1]).join(", ")
+        : "Sem folga",
+  }));
+
+  return {
+    ehFixa: semanas.length === 1,
+    totalSemanas: semanas.length,
+    vigenteDesde: escala.vigenteDesde || null,
+    vigenteAte: escala.vigenteAte || null,
+    semanas,
+  };
 }
 
 const HISTORICO_VERSOES = Object.freeze([
+  {
+    versao: "1.8.0",
+    data: "20/12/2026",
+    itens: [
+      "Calendário: salto rápido de mês/ano ao tocar no título, botão Copiar folgas, animação de swipe no botão Hoje e comparação de folga em comum com busca visual, persistência local, próxima folga juntos e aviso de vigenteAte também na visão anual.",
+      "Início e navegação: logo clicável no topo (volta ao Início e verifica atualização com toast), card de Hoje clicável com semântica acessível, rótulo Trabalha uniformizado, atalho Ver no calendário no modal e aviso não oficial reforçado no rodapé e em Configurações.",
+      "Exceções e Configurações: agrupamento automático de períodos consecutivos com remoção do período inteiro, histórico recolhível, preservação de foco, Ver ciclo completo do grupo e exportação .ics com 30/90/365 dias, domingos trabalhados opcionais, lembrete configurável e padrão RFC 5545.",
+      "Performance, acessibilidade e visual: ícones PNG ~58% menores, carregamento do tema sem flash (tema-init.js), cache de timestamps, renderização lazy das abas, contraste WCAG AA ajustado, inert nas abas inativas, animação do modal e Cache-Control no-cache no Service Worker.",
+    ],
+  },
   {
     versao: "1.7.0",
     data: "18/12/2026",
@@ -621,9 +643,11 @@ export function renderConfig(container, contexto) {
       grupoAtivoId: grupo ? grupo.id : null,
       onSelecionarGrupo: (novoId) => {
         if (grupo && novoId === grupo.id) return;
+        const grupoEncontrado = gruposConfig.grupos.find((g) => g.id === novoId);
+        const nomeGrupo = grupoEncontrado ? grupoEncontrado.nome : novoId;
         onTrocarGrupo(novoId);
         onAtualizarEstadoConfig({
-          mensagem: `Grupo alterado para ${novoId.toUpperCase()}.`,
+          mensagem: `Grupo alterado para ${nomeGrupo}.`,
           tipoMensagem: "sucesso",
         });
       },
@@ -644,12 +668,45 @@ export function renderConfig(container, contexto) {
 
   const acordeaoGrupo = criarEl("details", { className: "acordeao-legal" }, filhosAcordeaoGrupo);
 
+  // Resumo visual do ciclo completo do grupo
+  let acordeaoCiclo = null;
+  const infoCiclo = descreverCicloGrupo(grupo);
+  if (infoCiclo) {
+    const itensCiclo = infoCiclo.semanas.map((sem) =>
+      criarEl("li", { className: "ciclo-item" }, [
+        criarEl("span", {
+          className: "ciclo-semana",
+          text: infoCiclo.ehFixa ? "Toda semana" : `Semana ${sem.numero}`,
+        }),
+        criarEl("span", { className: "ciclo-folgas", text: sem.folgasTexto }),
+      ]),
+    );
+    const notaVigenciaCiclo = infoCiclo.vigenteAte
+      ? criarEl("p", {
+          className: "campo-ajuda",
+          text: `Escala confirmada até ${formatarDataBR(infoCiclo.vigenteAte)}.`,
+        })
+      : infoCiclo.vigenteDesde
+        ? criarEl("p", {
+            className: "campo-ajuda",
+            text: `Ciclo de ${infoCiclo.totalSemanas} ${infoCiclo.totalSemanas === 1 ? "semana (fixa)" : "semanas"} vigente desde ${formatarDataBR(infoCiclo.vigenteDesde)}.`,
+          })
+        : null;
+
+    acordeaoCiclo = criarEl("details", { className: "acordeao-legal" }, [
+      criarEl("summary", { className: "acordeao-titulo", text: "Ver ciclo completo" }),
+      criarEl("ul", { className: "lista-ciclo" }, itensCiclo),
+      notaVigenciaCiclo,
+    ]);
+  }
+
   const cardGrupo = criarEl("section", { className: "card" }, [
     criarEl("h2", {
       className: "titulo-secao",
       text: SETORES_ATIVOS ? "Setor e grupo" : "Grupo da escala",
     }),
     resumoGrupo,
+    acordeaoCiclo,
     acordeaoGrupo,
   ]);
 
@@ -888,21 +945,58 @@ export function renderConfig(container, contexto) {
   ]);
 
   // 2.5. Exportar folgas para a agenda do celular (.ics)
+  const opcoesLembrete = [
+    { valor: "19:00", rotulo: "19:00 da véspera (padrão)" },
+    { valor: "20:00", rotulo: "20:00 da véspera" },
+    { valor: "21:00", rotulo: "21:00 da véspera" },
+    { valor: "", rotulo: "Sem lembrete" },
+  ];
+
+  const selectLembrete = criarEl(
+    "select",
+    { className: "campo-input", attrs: { id: "cfg-ics-lembrete", "aria-label": "Horário do lembrete" } },
+    opcoesLembrete.map((op) => {
+      const opt = criarEl("option", { text: op.rotulo, attrs: { value: op.valor } });
+      if (op.valor === (estadoConfig.icsLembrete ?? "19:00")) opt.selected = true;
+      return opt;
+    }),
+  );
+  selectLembrete.addEventListener("change", () => {
+    estadoConfig.icsLembrete = selectLembrete.value;
+  });
+
+  const checkIncluirDomingos = criarEl("input", {
+    attrs: { id: "cfg-ics-domingos", type: "checkbox" },
+  });
+  checkIncluirDomingos.checked = Boolean(estadoConfig.icsIncluirDomingos);
+  checkIncluirDomingos.addEventListener("change", () => {
+    estadoConfig.icsIncluirDomingos = checkIncluirDomingos.checked;
+  });
+
+  const labelDomingos = criarEl("label", { className: "campo-check" }, [
+    checkIncluirDomingos,
+    criarEl("span", { text: "Incluir domingos trabalhados" }),
+  ]);
+
   function baixarFolgasICS(dias) {
     if (!grupo) return;
     try {
       const excecoesGrupo = (dadosLocais.excecoes && dadosLocais.excecoes[grupo.id]) || {};
+      const horaLembrete = selectLembrete.value || null;
+      const incluirDomingosTrabalhados = checkIncluirDomingos.checked;
       const resultado = gerarCalendarioICS({
         grupo,
         feriados,
         excecoesGrupo,
         dataInicioISO: dataHojeISO,
         dias,
+        incluirDomingosTrabalhados,
+        horaLembrete,
       });
 
-      if (resultado.totalFolgas === 0) {
+      if (resultado.totalEventos === 0) {
         onAtualizarEstadoConfig({
-          mensagem: `Nenhuma folga cadastrada nos próximos ${dias} dias para o grupo ${grupo.nome}.`,
+          mensagem: `Nenhum evento encontrado nos próximos ${dias} dias para o grupo ${grupo.nome}.`,
           tipoMensagem: "aviso",
         });
         return;
@@ -912,16 +1006,29 @@ export function renderConfig(container, contexto) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `escala-fc-folgas-${grupo.id}-${dias}d.ics`;
+      link.download = `escala-fc-${grupo.id}-${dias}d.ics`;
       document.body.append(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
 
-      const palavraFolga = resultado.totalFolgas === 1 ? "folga exportada" : "folgas exportadas";
+      const partesResumo = [
+        `${resultado.totalFolgas} ${resultado.totalFolgas === 1 ? "folga" : "folgas"}`,
+      ];
+      if (incluirDomingosTrabalhados) {
+        partesResumo.push(
+          `${resultado.totalDomingosTrabalhados} ${resultado.totalDomingosTrabalhados === 1 ? "domingo trabalhado" : "domingos trabalhados"}`,
+        );
+      }
+      const lembreteTxt = horaLembrete ? ` com lembrete às ${horaLembrete} da véspera` : "";
+      const avisoVigencia =
+        resultado.limitadoPorVigencia && resultado.ultimaDataComEscala
+          ? ` (limitado até ${formatarDataBR(resultado.ultimaDataComEscala)}, fim da escala confirmada)`
+          : "";
+
       onAtualizarEstadoConfig({
-        mensagem: `${resultado.totalFolgas} ${palavraFolga} (próximos ${dias} dias) com lembrete às 19:00 da véspera.`,
-        tipoMensagem: "sucesso",
+        mensagem: `Exportado: ${partesResumo.join(" e ")}${lembreteTxt}${avisoVigencia}.`,
+        tipoMensagem: resultado.limitadoPorVigencia ? "aviso" : "sucesso",
       });
     } catch (erro) {
       onAtualizarEstadoConfig({
@@ -934,25 +1041,39 @@ export function renderConfig(container, contexto) {
 
   const btnExportar30 = criarEl("button", {
     className: "btn btn-secundario",
-    text: "Próximos 30 dias (.ics)",
+    text: "30 dias (.ics)",
     attrs: { type: "button" },
   });
   btnExportar30.addEventListener("click", () => baixarFolgasICS(30));
 
   const btnExportar90 = criarEl("button", {
     className: "btn btn-secundario",
-    text: "Próximos 90 dias (.ics)",
+    text: "90 dias (.ics)",
     attrs: { type: "button" },
   });
   btnExportar90.addEventListener("click", () => baixarFolgasICS(90));
+
+  const btnExportar365 = criarEl("button", {
+    className: "btn btn-secundario",
+    text: "1 ano (.ics)",
+    attrs: { type: "button" },
+  });
+  btnExportar365.addEventListener("click", () => baixarFolgasICS(365));
 
   const cardAgenda = criarEl("section", { className: "card" }, [
     criarEl("h2", { className: "titulo-secao", text: "Exportar para agenda" }),
     criarEl("p", {
       className: "texto-suave",
-      text: "Baixe suas próximas folgas para abrir no Google Agenda ou Calendário do iPhone, já com aviso automático na véspera às 19:00.",
+      text: "Baixe suas próximas folgas para abrir no Google Agenda ou Calendário do iPhone.",
     }),
-    criarEl("div", { className: "acoes-linha" }, [btnExportar30, btnExportar90]),
+    criarEl("div", { className: "ics-opcoes" }, [
+      criarEl("div", { className: "campo-grupo" }, [
+        criarEl("label", { className: "campo-rotulo", text: "Lembrete", attrs: { for: "cfg-ics-lembrete" } }),
+        selectLembrete,
+      ]),
+      labelDomingos,
+    ]),
+    criarEl("div", { className: "acoes-linha" }, [btnExportar30, btnExportar90, btnExportar365]),
   ]);
 
   // 3. Backup (Exportar e Importar JSON)
@@ -994,6 +1115,7 @@ export function renderConfig(container, contexto) {
     if (!arquivo) return;
     try {
       const texto = await arquivo.text();
+      inputArquivo.value = "";
       const gruposIds = gruposConfig.grupos.map((g) => g.id);
       const analise = analisarBackupJSON(texto, gruposIds);
       if (!analise.ok) {
@@ -1013,6 +1135,7 @@ export function renderConfig(container, contexto) {
         mensagem: null,
       });
     } catch {
+      inputArquivo.value = "";
       onAtualizarEstadoConfig({
         backupPendente: null,
         mensagem: "Não foi possível ler o arquivo selecionado.",
@@ -1188,44 +1311,26 @@ export function renderConfig(container, contexto) {
   });
   btnCompartilhar.addEventListener("click", async () => {
     const urlApp = `${window.location.origin}${window.location.pathname}`;
-    const dadosShare = {
+    const resultado = await compartilharOuCopiar({
       title: "Escala FC",
       text: "Consulta independente de escala e folgas.",
       url: urlApp,
-    };
-
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share(dadosShare);
-        onAtualizarEstadoConfig({
-          mensagem: "Link compartilhado.",
-          tipoMensagem: "sucesso",
-        });
-        return;
-      }
-      if (
-        typeof navigator !== "undefined" &&
-        navigator.clipboard &&
-        typeof navigator.clipboard.writeText === "function"
-      ) {
-        await navigator.clipboard.writeText(urlApp);
-        onAtualizarEstadoConfig({
-          mensagem: "Link copiado para a área de transferência.",
-          tipoMensagem: "sucesso",
-        });
-        return;
-      }
+    });
+    if (resultado.ok) {
       onAtualizarEstadoConfig({
-        mensagem: `Copie o endereço: ${urlApp}`,
+        mensagem:
+          resultado.metodo === "clipboard"
+            ? "Link copiado para a área de transferência."
+            : "Link compartilhado.",
         tipoMensagem: "sucesso",
       });
-    } catch (erro) {
-      if (erro && erro.name === "AbortError") {
-        return;
-      }
+    } else if (!resultado.cancelado) {
       onAtualizarEstadoConfig({
-        mensagem: `Não foi possível compartilhar automaticamente. Endereço: ${urlApp}`,
-        tipoMensagem: "erro",
+        mensagem:
+          resultado.metodo === "indisponivel"
+            ? `Copie o endereço: ${urlApp}`
+            : `Não foi possível compartilhar automaticamente. Endereço: ${urlApp}`,
+        tipoMensagem: resultado.metodo === "indisponivel" ? "sucesso" : "erro",
       });
     }
   });
@@ -1274,7 +1379,7 @@ export function renderConfig(container, contexto) {
         text: "Evite registrar diagnósticos médicos, CID, documentos ou outros dados pessoais sensíveis no campo de observação, especialmente em aparelhos ou navegadores compartilhados.",
       }),
       criarEl("li", {
-        text: "Você tem controle direto sobre seus registros (LGPD, Art. 18): pode consultar, exportar em JSON (portabilidade) ou excluir tudo a qualquer momento em Configurações → Backup e Apagar meus dados.",
+        text: "Você tem controle direto sobre seus registros (LGPD, Art. 18): pode consultar, exportar em JSON (portabilidade) ou excluir tudo a qualquer momento em Configurações → Backup dos meus dados e Apagar meus dados.",
       }),
       criarEl("li", {
         text: "A hospedagem estática (Cloudflare) processa apenas metadados técnicos mínimos de rede necessários para entregar os arquivos do aplicativo.",

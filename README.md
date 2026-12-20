@@ -19,17 +19,19 @@ PWA gratuita, offline-first e sem dependências externas para consulta de dias d
 | :---: | :---: | :---: |
 | <img src="./docs/screenshots/inicio-dark.png?raw=true&v=1.2.0" alt="Tela Início no tema escuro" width="240" /> | <img src="./docs/screenshots/calendario-dark.png?raw=true&v=1.2.0" alt="Calendário mensal no tema escuro" width="240" /> | <img src="./docs/screenshots/config-light.png?raw=true&v=1.2.0" alt="Configurações no tema claro" width="240" /> |
 
-## Recursos da versão atual (v1.5.0)
+## Recursos da versão atual (v1.8.0)
 
 - **30 grupos cadastrados com busca rápida:** no primeiro acesso e em **Configurações → Grupo da escala**, o usuário escolhe entre os 30 grupos disponíveis (`D1–D4`, `HP1`, `HP2`, `I1`, `N1–N7`, `Q1–Q4`, `QE1–QE4`, `S`, `W1–W4`, `X`, `Y` e `Z`), com campo de busca instantânea.
   - **14 grupos completos para o ano inteiro:** `D1`, `D4`, `HP1` (4 semanas), `S` e `N7` (folga fixa), `X`, `Y`, `Z` (3 semanas) e `N1–N6` (6 semanas).
   - **16 grupos com 3 semanas confirmadas (`14/12/2026` a `03/01/2027`):** `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4` e `W1–W4`, limitados por `vigenteAte` até a confirmação da 4ª semana do ciclo (sem projeção fictícia).
 - **Início:** situação de hoje (**Trabalho** / **Folga**), grupo e semana atual do ciclo (ou *Folga fixa*), próxima folga, próximos 7 dias (com feriados quando houver) e indicadores do mês atual (folgas e domingos trabalhados, com indicação de contagem parcial quando o mês tem dias sem escala cadastrada).
-- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, deslize horizontal interativo (**swipe** estilo app nativo) nas abas e no calendário, botões anterior/próximo/Hoje, visual limpo sem siglas nas células (cores da caixa e do número destacam folgas, domingos, feriados confirmados/previstos/com folga, exceções pessoais e Hoje), card de feriados do mês acima da legenda, visão anual com os 12 meses clicáveis e modal de detalhes do dia.
-- **Aparência configurável:** tema **Escuro** (padrão), **Claro** ou **Automático** seguindo o sistema do celular.
-- **Exceções pessoais:** cadastro de **Folga de banco de horas**, **Folga de feriado**, **Folga extra**, **Trabalho extra**, **Férias** e **Afastamento** por data única ou período, com detecção de conflitos e confirmação explícita. *(Recursos de troca de folga, horários personalizados e setores permanecem em standby no código para ativação futura.)*
+- **Calendário mensal e anual:** visão mensal com semana iniciando na segunda-feira, deslize horizontal interativo (**swipe** estilo app nativo) nas abas e no calendário, botões anterior/próximo/Hoje (com animação de swipe), salto rápido para qualquer mês/ano, resumo do período (folgas e domingos trabalhados), botão **Copiar folgas** do mês, comparação de **folga em comum** com outro grupo (persistida localmente, com próxima folga juntos e aviso de `vigenteAte` também no modo anual), visual limpo sem siglas nas células, card de feriados do mês acima da legenda, visão anual com os 12 meses clicáveis e modal de detalhes do dia.
+- **Aparência configurável:** tema **Escuro** (padrão), **Claro** ou **Automático** seguindo o sistema do celular, com carregamento sem flash de tema (`tema-init.js`).
+- **Exceções pessoais:** cadastro de **Folga de banco de horas**, **Folga de feriado**, **Folga extra**, **Trabalho extra**, **Férias** e **Afastamento** por data única ou período, agrupamento automático de períodos consecutivos na lista, histórico recolhível para datas passadas, detecção de conflitos e confirmação explícita. *(Recursos de troca de folga, horários personalizados e setores permanecem em standby no código para ativação futura.)*
+- **Exportação para agenda (`.ics`):** geração de arquivo RFC 5545 (com *line folding* e `SEQUENCE`/`LAST-MODIFIED`) para **30 dias**, **90 dias** ou **1 ano**, com opção de incluir domingos trabalhados, escolha do horário do lembrete na véspera (ou sem lembrete) e aviso quando limitado por `vigenteAte`.
+- **Visão do ciclo completo:** em **Configurações → Grupo da escala → Ver ciclo completo**, o usuário consulta o padrão repetitivo semanal de folgas do grupo ativo.
 - **Backup e privacidade:** sem login, sem backend, sem cookies de rastreamento e sem analytics; todos os dados ficam apenas no `localStorage` do navegador (`escala-fc:dados`), com exportação e importação atômica em JSON com prévia.
-- **PWA offline e atualização controlada:** ícones próprios (`192×192`, `512×512`, `maskable` e `apple-touch-icon` `180×180`), funcionamento offline após o primeiro cache completo, indicador em Configurações quando o app já está instalado e atualização controlada pelo banner **“Atualização disponível”** sem apagar dados locais.
+- **PWA offline e atualização controlada:** ícones próprios otimizados (`64×64` para o topo, `192×192`, `512×512`, `maskable` e `apple-touch-icon` `180×180`), funcionamento offline após o primeiro cache completo, indicador em Configurações quando o app já está instalado e atualização controlada pelo banner **“Atualização disponível”** (ou checagem imediata ao tocar na logo) sem apagar dados locais.
 
 ## Arquitetura e estrutura
 
@@ -44,9 +46,12 @@ escala-fc/
     _headers
     css/styles.css
     js/
+      tema-init.js
+      ui.js
       app.js
       motor.js
       storage.js
+      ics.js
       views/
         inicio.js
         calendario.js
@@ -61,6 +66,7 @@ escala-fc/
     calendario.test.js
     inicio.test.js
     storage.test.js
+    ics.test.js
     pwa.test.js
   package.json
   wrangler.jsonc
@@ -74,7 +80,7 @@ escala-fc/
 Requisitos: **Node.js 20+** (testado em Node 24). Não há dependências externas (`npm install` não é necessário).
 
 ```bash
-# Rodar toda a suíte de testes (41 testes com node --test)
+# Rodar toda a suíte de testes (49 testes com node --test)
 npm test
 ```
 
@@ -169,10 +175,10 @@ npx wrangler deploy
 ## Planos futuros (roadmap)
 
 1. **Completar a 4ª semana dos grupos parciais:** assim que sair a 4ª semana oficial de `D2`, `D3`, `HP2`, `I1`, `Q1–Q4`, `QE1–QE4` e `W1–W4`, remover o limite `vigenteAte` para liberar o cálculo do ano inteiro.
-2. **Organização por setores e horários (opcional):** reativar filtros por setor e horários individuais quando os turnos e vínculos de cada filial/setor forem mapeados.
-3. **Demandas e atividades por dia:** permitir registrar tarefas/demandas em datas específicas, integradas ao calendário e ao resumo do dia.
-4. **Exportação `.ics` (Google Agenda):** gerar arquivo de calendário com as folgas do ciclo para lembretes nativos.
-5. **Refino visual e de experiência:** ajustes contínuos com base no uso real pela equipe.
+2. **Confirmar feriados de 2027:** atualizar `previsto: false` conforme a convenção coletiva for publicada.
+3. **Organização por setores e horários (opcional):** reativar filtros por setor e horários individuais quando os turnos e vínculos de cada filial/setor forem mapeados.
+4. **Demandas e atividades por dia:** permitir registrar tarefas/demandas em datas específicas, integradas ao calendário e ao resumo do dia.
+5. **Refino visual e de experiência:** ajustes contínuos com base no uso real pela equipe (incluindo atualização das capturas de tela em `docs/screenshots/`).
 
 ## Licença
 

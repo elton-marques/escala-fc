@@ -3,13 +3,14 @@
  * Precache atômico versionado, funcionamento offline e atualização controlada pelo usuário.
  */
 
-const CACHE_NAME = "escala-fc-v1.7.0-r7";
+const CACHE_NAME = "escala-fc-v1.8.0-r1";
 
 const PRECACHE_ASSETS = [
-  "./",
   "./index.html",
   "./manifest.webmanifest",
   "./css/styles.css",
+  "./js/tema-init.js",
+  "./js/ui.js",
   "./js/app.js",
   "./js/motor.js",
   "./js/storage.js",
@@ -20,6 +21,7 @@ const PRECACHE_ASSETS = [
   "./js/views/config.js",
   "./data/grupos.json",
   "./data/feriados.json",
+  "./icons/icon-64.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-512-maskable.png",
@@ -65,22 +67,38 @@ self.addEventListener("fetch", (evento) => {
     return;
   }
 
+  const ehNavegacao = request.mode === "navigate";
+
   evento.respondWith(
-    caches.match(request).then((respostaEmCache) => {
+    caches.match(request, ehNavegacao ? { ignoreSearch: true } : undefined).then((respostaEmCache) => {
       if (respostaEmCache) {
         return respostaEmCache;
       }
 
-      return fetch(request).catch(() => {
-        if (request.mode === "navigate") {
-          return caches.match("./index.html");
-        }
-        return new Response("Offline", {
-          status: 503,
-          statusText: "Offline",
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
+      if (ehNavegacao) {
+        return caches.match("./index.html").then((indexEmCache) => {
+          if (indexEmCache) {
+            return indexEmCache;
+          }
+          return fetch(request).catch(
+            () =>
+              new Response("Offline", {
+                status: 503,
+                statusText: "Offline",
+                headers: { "Content-Type": "text/plain; charset=utf-8" },
+              }),
+          );
         });
-      });
+      }
+
+      return fetch(request).catch(
+        () =>
+          new Response("Offline", {
+            status: 503,
+            statusText: "Offline",
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          }),
+      );
     }),
   );
 });

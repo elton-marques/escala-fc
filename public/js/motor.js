@@ -31,6 +31,9 @@ const REGEX_DATA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 const REGEX_HORARIO_HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const REGEX_ID_GRUPO = /^[a-z0-9][a-z0-9_-]*$/;
 
+const MAX_CACHE_TIMESTAMPS = 4096;
+const cacheTimestampsISO = new Map();
+
 function ehObjetoSimples(valor) {
   return valor !== null && typeof valor === "object" && !Array.isArray(valor);
 }
@@ -50,6 +53,11 @@ function pad4(numero) {
 export function paraTimestampUTC(dataISO) {
   if (typeof dataISO !== "string") {
     throw new Error("Data inválida: esperado texto no formato AAAA-MM-DD");
+  }
+
+  const emCache = cacheTimestampsISO.get(dataISO);
+  if (emCache !== undefined) {
+    return emCache;
   }
 
   const match = REGEX_DATA_ISO.exec(dataISO);
@@ -75,6 +83,11 @@ export function paraTimestampUTC(dataISO) {
   ) {
     throw new Error(`Data inexistente: "${dataISO}"`);
   }
+
+  if (cacheTimestampsISO.size >= MAX_CACHE_TIMESTAMPS) {
+    cacheTimestampsISO.clear();
+  }
+  cacheTimestampsISO.set(dataISO, timestamp);
 
   return timestamp;
 }

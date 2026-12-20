@@ -1,6 +1,6 @@
 {
   "name": "escala-fc",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "PWA independente e offline-first para consulta de escalas 5×2, folgas, feriados e exceções pessoais.",
   "private": true,
   "type": "module",

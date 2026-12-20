@@ -12,7 +12,7 @@
   /* Tipografia */
   --texto: #f4f5f7;
   --texto-secundario: #a1a8b3;
-  --texto-fraco: #6c737f;
+  --texto-fraco: #868e9c;
 
   /* Semântica contida e de alto contraste */
   --verde: #22c55e;
@@ -968,6 +968,63 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
+.cal-titulo-btn {
+  border: none;
+  background: transparent;
+  color: var(--texto);
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: var(--raio-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.14s ease;
+}
+
+.cal-titulo-btn::after {
+  content: "▾";
+  font-size: 0.72rem;
+  color: var(--texto-fraco);
+}
+
+.cal-titulo-btn:hover {
+  background: var(--surface-2);
+}
+
+.cal-topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-salto-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-salto-form[hidden] {
+  display: none;
+}
+
+.cal-salto-form .campo-input {
+  flex: 1 1 auto;
+}
+
+.cal-share-feedback {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--verde-texto);
+}
+
+.cal-share-feedback[hidden] {
+  display: none;
+}
+
 .cal-resumo-linha {
   margin: -6px 0 0;
   text-align: center;
@@ -1169,70 +1226,6 @@ textarea {
   font-weight: 700;
 }
 
-.cal-marcadores {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2px;
-  min-height: 16px;
-}
-
-.cal-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 3px;
-  border-radius: 4px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.cal-badge-f {
-  color: var(--verde-texto);
-  background: rgba(34, 197, 94, 0.18);
-}
-
-.cal-badge-d {
-  color: var(--domingo-texto);
-  background: rgba(245, 158, 11, 0.2);
-}
-
-.cal-badge-t {
-  color: #062236;
-  background: var(--feriado);
-}
-
-.cal-badge-t-previsto {
-  color: var(--feriado-texto);
-  background: transparent;
-  border: 1px dashed var(--feriado);
-}
-
-.cal-badge-feriado-info {
-  color: var(--feriado-texto);
-  background: rgba(56, 189, 248, 0.12);
-  font-size: 0.6rem;
-}
-
-.cal-badge-feriado-info.previsto {
-  background: transparent;
-  border: 1px dashed var(--feriado);
-}
-
-.cal-badge-ferias {
-  color: var(--ferias-texto);
-  background: rgba(59, 130, 246, 0.2);
-}
-
-.cal-badge-afastamento {
-  color: var(--afastamento-texto);
-  background: rgba(244, 63, 94, 0.2);
-}
-
 /* Feriados do mês */
 .lista-feriados-mes {
   margin: 8px 0 0;
@@ -1391,8 +1384,16 @@ textarea {
   box-shadow: inset 0 -2px 0 0 var(--comum);
 }
 
+.mini-dia.com-borda-feriado.com-folga-comum {
+  box-shadow: inset 0 0 0 1px var(--feriado), inset 0 -2px 0 0 var(--comum);
+}
+
 .mini-dia.eh-hoje.com-folga-comum {
   box-shadow: 0 0 0 1.5px #ffffff, inset 0 -2px 0 0 var(--comum);
+}
+
+.mini-dia.eh-hoje.com-borda-feriado.com-folga-comum {
+  box-shadow: 0 0 0 1.5px #ffffff, inset 0 0 0 1px var(--feriado), inset 0 -2px 0 0 var(--comum);
 }
 
 /* Legenda compacta e legível */
@@ -1519,11 +1520,18 @@ textarea {
 }
 
 .comparacao-resumo {
-  margin: 2px 0 6px;
+  margin: 2px 0 4px;
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--comum-texto);
   font-variant-numeric: tabular-nums;
+}
+
+.comparacao-proxima {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texto-secundario);
 }
 
 .texto-comum {
@@ -1542,6 +1550,21 @@ textarea {
   background: var(--surface);
   color: var(--texto);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal[open] {
+  animation: modalEntrar 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalEntrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .modal::backdrop {
@@ -1575,7 +1598,6 @@ textarea {
   margin: 2px 0 0;
   font-size: 0.84rem;
   color: var(--texto-secundario);
-  text-transform: capitalize;
 }
 
 .detalhes-lista {
@@ -1918,6 +1940,60 @@ textarea {
   gap: 6px;
 }
 
+.excecao-dias-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  color: var(--texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+.excecoes-historico {
+  margin-top: 12px;
+}
+
+.lista-excecoes-historico {
+  margin: 4px -16px -16px;
+}
+
+.lista-ciclo {
+  list-style: none;
+  margin: 6px 0 8px;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.ciclo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.84rem;
+}
+
+.ciclo-semana {
+  color: var(--texto-secundario);
+  font-weight: 500;
+}
+
+.ciclo-folgas {
+  color: var(--verde-texto);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ics-opcoes {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 /* =========================================================
    NAVEGAÇÃO INFERIOR NATIVA (ÍCONES SVG CRISP)
    ========================================================= */
@@ -1936,6 +2012,7 @@ textarea {
 }
 
 .nav-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1960,6 +2037,18 @@ textarea {
 
 .nav-item[aria-current="page"] {
   color: var(--verde-texto);
+}
+
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: var(--verde-texto);
 }
 
 .nav-svg {
@@ -2364,7 +2453,7 @@ textarea {
 
   --texto: #111827;
   --texto-secundario: #4b5563;
-  --texto-fraco: #6b7280;
+  --texto-fraco: #525b68;
 
   --verde: #16a34a;
   --verde-texto: #15803d;
@@ -2414,7 +2503,12 @@ textarea {
 }
 
 :root[data-tema="claro"] .btn-primario {
+  background: #15803d;
   color: #ffffff;
+}
+
+:root[data-tema="claro"] .btn-primario:hover {
+  background: #166534;
 }
 
 :root[data-tema="claro"] .btn-perigo {
@@ -2429,13 +2523,20 @@ textarea {
   color: #991b1b;
 }
 
-:root[data-tema="claro"] .cal-badge-t,
 :root[data-tema="claro"] .inicio-faixa-tag {
   color: #ffffff;
 }
 
 :root[data-tema="claro"] .mini-dia.eh-hoje {
   box-shadow: 0 0 0 1.5px #111827;
+}
+
+:root[data-tema="claro"] .mini-dia.eh-hoje.com-folga-comum {
+  box-shadow: 0 0 0 1.5px #111827, inset 0 -2px 0 0 var(--comum);
+}
+
+:root[data-tema="claro"] .mini-dia.eh-hoje.com-borda-feriado.com-folga-comum {
+  box-shadow: 0 0 0 1.5px #111827, inset 0 0 0 1px var(--feriado), inset 0 -2px 0 0 var(--comum);
 }
 
 :root[data-tema="claro"] .cal-alternador-btn[aria-pressed="true"] {
@@ -2619,7 +2720,8 @@ textarea {
   .splash-abertura,
   .splash-icone,
   .splash-titulo,
-  .splash-subtitulo {
+  .splash-subtitulo,
+  .modal[open] {
     animation: none;
     transition: none;
   }
