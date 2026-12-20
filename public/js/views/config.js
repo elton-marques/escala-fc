@@ -1359,7 +1359,7 @@ export function renderConfig(container, contexto) {
     criarEl("h2", { className: "titulo-secao", text: "Sobre, privacidade e termos" }),
     criarEl("p", {
       className: "texto-suave",
-      text: "Aplicativo independente e não oficial. Em caso de dúvida, confirme sempre na escala oficial da empresa.",
+      text: "Consulte os termos de uso, a política de privacidade (LGPD) e o histórico de novidades do aplicativo.",
     }),
     detalhesTermos,
     detalhesPrivacidade,

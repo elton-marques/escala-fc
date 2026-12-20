@@ -4,6 +4,8 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- Removida a repetição do aviso de aplicativo não oficial no card **Sobre, privacidade e termos** em **Configurações** (mantendo o banner em destaque no topo e o aviso discreto no rodapé).
+
 - Corrigidas regressões da v1.8.0: restaurado o deslize fluido entre abas (removida renderização *lazy* que mostrava abas vazias durante o arraste), restaurada a tela de abertura verde ao voltar após 30 minutos de inatividade e removido o toast ao tocar na logo **Escala FC** (mantendo retorno ao Início e verificação silenciosa de atualização).
 - Removidos o botão **Copiar folgas** e o salto rápido no título do Calendário, revertido o card **Exportar para agenda** para o formato direto (30 ou 90 dias com lembrete às 19:00), adicionado o acordeão recolhível **Ver ciclo completo** também na tela **Início** (com destaque na semana atual) e reescritas as novidades da v1.8.0 em linguagem simples para o usuário.
 - Corrigido erro `ERR_FAILED` ao abrir o app na v1.8.0: restaurado `"./"` em `PRECACHE_ASSETS` no `sw.js` (no lugar de `"./index.html"`, que a Cloudflare redireciona com HTTP 307 e fazia o navegador bloquear a resposta de navegação) e adicionada normalização defensiva de redirecionamentos + teste de regressão em `tests/pwa.test.js`.
