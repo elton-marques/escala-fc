@@ -711,6 +711,41 @@ export function renderConfig(container, contexto) {
     acordeaoGrupo,
   ]);
 
+function criarIconeTemaAnimado() {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "tema-icone-svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.9");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+
+  const grupoSol = document.createElementNS(svgNS, "g");
+  grupoSol.setAttribute("class", "tema-icone-sol");
+  const solCentro = document.createElementNS(svgNS, "circle");
+  solCentro.setAttribute("cx", "12");
+  solCentro.setAttribute("cy", "12");
+  solCentro.setAttribute("r", "4");
+  const solRaios = document.createElementNS(svgNS, "path");
+  solRaios.setAttribute(
+    "d",
+    "M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56",
+  );
+  grupoSol.append(solCentro, solRaios);
+
+  const lua = document.createElementNS(svgNS, "path");
+  lua.setAttribute("class", "tema-icone-lua");
+  lua.setAttribute("d", "M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4Z");
+
+  svg.append(grupoSol, lua);
+  return criarEl("span", { className: "tema-icone-indicador", attrs: { "aria-hidden": "true" } }, [svg]);
+}
+
   // 1.5. Aparência (Escuro / Claro / Automático)
   const opcoesTema = [
     { valor: "escuro", rotulo: "Escuro" },
@@ -718,6 +753,7 @@ export function renderConfig(container, contexto) {
     { valor: "sistema", rotulo: "Automático" },
   ];
 
+  const botoesTema = [];
   const alternadorTema = criarEl(
     "div",
     {
@@ -734,16 +770,23 @@ export function renderConfig(container, contexto) {
         },
       });
       btn.addEventListener("click", () => {
+        for (const b of botoesTema) {
+          b.el.setAttribute("aria-pressed", b.valor === op.valor ? "true" : "false");
+        }
         if (typeof onAlterarTema === "function") {
           onAlterarTema(op.valor);
         }
       });
+      botoesTema.push({ valor: op.valor, el: btn });
       return btn;
     }),
   );
 
   const cardAparencia = criarEl("section", { className: "card" }, [
-    criarEl("h2", { className: "titulo-secao", text: "Aparência" }),
+    criarEl("div", { className: "aparencia-topo" }, [
+      criarEl("h2", { className: "titulo-secao", text: "Aparência" }),
+      criarIconeTemaAnimado(),
+    ]),
     criarEl("p", {
       className: "texto-suave",
       text: "Escolha o tema escuro, claro ou automático conforme o sistema do celular.",

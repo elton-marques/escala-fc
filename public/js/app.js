@@ -1097,7 +1097,6 @@ function renderizarAbaAtiva(apenasAba = null) {
       temaAtual: estado.temaPreferencia,
       onAlterarTema: (novoTema) => {
         definirTema(novoTema);
-        renderizarAbaAtiva("config");
       },
       onSalvarHorarios: ({ padrao, domingoFeriado }) => {
         try {
@@ -1651,6 +1650,8 @@ function aplicarTema(preferencia) {
   }
 }
 
+let timerTransicaoTema = null;
+
 function definirTema(preferencia) {
   const valido = ["escuro", "claro", "sistema"].includes(preferencia) ? preferencia : "escuro";
   estado.temaPreferencia = valido;
@@ -1659,6 +1660,16 @@ function definirTema(preferencia) {
   } catch {
     // Ignora indisponibilidade de localStorage
   }
+
+  if (!prefereMovimentoReduzido()) {
+    document.documentElement.classList.add("tema-transicao");
+    if (timerTransicaoTema !== null) clearTimeout(timerTransicaoTema);
+    timerTransicaoTema = setTimeout(() => {
+      document.documentElement.classList.remove("tema-transicao");
+      timerTransicaoTema = null;
+    }, 360);
+  }
+
   aplicarTema(valido);
 }
 

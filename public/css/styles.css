@@ -2450,6 +2450,89 @@ textarea {
 }
 
 /* Alternador de 3 opções (Tema: Escuro / Claro / Automático) */
+.aparencia-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.aparencia-topo .titulo-secao {
+  margin: 0;
+}
+
+.tema-icone-indicador {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  color: #cbd5e1;
+  flex-shrink: 0;
+  transition: background-color 320ms ease, border-color 320ms ease, color 320ms ease;
+}
+
+:root[data-tema="claro"] .tema-icone-indicador {
+  background: #fef3c7;
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #d97706;
+}
+
+.tema-icone-svg {
+  display: block;
+  overflow: visible;
+}
+
+.tema-icone-sol,
+.tema-icone-lua {
+  transform-origin: 12px 12px;
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 240ms ease;
+}
+
+/* Padrão (tema escuro): Lua visível, Sol recolhido */
+.tema-icone-sol {
+  opacity: 0;
+  transform: scale(0.35) rotate(-90deg);
+}
+
+.tema-icone-lua {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Tema claro: Sol visível, Lua recolhida */
+:root[data-tema="claro"] .tema-icone-sol {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+:root[data-tema="claro"] .tema-icone-lua {
+  opacity: 0;
+  transform: scale(0.35) rotate(90deg);
+}
+
+/* Transição suave ao alternar tema manualmente */
+.tema-transicao,
+.tema-transicao body,
+.tema-transicao .card,
+.tema-transicao .cabecalho-app,
+.tema-transicao .nav-inferior,
+.tema-transicao .cal-alternador,
+.tema-transicao .cal-alternador-btn,
+.tema-transicao .dia-btn,
+.tema-transicao .inicio-status-destaque {
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease,
+    color 240ms ease;
+}
+
 .alternador-tres {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2741,7 +2824,10 @@ textarea {
   .splash-subtitulo,
   .modal[open],
   .nav-indicador,
-  .acordeao-titulo::after {
+  .acordeao-titulo::after,
+  .tema-icone-indicador,
+  .tema-icone-sol,
+  .tema-icone-lua {
     animation: none;
     transition: none;
   }
