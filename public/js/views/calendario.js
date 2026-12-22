@@ -794,6 +794,10 @@ export function renderCalendario(container, contexto) {
 
       btnMes.addEventListener("click", () => {
         onAtualizarEstado({ modo: "mensal", ano: mesObj.ano, mes: mesObj.mes });
+        const painel = container.closest(".aba-painel");
+        if (painel) {
+          painel.scrollTop = 0;
+        }
       });
 
       gradeAnualEl.append(btnMes);

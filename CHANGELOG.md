@@ -4,6 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- Ao tocar em um mês no **Calendário anual**, a tela agora volta automaticamente para o topo ao abrir a visão mensal.
 - Reativada a opção **Trocar folga** na aba **Exceções** para trocas pontuais alinhadas com a liderança (as duas datas ficam vinculadas na mesma troca e as próximas semanas continuam seguindo o ciclo normal).
 
 - Adicionada animação entre o ícone de lua e sol no card **Aparência** em **Configurações**, com transição suave de cores ao alternar entre tema escuro, claro e automático.
