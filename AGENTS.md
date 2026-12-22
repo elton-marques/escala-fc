@@ -14,7 +14,7 @@ Instruções para agentes de código que trabalharem neste repositório.
 - **Integridade das escalas:** nunca invente ou complete semanas que não foram confirmadas oficialmente. Os 16 grupos com apenas 3 semanas confirmadas permanecem limitados por `vigenteAte: "2027-01-03"` em `public/data/grupos.json`.
 - **Funcionalidades em standby:** mantenha o código subjacente intacto e controlado pelas flags:
   - `HORARIOS_ATIVOS = false`, `SETORES_ATIVOS = false`, `CATEGORIAS_ATIVAS = false` em `public/js/views/config.js`
-  - `TROCA_FOLGA_ATIVA = false` em `public/js/views/excecoes.js`
+  - *(Nota: `TROCA_FOLGA_ATIVA = true` em `public/js/views/excecoes.js` está ativa.)*
 
 ## Service Worker (`public/sw.js`) e precache
 - **REGRA CRÍTICA (Cloudflare `HTTP 307`):** mantenha `"./"` em `PRECACHE_ASSETS` e **nunca** adicione `"./index.html"`. A Cloudflare redireciona `/index.html` para `/` com `307`, e navegadores bloqueiam respostas redirecionadas em requisições de navegação (`ERR_FAILED`). O teste em `tests/pwa.test.js` valida essa regra.

@@ -1192,7 +1192,7 @@ function criarIconeTemaAnimado() {
       className: "texto-suave",
       text: HORARIOS_ATIVOS
         ? "Remove todas as exceções, trocas de folga e horários personalizados salvos neste navegador."
-        : "Remove todas as exceções e preferências salvas neste navegador.",
+        : "Remove todas as exceções, trocas de folga e preferências salvas neste navegador.",
     }),
   ];
 

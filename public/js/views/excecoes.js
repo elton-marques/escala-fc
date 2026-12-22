@@ -6,7 +6,7 @@ import {
 } from "../storage.js";
 import { ROTULOS_EXCECAO, criarEl, formatarDataBR } from "../ui.js";
 
-const TROCA_FOLGA_ATIVA = false;
+const TROCA_FOLGA_ATIVA = true;
 
 const OPCOES_TIPO = Object.freeze([
   { valor: "folga_banco_horas", rotulo: "Folga de banco de horas" },
@@ -706,8 +706,8 @@ function renderFormularioTroca(card, ctx) {
     criarEl("p", {
       className: "texto-suave",
       text: emEdicao
-        ? "Editando os dois lados da troca de folga como uma única operação."
-        : "Troque um dia que seria folga por um dia que seria trabalho. Os dois registros ficam vinculados.",
+        ? "Editando os dois lados desta troca pontual. As próximas semanas continuam seguindo o ciclo normal."
+        : "Troque uma folga específica por um dia em que você trabalha. É algo pontual: as próximas semanas continuam seguindo o ciclo normal.",
     }),
   );
 
@@ -779,7 +779,7 @@ function renderFormularioTroca(card, ctx) {
     criarEl("div", { className: "campo-grupo" }, [
       criarEl("label", {
         className: "campo-rotulo",
-        text: "2. Dia de trabalho que vai virar folga",
+        text: "2. Dia em que trabalha e vai virar folga",
         attrs: { for: "troca-trabalho" },
       }),
       inputTrabalho,
