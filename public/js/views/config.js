@@ -467,7 +467,7 @@ export function criarSeletorGrupos({
         className: "campo-input",
         attrs: {
           type: "search",
-          placeholder: "Buscar grupo (ex.: D4, HP1, N1, QE2)...",
+          placeholder: "Buscar grupo",
           "aria-label": "Buscar grupo",
         },
       });

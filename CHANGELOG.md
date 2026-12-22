@@ -4,6 +4,7 @@ Pequenos ajustes e correções pontuais ficam registrados em **Em preparação**
 
 ## [Em preparação]
 
+- Simplificado o campo de busca de grupos para exibir apenas `"Buscar grupo"` e adicionada animação fluida ao alternar entre **Exceção / Período** e **Trocar folga** (destaque deslizante no seletor, entrada suave do formulário e ajuste animado de altura do card).
 - Ao tocar em um mês no **Calendário anual**, a tela agora volta automaticamente para o topo ao abrir a visão mensal.
 - Reativada a opção **Trocar folga** na aba **Exceções** para trocas pontuais alinhadas com a liderança (as duas datas ficam vinculadas na mesma troca e as próximas semanas continuam seguindo o ciclo normal).
 

@@ -1611,6 +1611,51 @@ textarea {
   width: 100%;
 }
 
+.alternador-animado {
+  position: relative;
+  overflow: hidden;
+}
+
+.alternador-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 4.5px);
+  border-radius: 7px;
+  background: var(--surface-2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0%, 0, 0);
+}
+
+.alternador-animado[data-indice="1"] .alternador-pill {
+  transform: translate3d(calc(100% + 3px), 0, 0);
+}
+
+:root[data-tema="claro"] .alternador-pill {
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.alternador-animado .cal-alternador-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  box-shadow: none;
+}
+
+.alternador-animado .cal-alternador-btn[aria-pressed="true"],
+:root[data-tema="claro"] .alternador-animado .cal-alternador-btn[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.form-card.animando-altura {
+  overflow: hidden;
+}
+
 .formulario {
   display: flex;
   flex-direction: column;

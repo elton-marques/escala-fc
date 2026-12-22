@@ -7,6 +7,15 @@ import {
 import { ROTULOS_EXCECAO, criarEl, formatarDataBR } from "../ui.js";
 
 const TROCA_FOLGA_ATIVA = true;
+const ultimoModoPorContainer = new WeakMap();
+
+function prefereMovimentoReduzido() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 const OPCOES_TIPO = Object.freeze([
   { valor: "folga_banco_horas", rotulo: "Folga de banco de horas" },
@@ -101,10 +110,17 @@ export function renderExcecoes(container, contexto) {
       ? document.activeElement.id
       : null;
 
+  // Captura estado anterior para animar transição somente ao trocar entre Exceção e Trocar folga
+  const modo = TROCA_FOLGA_ATIVA ? estadoTela.modo || "excecao" : "excecao";
+  const modoAnterior = ultimoModoPorContainer.get(container) || null;
+  const trocouModo = Boolean(TROCA_FOLGA_ATIVA && modoAnterior && modoAnterior !== modo);
+  const cardAnteriorEl = trocouModo ? container.querySelector(".form-card") : null;
+  const alturaAnteriorCard = cardAnteriorEl ? cardAnteriorEl.getBoundingClientRect().height : 0;
+  ultimoModoPorContainer.set(container, modo);
+
   container.replaceChildren();
 
   const excecoesGrupo = (dadosLocais.excecoes && dadosLocais.excecoes[grupo.id]) || {};
-  const modo = TROCA_FOLGA_ATIVA ? estadoTela.modo || "excecao" : "excecao";
 
   // Bloqueio por dados corrompidos
   if (dadosBloqueados) {
@@ -146,6 +162,7 @@ export function renderExcecoes(container, contexto) {
     },
   });
   btnModoExcecao.addEventListener("click", () => {
+    if (modo === "excecao" && !estadoTela.trocaEmEdicao) return;
     onAtualizarEstadoTela({
       modo: "excecao",
       trocaEmEdicao: null,
@@ -164,6 +181,7 @@ export function renderExcecoes(container, contexto) {
     },
   });
   btnModoTroca.addEventListener("click", () => {
+    if (modo === "troca") return;
     onAtualizarEstadoTela({
       modo: "troca",
       conflitoPendente: null,
@@ -173,12 +191,24 @@ export function renderExcecoes(container, contexto) {
   });
 
   const cardFormulario = criarEl("section", { className: "card form-card" });
+  let pillAlternador = null;
   if (TROCA_FOLGA_ATIVA) {
+    pillAlternador = criarEl("span", {
+      className: "alternador-pill",
+      attrs: { "aria-hidden": "true" },
+    });
     cardFormulario.append(
       criarEl(
         "div",
-        { className: "cal-alternador alternador-cheio", attrs: { role: "group", "aria-label": "Tipo de cadastro" } },
-        [btnModoExcecao, btnModoTroca],
+        {
+          className: "cal-alternador alternador-cheio alternador-animado",
+          attrs: {
+            role: "group",
+            "aria-label": "Tipo de cadastro",
+            "data-indice": modo === "troca" ? "1" : "0",
+          },
+        },
+        [pillAlternador, btnModoExcecao, btnModoTroca],
       ),
     );
   }
@@ -393,6 +423,51 @@ export function renderExcecoes(container, contexto) {
   }
 
   container.append(cardFormulario, cardLista);
+
+  if (trocouModo && !prefereMovimentoReduzido()) {
+    const indoParaTroca = modo === "troca";
+    const formEl = cardFormulario.querySelector(".formulario");
+
+    if (pillAlternador && typeof pillAlternador.animate === "function") {
+      const origemX = indoParaTroca ? "0px" : "calc(100% + 3px)";
+      const destinoX = indoParaTroca ? "calc(100% + 3px)" : "0px";
+      pillAlternador.animate(
+        [
+          { transform: `translate3d(${origemX}, 0, 0)` },
+          { transform: `translate3d(${destinoX}, 0, 0)` },
+        ],
+        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    }
+
+    if (formEl && typeof formEl.animate === "function") {
+      const deslocamento = indoParaTroca ? "18px" : "-18px";
+      formEl.animate(
+        [
+          { opacity: 0, transform: `translate3d(${deslocamento}, 0, 0)` },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" },
+        ],
+        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    }
+
+    if (alturaAnteriorCard > 0 && typeof cardFormulario.animate === "function") {
+      const alturaNova = cardFormulario.getBoundingClientRect().height;
+      if (Math.abs(alturaNova - alturaAnteriorCard) > 1) {
+        cardFormulario.classList.add("animando-altura");
+        const animAltura = cardFormulario.animate(
+          [{ height: `${alturaAnteriorCard}px` }, { height: `${alturaNova}px` }],
+          { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+        animAltura.onfinish = () => {
+          cardFormulario.classList.remove("animando-altura");
+        };
+        animAltura.oncancel = () => {
+          cardFormulario.classList.remove("animando-altura");
+        };
+      }
+    }
+  }
 
   if (focoAnterior && typeof document !== "undefined") {
     const seletorId =
